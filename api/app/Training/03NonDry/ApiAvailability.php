@@ -25,6 +25,10 @@ namespace App\Training\NonDry03;
  *
  *   return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
  *
+ * (No `use` statement needed: StockAvailability lives in this file's own
+ * App\Training\NonDry03 namespace, and PHP resolves bare class names
+ * within their own namespace without an import.)
+ *
  * Deleting the drifted tail is safe AND the whole point: the agreement
  * tests in tests/ prove it always computed the same answer as the
  * master, and once this line delegates, drift is impossible forever.
@@ -39,25 +43,7 @@ final class ApiAvailability
      */
     public function availableToPromise(int $onHand, int $damaged, int $reserved, int $inbound, int $safetyStock): int
     {
-        $sellable = $onHand - $damaged;
-        if ($sellable < 0) {
-            $sellable = 0;
-        }
-
-        $uncommitted = $sellable - $reserved;
-        if ($uncommitted < 0) {
-            $uncommitted = 0;
-        }
-
-        // The "light edit": the clamp got folded into a guard clause. Same
-        // maths, different shape — enough to blunt naive text diffing, not
-        // enough to fool token-based clone detection on the block above.
-        $projected = $uncommitted + $inbound;
-        if ($projected < $safetyStock) {
-            return 0;
-        }
-
-        return $projected - $safetyStock;
+        return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
     }
 
     /**

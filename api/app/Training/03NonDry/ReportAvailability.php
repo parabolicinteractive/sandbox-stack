@@ -20,6 +20,10 @@ namespace App\Training\NonDry03;
  *
  *   return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
  *
+ * (No `use` statement needed: StockAvailability lives in this file's own
+ * App\Training\NonDry03 namespace, and PHP resolves bare class names
+ * within their own namespace without an import.)
+ *
  * That's it. You are deleting this file's private copy of the math and
  * calling the shared one instead. Copy nothing FROM this file.
  * Immediately run `pnpm run exercise -- N=03` — green means behaviour

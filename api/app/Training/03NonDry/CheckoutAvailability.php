@@ -52,6 +52,11 @@ namespace App\Training\NonDry03;
  *
  * Run the exercise again. Green = the swap preserved behaviour.
  *
+ * (No `use` statement needed: StockAvailability lives in this file's own
+ * App\Training\NonDry03 namespace, and PHP resolves bare class names
+ * within their own namespace without an import.)
+ *
+ *
  * STEP 4 — open ReportAvailability.php, then ApiAvailability.php, and do
  * the same one-line replacement in each (their FIX comments repeat the
  * exact line). Their local math is DELETED, not moved — the master
