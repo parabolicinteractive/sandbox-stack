@@ -1,12 +1,23 @@
 {
   "name": "lb-starter-tooling",
   "private": true,
-  "description": "Repo-level tooling only — the SPA has its own package.json in spa/",
+  "description": "Repo-level tooling only \u2014 the SPA has its own package.json in spa/",
   "devDependencies": {
     "lefthook": "^1.13.6",
     "jscpd": "^5.0.0"
   },
   "scripts": {
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "up": "make up",
+    "down": "make down",
+    "check": "make check",
+    "check:php": "make check-php",
+    "check:spa": "make check-spa",
+    "check:e2e": "make check-e2e",
+    "page": "make page",
+    "exercise": "make exercise",
+    "seed:big": "make seed-big",
+    "reset": "make reset",
+    "help": "make help"
   }
 }

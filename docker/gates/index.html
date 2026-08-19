@@ -25,8 +25,10 @@
   <span id="hint" style="color:#8b949e">start one with: <b>make page RUN=check</b></span>
 </header>
 <pre id="log"></pre>
-<script src="ansi_up.min.js"></script>
-<script>
+<script type="module">
+  // ansi_up v6 is an ES module — a plain <script src> dies on its `export`
+  // statement with a SyntaxError and takes the whole page down with it.
+  import { AnsiUp } from './ansi_up.min.js';
   // Polls the tee'd log the Makefile writes and renders the ANSI colors.
   // The run's last line is "== EXIT n ==" — that is the verdict signal.
   const au = new AnsiUp();
