@@ -56,22 +56,52 @@ EOF
 case "${1:-}" in
 
   01)
-    status=0
+    # Outcome-aware on purpose: each half is classified from its actual
+    # output, not from a prewritten story. Three verdicts per half:
+    #   GREEN            — you fixed it
+    #   RED, as designed — the planted errors, counted
+    #   RED, WRONG REASON— failing without the designed markers: a config
+    #                      or environment problem, not the lesson. This has
+    #                      happened (a tsconfig exclude once ate the whole
+    #                      exercise) and a plain exit code cannot tell.
 
-    banner "Exercise 01a: Larastan on app/Training/01StaticAnalysis (expect 2 errors)"
-    php_in_docker vendor/bin/phpstan analyse -c phpstan.training.neon --no-progress || status=1
-
-    banner "Exercise 01b: vue-tsc on spa/src/training/01-static-analysis (expect 2 errors)"
-    (cd "$SPA" && npx vue-tsc -p src/training/01-static-analysis --noEmit) || status=1
-
-    banner "Exercise 01: what you just saw"
-    if [ "$status" -ne 0 ]; then
-      echo "RED on both stacks, as shipped. No code was executed — the tools read it."
-      echo "Fix the four flagged lines (README.md steps 1-4), rerun, and both pass."
+    banner "Exercise 01a: Larastan on app/Training/01StaticAnalysis"
+    php_out=$(php_in_docker vendor/bin/phpstan analyse -c phpstan.training.neon --no-progress 2>&1); php_rc=$?
+    printf '%s\n' "$php_out"
+    php_designed=$(printf '%s' "$php_out" | grep -c 'property\.nonObject\|argument\.type')
+    if [ "$php_rc" -eq 0 ]; then
+      php_verdict="GREEN — both PHP bugs fixed."
+    elif [ "$php_designed" -gt 0 ]; then
+      php_verdict="RED, as designed ($php_designed of 2 planted errors remain)."
     else
-      echo "GREEN. Both analysers are satisfied — exercise 01 complete."
+      php_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
-    exit "$status"
+
+    banner "Exercise 01b: vue-tsc on spa/src/training/01-static-analysis"
+    ts_out=$(cd "$SPA" && npx vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
+    printf '%s\n' "$ts_out"
+    ts_designed=$(printf '%s' "$ts_out" | grep -c 'TS7006\|TS2345')
+    if [ "$ts_rc" -eq 0 ]; then
+      ts_verdict="GREEN — both TS bugs fixed."
+    elif [ "$ts_designed" -gt 0 ]; then
+      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain)."
+    else
+      ts_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
+    fi
+
+    banner "Exercise 01: verdict"
+    echo "  PHP (Larastan): $php_verdict"
+    echo "  TS  (vue-tsc):  $ts_verdict"
+    if [ "$php_rc" -eq 0 ] && [ "$ts_rc" -eq 0 ]; then
+      echo
+      echo "Exercise 01 complete. Nothing was executed at any point — the tools"
+      echo "read the code. That is the whole lesson."
+      exit 0
+    fi
+    echo
+    echo "Fix the flagged lines (each carries a FIX comment; README.md steps 1-4),"
+    echo "rerun, and this verdict flips to green half by half."
+    exit 1
     ;;
 
   02)
