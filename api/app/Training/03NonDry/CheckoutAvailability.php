@@ -62,6 +62,12 @@ namespace App\Training\NonDry03;
  * no_unused_imports precisely so Pint never strips them. The flip side
  * is on you: prune imports you stop using; no gate does it anymore.)
  *
+ * EXPECTED SQUIGGLE, MID-EXERCISE: until step 1 creates
+ * StockAvailability.php, every reference to it — including this use
+ * line — is flagged "unknown class". Your editor is correct: the class
+ * does not exist yet. Create the file (the full skeleton is in
+ * CheckoutAvailability.php's STEP 1) and the squiggle disappears.
+ *
  *
  * STEP 4 — open ReportAvailability.php, then ApiAvailability.php, and do
  * the same one-line replacement in each (their FIX comments repeat the
