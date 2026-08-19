@@ -19,7 +19,8 @@
     "seed:big": "make seed-big",
     "reset": "make reset",
     "help": "make help",
-    "fix": "make fix"
+    "fix": "make fix",
+    "format": "pnpm --dir spa exec prettier --write src"
   },
   "packageManager": "pnpm@10.26.2",
   "pnpm": {
