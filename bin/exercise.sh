@@ -128,7 +128,8 @@ case "${1:-}" in
     php_left=$(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true)
     vue_left=0
     for b in SubmitOrderButton CancelOrderButton ReorderWidgetButton; do
-      grep -q '<button' "$SPA/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
+      # lone opening tag only — the @FIXME comment mentions '<button> element'
+      grep -qE '^\s*<button\s*$' "$SPA/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
     done
 
     if [ "$php_left" -gt 0 ] || [ "$vue_left" -gt 0 ]; then
