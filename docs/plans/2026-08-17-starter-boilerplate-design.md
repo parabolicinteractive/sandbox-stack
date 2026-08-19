@@ -411,8 +411,16 @@ Found during implementation, recorded so the doc stays the source of truth:
   dependency-analyser correctly flagged `pest-plugin-arch` and `phpunit` as shadow deps —
   now declared. Lefthook hook total: ~0.9s for a 49-file commit.
 - **Still open after build:** Pest browser/Playwright E2E tests (harness wired, no tests
-  written); Laravel Boost not yet installed; `make seed-big` not yet exercised against a
-  full 500k-row run (seeder unit-tested with its sqlite guard).
+  written); Laravel Boost not yet installed.
+- **BigOrderSeeder, post-build fix (2026-08-18):** the first real Postgres run exposed a
+  chunked-write ordering bug — the lines buffer fills ~10x faster than the orders buffer,
+  so line chunks flushed before their parent orders existed (FK violation). Invisible to
+  the sqlite-guard unit test. Fixed: parents always flush first, orders carry explicit ids
+  (sequence realigned via setval afterward), the whole run is one transaction so a crash
+  cannot strand partial state, and widgets upsert on sku. Verified: 50k orders + 499,985
+  lines in ~11s, POST still 201 afterward. Honesty note: at 50k orders the offset penalty
+  is ~25% (20ms→25ms at page 3000), not the literature's 40x — that needs millions of
+  rows. The 500k lines table is where exercise 04's N+1 does its real damage.
 
 ## Open items
 

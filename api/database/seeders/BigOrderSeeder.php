@@ -46,8 +46,13 @@ class BigOrderSeeder extends Seeder
             return;
         }
 
-        $this->seedWidgets();
-        $this->seedOrdersAndLines();
+        // One transaction: either the full catalog + 500k rows land, or
+        // nothing does. A crashed run must not strand partial state that
+        // makes the next run die on a unique constraint.
+        DB::transaction(function (): void {
+            $this->seedWidgets();
+            $this->seedOrdersAndLines();
+        });
 
         $this->command->info('BigOrderSeeder done.');
     }
@@ -71,19 +76,19 @@ class BigOrderSeeder extends Seeder
             ];
         }
 
-        DB::table('widgets')->insert($widgets);
+        // upsert keyed on sku: re-runs (and partial past runs) are welcome.
+        DB::table('widgets')->upsert($widgets, ['sku'], ['name', 'price_cents', 'stock', 'updated_at']);
 
-        $this->command->info(sprintf('Widgets: %d inserted.', self::WIDGET_COUNT));
+        $this->command->info(sprintf('Widgets: %d upserted.', self::WIDGET_COUNT));
     }
 
     private function seedOrdersAndLines(): void
     {
         $now = now();
 
-        // Ids are assumed contiguous from here: safe because a seeder runs
-        // single-session with no concurrent writers bumping the sequence.
-        // That assumption is what lets us build the order_lines rows
-        // without ever reading the orders back out.
+        // Order rows carry explicit ids so the order_lines rows can be built
+        // without reading orders back out — and without assuming the pgsql
+        // sequence agrees with max(id). The sequence is realigned at the end.
         $firstOrderId = ((int) DB::table('orders')->max('id')) + 1;
 
         /** @var array<int, int> $prices widget id => price_cents */
@@ -113,6 +118,7 @@ class BigOrderSeeder extends Seeder
             $createdAt = $now->copy()->subMinutes((self::ORDER_COUNT - $i) * 10)->toDateTimeString();
 
             $orders[] = [
+                'id' => $orderId,
                 'status' => $statuses[$i % count($statuses)],
                 'customer_email' => sprintf('customer%05d@example.com', $i % 10_000),
                 'created_at' => $createdAt,
@@ -140,13 +146,19 @@ class BigOrderSeeder extends Seeder
             // Flush in fixed chunks: one multi-row INSERT per 1,000 rows
             // keeps statements comfortably under packet/parameter limits
             // and keeps PHP memory flat instead of holding 500k arrays.
-            if (count($orders) >= self::CHUNK_SIZE) {
-                DB::table('orders')->insert($orders);
-                $orders = [];
-            }
+            //
+            // ORDER MATTERS: lines fill ~10x faster than orders, so the
+            // pending parent orders must flush BEFORE any line chunk goes
+            // out, or the FK on order_lines.order_id rejects the batch.
+            if (count($lines) >= self::CHUNK_SIZE || count($orders) >= self::CHUNK_SIZE) {
+                if ($orders !== []) {
+                    DB::table('orders')->insert($orders);
+                    $orders = [];
+                }
 
-            while (count($lines) >= self::CHUNK_SIZE) {
-                DB::table('order_lines')->insert(array_splice($lines, 0, self::CHUNK_SIZE));
+                while (count($lines) >= self::CHUNK_SIZE) {
+                    DB::table('order_lines')->insert(array_splice($lines, 0, self::CHUNK_SIZE));
+                }
             }
 
             if (($i + 1) % 5_000 === 0) {
@@ -167,6 +179,12 @@ class BigOrderSeeder extends Seeder
         if ($lines !== []) {
             DB::table('order_lines')->insert($lines);
         }
+
+        // Explicit-id inserts leave the pgsql sequence behind; realign it or
+        // the next POST /api/orders dies on a duplicate primary key.
+        DB::statement(
+            "SELECT setval(pg_get_serial_sequence('orders', 'id'), (SELECT max(id) FROM orders))",
+        );
 
         $this->command->info(sprintf(
             'Orders: %s inserted, order lines: %s inserted.',
