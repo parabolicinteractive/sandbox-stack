@@ -56,6 +56,10 @@ final class StockReport
         //       return "unknown sku: {$sku}";
         //   }
         // property.nonObject disappears and the runtime crash with it.
+        if ($widget === null) {
+            return "unknown sku: {$sku}";
+        }
+
         return $this->formatCents($widget->unitPriceCents * $quantity);
     }
 
@@ -77,7 +81,7 @@ final class StockReport
         // FIX: hand formatCents() the integer it asks for — change to
         //   $this->formatCents($widget->unitPriceCents)
         // (formatCents already does the /100 and the formatting itself).
-        return $widget->name.' — '.$this->formatCents(number_format($widget->unitPriceCents / 100, 2));
+        return $widget->name.' — '.$this->formatCents($widget->unitPriceCents);
     }
 
     private function formatCents(int $cents): string

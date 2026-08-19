@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Training\NonDry03\Tests;
 
+// NOT a FIX site. These tests are the safety net for the refactor — they
+// were green as shipped and must STAY green, unchanged, while you extract
+// the duplication. If your refactor turns one red, the refactor changed
+// behaviour: revert the refactor, never the test.
+
 use App\Training\NonDry03\ApiAvailability;
 use App\Training\NonDry03\CheckoutAvailability;
 use App\Training\NonDry03\ReportAvailability;

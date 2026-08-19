@@ -15,6 +15,10 @@ namespace App\Training\NonDry03;
  * places that have already started to drift (compare the tail of
  * ApiAvailability with this one).
  *
+ * FIX (this file is clone 1 of 3): extract the shared math into one
+ * App\Training\NonDry03\StockAvailability class and delegate from all
+ * three — the twins carry the same note. Keep tests/ green throughout.
+ *
  * Run `make exercise N=03`: jscpd lists these clones; the tests in
  * tests/ are GREEN and stay green while you extract the shared logic.
  * See README.md in this directory for the walkthrough.

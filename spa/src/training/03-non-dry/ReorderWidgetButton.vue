@@ -3,6 +3,9 @@
   twelve-class string is "the way buttons look here" — which is exactly
   what a design system is, except this one lives in three places and can
   drift in all of them independently.
+
+  FIX: same as the other clones — one shared <BaseButton> owning the class
+  string, this file becomes a one-line usage. NOT @apply. README.md step 4.
 -->
 <script setup lang="ts">
 defineProps<{ disabled?: boolean }>()

@@ -27,7 +27,7 @@ export interface PriceRow {
 // FIX: annotate the parameter — change the line below to
 //   export function totalCents(rows: PriceRow[]) {
 // TS7006 disappears and every caller is checked from then on.
-export function totalCents(rows) {
+export function totalCents(rows: PriceRow[]) {
   return rows.reduce(
     (sum: number, row: PriceRow) => sum + row.unitPriceCents * row.quantity,
     0,
@@ -48,7 +48,7 @@ export function formatCents(cents: number): string {
 // FIX: pass integer cents, not a formatted string — change to
 //   export const exampleLabel = formatCents(1999)
 // TS2345 disappears and the "$0.20" coercion bug becomes impossible.
-export const exampleLabel = formatCents('19.99')
+export const exampleLabel = formatCents(1999)
 
 /**
  * NOT A COMPILE ERROR — and that is the lesson's second half.
