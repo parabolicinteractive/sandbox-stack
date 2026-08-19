@@ -32,23 +32,32 @@ fix: ## Apply every auto-fix: Pint (write), ESLint --fix, Prettier --write
 	$(SPA) pnpm exec prettier --write src
 .PHONY: fix
 
-check: check-php check-spa check-shared ## Everything below, full tree
+check: ## Everything below, full tree — runs ALL gates and aggregates (red-first: see the whole damage report, not just the first wall)
+	@fail=0; \
+	$(MAKE) check-php || fail=1; \
+	$(MAKE) check-spa || fail=1; \
+	$(MAKE) check-shared || fail=1; \
+	if [ $$fail -eq 0 ]; then echo; echo "✓ ALL GATES GREEN — this is the definition of done."; \
+	else echo; echo "✗ Gates are red. That is the starting state of this workshop: run 'pnpm run exercise -- N=01' and start turning them."; fi; \
+	exit $$fail
 
-check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest
-	$(APP) ./vendor/bin/pint --test || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; exit 1; }
-	$(APP) ./vendor/bin/phpstan analyse --memory-limit=1G
-	$(APP) ./vendor/bin/composer-dependency-analyser
-	# PhpMetrics is ADVISORY for now (report, not gate) — ratchet once a
-	# baseline exists. See design doc open item 7. Report: api/.phpmetrics/
-	$(APP) ./vendor/bin/phpmetrics --report-html=.phpmetrics app || true
-	$(APP) ./vendor/bin/pest
+check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest — runs all, aggregates
+	@fail=0; \
+	$(APP) ./vendor/bin/pint --test || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
+	$(APP) ./vendor/bin/phpstan analyse --memory-limit=1G || fail=1; \
+	$(APP) ./vendor/bin/composer-dependency-analyser || fail=1; \
+	$(APP) ./vendor/bin/phpmetrics --report-html=.phpmetrics app >/dev/null 2>&1 || true; \
+	$(APP) ./vendor/bin/pest || fail=1; \
+	exit $$fail
 
-check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
-	$(SPA) pnpm exec prettier --check src || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; exit 1; }
-	$(SPA) pnpm exec eslint src || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; exit 1; }
-	$(SPA) pnpm exec vue-tsc --noEmit
-	$(SPA) pnpm exec fallow dead-code
-	$(SPA) pnpm exec vitest run
+check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest — runs all, aggregates
+	@fail=0; \
+	$(SPA) pnpm exec prettier --check src || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
+	$(SPA) pnpm exec eslint src || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
+	$(SPA) pnpm exec vue-tsc -b tsconfig.app.json || fail=1; \
+	$(SPA) pnpm exec fallow dead-code || fail=1; \
+	$(SPA) pnpm exec vitest run || fail=1; \
+	exit $$fail
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
 	@out=$$(pnpm exec jscpd api/app spa/src 2>&1); rc=$$?; \
