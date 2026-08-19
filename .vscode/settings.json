@@ -1,0 +1,23 @@
+{
+  // Committed on purpose: VS Code and Cursor both read this, so two of the
+  // three team editors get on-save behavior with zero setup. PhpStorm and
+  // Sublime setup lives in docs/editors.md.
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    // Runs ESLint's fixers on save — including unused-imports, which
+    // deletes imports that lost their last usage.
+    "source.fixAll.eslint": "explicit"
+  },
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[vue]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[php]": {
+    // Pint owns PHP formatting and needs PHP 8.3+, so it runs in the
+    // container: pre-commit checks it, `pnpm run fix` applies it. No
+    // on-save PHP formatter — a second formatter would fight Pint.
+    "editor.formatOnSave": false
+  },
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "intelephense.environment.phpVersion": "8.4.0"
+}

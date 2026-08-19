@@ -1,7 +1,6 @@
 .DS_Store
 *.log
 .idea/
-.vscode/
 bin/opengrep
 .gates/
 .pnpm-store/
