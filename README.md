@@ -47,6 +47,13 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 \* The design doc specifies PHP Insights here; PhpMetrics is standing in (see
 `api/composer.json`). Same job — swap back when Insights supports this Laravel major.
 
+**About jscpd's report:** it will always list a few small clones — Laravel's Resource and
+ServiceProvider skeletons are idioms every such class opens with, and a token scanner
+cannot tell idiom from paste. That is fine and deliberate: the report is information; the
+verdict is the duplication *percentage* (`threshold: 2` in `.jscpd.json`). The gate barks
+when duplication grows, not because boilerplate exists. A repo with zero clone findings
+usually means someone tuned the scanner into silence.
+
 Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-second) and
 **`pnpm run check`** (everything, full tree, run it before a PR).
 
