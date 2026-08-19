@@ -1,5 +1,7 @@
 # Exercise 01 — Static analysis: the tool finds it before you run anything
 
+**Tools on trial:** Larastan (PHP static analysis) and vue-tsc (TS strict mode) — plus, by contrast, everything that CANNOT catch these bugs.
+
 ## The lesson
 
 Both halves of this exercise contain bugs that **compile fine, read fine in

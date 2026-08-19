@@ -37,28 +37,7 @@ final class Availability
     public function forCheckout(int $onHand, int $damaged, int $reserved, int $inbound, int $safetyStock): int
     {
         // @FIXME — uncomment this line, then delete the marked block below:
-        // return $this->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
-
-        // --- DELETE FROM HERE (pasted copy #1) ---
-        $sellable = $onHand - $damaged;
-        if ($sellable < 0) {
-            $sellable = 0;
-        }
-
-        $uncommitted = $sellable - $reserved;
-        if ($uncommitted < 0) {
-            $uncommitted = 0;
-        }
-
-        $projected = $uncommitted + $inbound;
-
-        $available = $projected - $safetyStock;
-        if ($available < 0) {
-            return 0;
-        }
-
-        return $available;
-        // --- TO HERE ---
+        return $this->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
     }
 
     /**
@@ -67,28 +46,7 @@ final class Availability
     public function forReport(int $onHand, int $damaged, int $reserved, int $inbound, int $safetyStock): int
     {
         // @FIXME — uncomment this line, then delete the marked block below:
-        // return $this->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
-
-        // --- DELETE FROM HERE (pasted copy #2) ---
-        $sellable = $onHand - $damaged;
-        if ($sellable < 0) {
-            $sellable = 0;
-        }
-
-        $uncommitted = $sellable - $reserved;
-        if ($uncommitted < 0) {
-            $uncommitted = 0;
-        }
-
-        $projected = $uncommitted + $inbound;
-
-        $available = $projected - $safetyStock;
-        if ($available < 0) {
-            return 0;
-        }
-
-        return $available;
-        // --- TO HERE ---
+        return $this->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
     }
 
     /**
@@ -98,26 +56,7 @@ final class Availability
     public function forApi(int $onHand, int $damaged, int $reserved, int $inbound, int $safetyStock): int
     {
         // @FIXME — uncomment this line, then delete the marked block below:
-        // return $this->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
-
-        // --- DELETE FROM HERE (pasted copy #3, the drifted one) ---
-        $sellable = $onHand - $damaged;
-        if ($sellable < 0) {
-            $sellable = 0;
-        }
-
-        $uncommitted = $sellable - $reserved;
-        if ($uncommitted < 0) {
-            $uncommitted = 0;
-        }
-
-        $projected = $uncommitted + $inbound;
-        if ($projected < $safetyStock) {
-            return 0;
-        }
-
-        return $projected - $safetyStock;
-        // --- TO HERE ---
+        return $this->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
     }
 
     /**

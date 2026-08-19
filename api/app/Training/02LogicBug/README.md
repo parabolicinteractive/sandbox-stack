@@ -1,5 +1,7 @@
 # Exercise 02 — The bug no tool can see
 
+**Tools on trial:** Pest — and the deliberate absence of every other tool: Pint and Larastan pass this bug. This exercise is why the test framework is non-negotiable.
+
 ## The lesson
 
 Run every gate this repo owns against `ReorderPolicy.php`: Pint passes it,

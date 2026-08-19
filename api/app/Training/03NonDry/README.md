@@ -1,5 +1,7 @@
 # Exercise 03 — Duplication, and the tests that make removing it safe
 
+**Tools on trial:** jscpd (detection AND its limits — the drifted copy evades it) and Pest as the refactoring safety net.
+
 ## The lesson
 
 1. **Copy-paste is a loan.** The available-to-promise math lives three times

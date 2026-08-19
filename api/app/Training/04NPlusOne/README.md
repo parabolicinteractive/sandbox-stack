@@ -1,5 +1,7 @@
 # Exercise 04 — Correct is not fast: N+1 queries, and OFFSET at depth
 
+**Tools on trial:** Debugbar (watch the query count live) and Pest's expectsDatabaseQueryCount — plus offset-vs-cursor pagination as an API design decision.
+
 ## The lesson
 
 `GET /api/training/slow-orders` returns exactly the right JSON. Every

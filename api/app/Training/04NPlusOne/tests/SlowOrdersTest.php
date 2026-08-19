@@ -90,7 +90,6 @@ final class SlowOrdersTest extends TestCase
     {
         // @FIXME (step 4, the last one): once SlowOrdersController eager-loads
         // with('lines.widget'), delete the single line below — nothing else.
-        $this->markTestIncomplete('TODO Exercise 04: delete this line after adding ->with(\'lines.widget\') in SlowOrdersController.');
 
         $this->seedOrders(10);
 
