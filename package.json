@@ -20,7 +20,8 @@
     "reset": "make reset",
     "help": "make help",
     "fix": "make fix",
-    "format": "pnpm --dir spa exec prettier --write src"
+    "format": "pnpm --dir spa exec prettier --write src",
+    "score": "make score"
   },
   "packageManager": "pnpm@10.26.2",
   "pnpm": {

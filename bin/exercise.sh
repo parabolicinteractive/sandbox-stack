@@ -44,6 +44,9 @@ Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
   03  non-DRY           jscpd lists the planted clones (PHP and Vue); the
                         tests are GREEN and must STAY green while you
                         extract the duplication. Done when jscpd is quiet.
+  05  security        Opengrep finds an injectable shell call and an eval();
+                        Betterleaks refuses a planted credential. RED until
+                        both dangerous calls are gone.
   04  N+1 queries       The endpoint is correct and slow. RED until one
                         ->with('lines.widget') makes the query count flat.
 
@@ -179,6 +182,46 @@ case "${1:-}" in
       echo "Fix is one ->with() — README.md walks it, then un-todo the second test."
       exit 1
     fi
+    ;;
+
+  05)
+    # Verdict from the file state AND the scanner, like 01/03: markers gone
+    # means the dangerous calls are gone; opengrep confirms independently.
+    php_file="$API/app/Training/05Security/ReportExporter.php"
+    ts_file="$SPA/src/training/05-security/pluginRunner.ts"
+    left=$(( $(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true) + $(grep -c -- '// --- DELETE FROM HERE' "$ts_file" || true) ))
+
+    banner "Exercise 05a: Opengrep on the two planted files (expect 2 findings)"
+    sec_out=$("$ROOT/bin/opengrep" scan --config auto "$php_file" "$ts_file" 2>&1); sec_rc=$?
+    printf '%s\n' "$sec_out" | grep -E "❯❯❱|❯❱|Code Finding|findings|^ +[0-9]+┆" | head -20
+    findings=$(printf '%s' "$sec_out" | grep -oE "[0-9]+ findings" | grep -oE "^[0-9]+" || echo 0)
+
+    banner "Exercise 05b: the secret that never reaches history"
+    cat <<'TXT'
+  Run these three lines yourself — the hook refuses the commit, so nothing
+  is written to history (Betterleaks scans staged content, not just files):
+
+    printf 'aws_access_key_id = AKIAJ4KXQ7M2NPBT6WRD\naws_secret_access_key = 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\n' > oops.txt
+    git add oops.txt && git commit -m "add config"
+    git reset HEAD oops.txt && rm oops.txt
+
+  Note what did NOT happen: no CI round trip, no security review queue.
+  0.1 seconds, on your machine, before the mistake could travel.
+TXT
+
+    banner "Exercise 05: verdict"
+    if [ "$left" -eq 0 ] && [ "$findings" -eq 0 ]; then
+      echo "  Opengrep: 0 findings — the shell call and the eval are both gone."
+      echo
+      echo "Exercise 05 complete. Neither bug was a type error, a style problem,"
+      echo "or a failing test — every other gate in this repo passes them happily."
+      echo "That is the argument for keeping a security scanner."
+      exit 0
+    fi
+    echo "  $findings dangerous call(s) still detected; $left marked block(s) remain."
+    echo
+    echo "Both @FIXME comments spell out the safe replacement. Fix and rerun."
+    exit 1
     ;;
 
   *)

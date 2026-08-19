@@ -19,7 +19,8 @@
         "exercise": "make -C .. exercise",
         "seed:big": "make -C .. seed-big",
         "reset": "make -C .. reset",
-        "help": "make -C .. help"
+        "help": "make -C .. help",
+        "score": "make -C .. score"
     },
     "dependencies": {
         "@tanstack/vue-query": "^5.101.4",

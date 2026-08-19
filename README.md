@@ -31,7 +31,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | **Laravel Pint** | Formats PHP to the Laravel style — style debates end | A hand-edited seeder with the wrong import order | every commit; `pnpm run fix` |
 | **Prettier** (+ Tailwind plugin) | Formats TS/Vue/CSS and sorts Tailwind classes into one canonical order | Two devs' diffs fighting over class order | every commit; on save |
 | **ESLint** (+ Vue, Tailwind plugins) | Flags suspicious JS/TS/Vue patterns before they run | An `any` leaking through a component prop; `px-2 px-4` contradicting itself | every commit; **Ex 01** |
-| **Betterleaks** | Scans staged changes and history for committed credentials | A real AWS key pair in `oops.txt` — commit refused in 0.1s | demo beat 3 |
+| **Betterleaks** | Scans staged changes and history for committed credentials | A real AWS key pair in `oops.txt` — commit refused in 0.1s | **Ex 05b** + demo beat 3 |
 | Larastan (level 5) | Reads your PHP without running it; type-checks Eloquent-heavy code | Calling `->unitPriceCents` on a Widget that can be `null` | **Ex 01** |
 | `vue-tsc` | The same job for the frontend: type-checks TS across `.vue` SFCs | Passing a formatted string where integer cents are required | **Ex 01** |
 | dead-code-detector | Finds PHP nobody calls — and it knows Laravel, so route-referenced controllers don't false-flag | A method whose only caller was deleted last sprint | `make check` |
@@ -40,10 +40,10 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | Pest arch tests | Your layering as executable tests: `Http → Application → Domain`, never backwards | A Domain class quietly importing a controller | `make check` (7 arch tests) |
 | Pest 5 | The PHP test framework everything above serves | The `>` vs `>=` boundary bug no analyzer can see (exercise 02) | **Ex 02** — its star witness |
 | Vitest | Frontend unit/component tests | OrdersTable not refetching when you click Next | `make check` |
-| PhpMetrics * | Backend maintainability report — complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `api/.phpmetrics/` after any check |
-| Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore | `make check`; `.fallowrc.jsonc` shows exemption style |
+| PhpMetrics * | Backend maintainability report — complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `make score` — complexity, coupling, violations |
+| Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore | `make score` (health 90 A) + `make check` |
 | jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) | **Ex 03** — including its LIMITS (drift evades it) |
-| Opengrep | Security scanning with real cross-function taint analysis, both stacks | User input flowing into a raw query three calls deep | `make check` (251 rules) |
+| Opengrep | Security scanning across both stacks — 1074 community rules | An injectable `shell_exec`, an `eval()`. NOT deep taint: tested, see Ex 05's limits | **Ex 05** — and its honest limits |
 | `composer audit` / `pnpm audit` | Checks dependencies against published CVEs | The transitive package that got a CVE last Tuesday | `make check` |
 | Pest browser (Playwright) | Drives a real browser through the app — `pnpm run check:e2e` | The bug that only exists where Laravel meets Vue | not yet wired — first team task? |
 
@@ -90,7 +90,7 @@ pnpm run seed:big           # 500k rows for exercise 04
 
 ## Exercises
 
-Run in order: `pnpm run exercise -- N=01` … `N=04`. Each lives in `api/app/Training/<NN>-*` with
+Run in order: `pnpm run exercise -- N=01` … `N=05`. Each lives in `api/app/Training/<NN>-*` with
 its own README.
 
 | # | One line |
@@ -99,6 +99,7 @@ its own README.
 | 02 | `>` where the business rule says `>=` — no gate catches it; only a test does. The case for TDD |
 | 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components — jscpd flags it, tests make the refactor safe |
 | 04 | An N+1 and deep `OFFSET` pagination against 500k rows — correct is not fast; cursor vs offset |
+| 05 | An injectable shell call and an `eval()` — every other gate passes them; only the security scanner objects |
 
 ## Layout
 

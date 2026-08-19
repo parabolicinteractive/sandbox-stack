@@ -32,6 +32,10 @@ fix: ## Apply every auto-fix: Pint (write), ESLint --fix, Prettier --write
 	$(SPA) pnpm exec prettier --write src
 .PHONY: fix
 
+score: ## Report the quality scores both stacks track (advisory — never fails)
+	@./bin/score.sh
+.PHONY: score
+
 check: ## Everything below, full tree — runs ALL gates and aggregates (red-first: see the whole damage report, not just the first wall)
 	@fail=0; \
 	$(MAKE) check-php || fail=1; \
@@ -66,7 +70,8 @@ check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
 	  echo "✓ jscpd PASS — duplication under the 2% threshold (the small baseline is documented in the README)"; \
 	else printf '%s\n' "$$out"; fi; exit $$rc
 	$(MAKE) bin/opengrep
-	./bin/opengrep scan --config auto --error api/app spa/src
+	./bin/opengrep scan --config auto --error \
+	  --exclude=Training --exclude=training api/app spa/src
 	betterleaks git --no-banner
 	$(APP) composer audit
 	$(SPA) pnpm audit --audit-level=high

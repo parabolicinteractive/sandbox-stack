@@ -1,23 +1,23 @@
 {
-  // Exercise 01 gets its own tsconfig so `vue-tsc -p src/training/01-static-analysis`
-  // checks ONLY this directory: the main gates exclude Training on purpose,
-  // and the exercise runner points the same compiler at it explicitly.
-  "extends": "../../../tsconfig.app.json",
-  "compilerOptions": {
-    // Already on via @vue/tsconfig, but stated here because it is the whole
-    // exercise: `strict` is what turns "implicit any" from a shrug into an
-    // error. Delete this line and BUG 1 silently compiles.
-    "strict": true,
-    "noEmit": true,
-    // The parent config writes incremental build info; a training run is
-    // throwaway, so keep its cache out of the real build's cache file.
-    "tsBuildInfoFile": "./.tsbuildinfo"
-  },
-  // Overrides the parent's src-wide include — just this exercise.
-  "include": ["./**/*.ts", "./**/*.vue"],
-  // The parent excludes src/training so the MAIN gate skips teaching code —
-  // but extends-inherited paths resolve relative to the parent, so without
-  // this override the exercise would exclude its own directory and die with
-  // TS18003 "no inputs" instead of the two designed type errors.
-  "exclude": []
+    // Exercise 01 gets its own tsconfig so `vue-tsc -p src/training/01-static-analysis`
+    // checks ONLY this directory: the main gates exclude Training on purpose,
+    // and the exercise runner points the same compiler at it explicitly.
+    "extends": "../../../tsconfig.app.json",
+    "compilerOptions": {
+        // Already on via @vue/tsconfig, but stated here because it is the whole
+        // exercise: `strict` is what turns "implicit any" from a shrug into an
+        // error. Delete this line and BUG 1 silently compiles.
+        "strict": true,
+        "noEmit": true,
+        // The parent config writes incremental build info; a training run is
+        // throwaway, so keep its cache out of the real build's cache file.
+        "tsBuildInfoFile": "./.tsbuildinfo"
+    },
+    // Overrides the parent's src-wide include — just this exercise.
+    "include": ["./**/*.ts", "./**/*.vue"],
+    // The parent excludes src/training so the MAIN gate skips teaching code —
+    // but extends-inherited paths resolve relative to the parent, so without
+    // this override the exercise would exclude its own directory and die with
+    // TS18003 "no inputs" instead of the two designed type errors.
+    "exclude": []
 }
