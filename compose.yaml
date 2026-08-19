@@ -1,0 +1,101 @@
+# lb-starter — Chronicle Laravel/Vue starter.
+#
+# The top-level `name:` is what makes Docker Desktop render every service
+# below as one collapsible group. Keep it.
+name: lb-starter
+
+services:
+  # Reverse proxy: /api/* and first-party Laravel routes go to php-fpm via
+  # nginx fastcgi; everything else goes to the Vite dev server.
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./api/public:/var/www/api/public:ro
+    depends_on:
+      - app
+      - spa
+
+  # Laravel API. The only writer to Postgres.
+  app:
+    build:
+      context: ./docker/php
+    volumes:
+      - ./api:/var/www/api
+    working_dir: /var/www/api
+    environment: &laravel-env
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: lb_starter
+      DB_USERNAME: lb
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Vite dev server. HMR for the Vue 3 + TS SPA.
+  spa:
+    image: node:22-alpine
+    volumes:
+      - ./spa:/srv/spa
+    working_dir: /srv/spa
+    command: sh -c "npm install && npm run dev -- --host"
+    ports:
+      - "5173:5173"
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lb_starter
+      POSTGRES_USER: lb
+      POSTGRES_PASSWORD: secret
+    # Named volume: survives reboot, restart, and `docker compose down`.
+    # Only `docker compose down -v` destroys it — use `make reset` instead
+    # of typing that by hand.
+    volumes:
+      - lb-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lb -d lb_starter"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+
+  # Queue worker — deliberately its own container, not supervisor'd into
+  # `app`. The demo depends on watching a request return fast and THEN
+  # seeing Horizon pick the job up. Hide this and async becomes a rumor.
+  horizon:
+    build:
+      context: ./docker/php
+    volumes:
+      - ./api:/var/www/api
+    working_dir: /var/www/api
+    command: php artisan horizon
+    environment: *laravel-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Catches every mail the queued jobs send. UI on :8025.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+volumes:
+  lb-pgdata:

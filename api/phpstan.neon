@@ -1,0 +1,21 @@
+# Larastan + dead-code-detector auto-register via phpstan/extension-installer.
+parameters:
+    level: 5
+    paths:
+        - app
+    shipmonkDeadCode:
+        # The training exercises are deliberately imperfect teaching code.
+        excludePaths:
+            - app/Training
+
+services:
+    # Fails the build on Module A -> Module B -> Module A cycles between
+    # domain modules. See design doc "Maintenance audit" for why this
+    # 2-star package is an accepted bet (bounded downside: delete this
+    # block and you are back to an accepted gap).
+    -
+        class: Phauthentic\PHPStanRules\Architecture\CircularModuleDependencyRule
+        arguments:
+            baseNamespace: 'App\Domain'
+        tags:
+            - phpstan.rules.rule

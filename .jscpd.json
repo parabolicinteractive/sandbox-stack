@@ -1,0 +1,6 @@
+{
+  "threshold": 2,
+  "reporters": ["consoleFull"],
+  "ignore": ["**/vendor/**", "**/node_modules/**", "**/Training/**"],
+  "absolute": true
+}

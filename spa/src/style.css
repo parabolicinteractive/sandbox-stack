@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Design tokens live here in Tailwind v4 — no tailwind.config.js.
+   Add scale values under @theme; never inline arbitrary values like
+   w-[13px] in components (Fallow's drift check will flag them). */
+@theme {
+  --color-brand: #e4002b;
+}
+
+/* NOTE deliberately absent: no @apply-filled component classes here.
+   Repetition in templates is solved by extracting a Vue component,
+   not by @apply. See README "Styling rules". */

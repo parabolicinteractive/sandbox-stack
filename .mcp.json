@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "fallow": {
+      "command": "npx",
+      "args": ["-y", "fallow-mcp"],
+      "cwd": "spa"
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"]
+    }
+  }
+}
