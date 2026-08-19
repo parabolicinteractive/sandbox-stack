@@ -43,8 +43,18 @@ time curl -s -X POST http://localhost:8080/api/orders \
   -d "{\"customer_email\": \"demo@example.com\", \"lines\": [{\"widget_id\": $WIDGET_ID, \"quantity\": 3}]}"
 ```
 
-(Optional aside: send `sku` instead of `widget_id` and you get a clean 422 naming the
-missing field — validation is the first gate a request meets.)
+Optional aside — validation is the first gate a request meets. Send `sku` instead of
+`widget_id`:
+
+```sh
+curl -s -X POST http://localhost:8080/api/orders \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{"customer_email": "demo@example.com", "lines": [{"sku": "WID-0001", "quantity": 3}]}' | python3 -m json.tool
+```
+
+A clean 422 names the exact field and its array position (`lines.0.widget_id`) — no
+stack trace, no 500, and no domain code ran. The FormRequest said no at the door.
 
 Three things happen, in order, and you narrate each:
 
