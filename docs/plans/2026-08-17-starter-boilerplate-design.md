@@ -1,0 +1,405 @@
+# Chronicle Laravel/Vue Starter — Design
+
+**Date:** 2026-08-17
+**Status:** Design agreed, not yet built
+**Author:** Carl Combs + Claude
+
+## Purpose
+
+A containerized Laravel + Vue boilerplate that the team can run and learn from. Two goals,
+in priority order:
+
+1. **Teach automated quality gates and test-driven development.** The team already knows
+   Docker and Vue. They have never had a linter block a commit, and they write tests after
+   the code, if at all. Everything else in this template is plumbing that should be
+   invisible.
+2. **Become a reusable Chronicle starter.** Build it to be kept, but accept it may be
+   thrown away. That means no Pulse domain code — a generic sample domain only, so the
+   template does not rot when Pulse's model changes.
+
+## Non-goals
+
+Not a Pulse skeleton. Not a production deployment artifact. Not an exhaustive tour of the
+Laravel ecosystem.
+
+## Decisions
+
+| Question | Decision | Why |
+|---|---|---|
+| Frontend wiring | Separate Vue SPA + REST/JSON API | Floor scanners and other clients may hit the same API later |
+| Vue style | SFCs, `<script setup>`, Composition API | Current standard |
+| TypeScript | Yes, with paired vanilla-JS samples | One dev is new to TS; show the high-value differences side by side |
+| PHP tests | Pest 5 | Reads like English; lowers the barrier to writing tests first |
+| Static analysis | Larastan level 5 | Catches real bugs without demanding typed everything. Ratchet up later |
+| Backend architecture | Disciplined event-driven | Actions decide synchronously, events announce facts, jobs do side effects |
+| Queue | Redis + Horizon | Horizon's dashboard is the best visual in the demo |
+| REST tooling | `spatie/laravel-query-builder` + API Resources | 32.66M downloads, v7 shipped March 2026. Orion has no comparable 2026 adoption evidence |
+| Pagination | Both offset and cursor, documented in comments | Perf difference is a UX commitment, not just a knob |
+| Frontend table | TanStack Table (`manualPagination`) + TanStack Query | Headless, consumes the API rather than replacing it |
+| Styling | Tailwind CSS v4 via `@tailwindcss/vite` | CSS-first config, first-party Vite plugin, no `tailwind.config.js` |
+| E2E | Pest browser plugin + Playwright | Pest's plugin is built on Playwright; not really a choice, and it is the right tool anyway |
+| Containers | 7 services, one Compose project | Mirrors production; the worker must be visible |
+| Sample domain | Widget orders and inventory | Generic, universally understood, structurally rich enough for all four exercises |
+
+### Rejected
+
+- **PostgREST.** Its writes bypass Eloquent, so no model events, no domain events, no jobs
+  dispatched — invisible to the architecture chosen here. Its business rules would live in
+  PL/pgSQL where PHPStan, Pest, and the pre-commit hook cannot see them. Defensible someday
+  for read-only reporting over projection views; never for writes.
+- **Laravel Orion.** Adoption evidence is thin, and its magic resists customization exactly
+  where Pulse's requirements will get strange.
+- **Event sourcing / CQRS.** A 6–12 month team learning curve for a boilerplate the team
+  needs to extend next week.
+- **Biome.** Partial `.vue` SFC support; will not lint `<template>` properly. Revisit in a year.
+- **Inertia.** Ruled out by the SPA + API decision.
+- **Rector, Kubernetes, multi-stage production Dockerfiles.** Not needed yet.
+- **SonarQube.** Community Build has no branch analysis, no pull request decoration, and
+  **no taint analysis** — so it cannot gate a PR, and its security value is paywalled.
+  Developer Edition is ~$2,500/year for 100K LOC. It is also a slow dashboard loop rather
+  than a gate, a fourth static analyzer overlapping three you already have, and a 2–4GB Java
+  server plus its own database. Its real value is trend aggregation across a portfolio;
+  revisit when several Pulse modules exist and want one dashboard.
+- **phpcpd-next.** Considered and rejected on adoption: 34 stars, 0 forks, 4 commits.
+  jscpd covers PHP and is two orders of magnitude more used.
+- **Deptrac and PHPat.** Pest ships architecture testing natively; neither earns a place in
+  the toolchain until the layer graph outgrows three layers. `qossmic/deptrac` is also
+  abandoned on Packagist.
+- **Psalm.** Would have been added for interprocedural PHP taint; Opengrep provides that
+  free, so a second PHP analyzer is unnecessary.
+- **Semgrep OSS.** Superseded by Opengrep, which restores the cross-function taint Semgrep
+  paywalled and is not controlled by a single vendor with a demonstrated willingness to
+  relicense.
+- **CodeQL / GitHub Advanced Security.** CodeQL does not support PHP. GHAS also bills
+  $30/committer/month for Code Security plus $19 for Secret Protection.
+
+## Container architecture
+
+Compose project name `lb-starter`, set via top-level `name:` in `compose.yaml`. That single
+line is what makes Docker Desktop render the services as one collapsible group.
+
+| Service | Image | Job |
+|---|---|---|
+| `web` | nginx:alpine | Routes `/api/*` to `app`, everything else to `spa` |
+| `app` | custom PHP 8.4-fpm | Laravel API. The only writer to Postgres |
+| `spa` | node:22-alpine | Vite dev server, Vue 3 + TS |
+| `db` | postgres:17-alpine | Named volume `lb-pgdata` |
+| `redis` | redis:7-alpine | Queue and cache |
+| `horizon` | same image as `app` | Queue worker, deliberately separate |
+| `mailpit` | axllent/mailpit | Catches mail from queued jobs |
+
+**Persistence.** `lb-pgdata` is a named volume. It survives reboots, `restart`, and
+`docker compose down`. Only `docker compose down -v` destroys it. Ship a `make reset`
+target so nobody types the raw command by accident.
+
+**Why `horizon` is not supervisor'd into `app`.** The demo depends on watching a request
+return in 40ms, then watching Horizon pick the job up and Mailpit light up. Hidden inside
+the app container, async becomes an abstraction taken on faith.
+
+## Quality gates
+
+Two speeds. Pre-commit must stay under five seconds or the team will delete it.
+
+**Pre-commit** (Lefthook, staged files only, run in parallel): Pint, Prettier, ESLint, and
+Betterleaks with async validation **disabled** — see below.
+
+**Runner: Lefthook, not husky + lint-staged.** A maintenance audit on 2026-08-18 found husky
+152 days without a push — the stalest dependency in the stack — against Lefthook at 8,664
+stars and pushed the previous day. Lefthook is a single Go binary, so no Node sits in the
+hook path of a repo where half the team is PHP-first; its built-in staged-file globbing
+makes `lint-staged` unnecessary, removing two npm packages; and it runs hooks in **parallel**,
+which is what actually buys the five-second budget this template depends on.
+
+**`make check`** (full tree):
+
+| Gate | Tool |
+|---|---|
+| PHP format | Laravel Pint |
+| PHP static analysis | Larastan level 5 |
+| PHP dead code | `shipmonk-rnd/dead-code-detector` *(PHPStan ext)* |
+| PHP complexity + quality score | PHP Insights |
+| PHP unused/shadow Composer deps | `shipmonk/composer-dependency-analyser` *(PHPStan ext)* |
+| PHP circular module dependencies | `Phauthentic/phpstan-rules` *(PHPStan ext)* |
+| PHP architecture boundaries | Pest arch tests |
+| PHP tests | Pest 5 |
+| JS/TS format, lint | Prettier + `prettier-plugin-tailwindcss`, ESLint + `eslint-plugin-vue` + `eslint-plugin-tailwindcss` |
+| TS types | `vue-tsc --noEmit` |
+| Dead code, circular deps, complexity, boundaries | Fallow |
+| Quality score, both stacks | PHP Insights (`app/`), `fallow health` (`spa/`) |
+| Duplication, both stacks | jscpd |
+| Security SAST, both stacks | Opengrep |
+| Committed secrets | Betterleaks |
+| Dependency CVEs | `composer audit`, `npm audit` |
+| Frontend tests | Vitest |
+
+**`make check-e2e`**: Pest browser tests via Playwright.
+
+`git commit --no-verify` is documented on day one as the deliberate escape hatch, paired
+with the social rule that bypassing it gets mentioned in the PR. A hook that cannot be
+bypassed is a hook that gets deleted.
+
+### Tooling
+
+- **Fallow** (`fallow-rs/fallow`) — Rust, MIT, 4.3k stars. Unused code, circular
+  dependencies, complexity hotspots, and architecture boundaries for JS/TS/CSS and Vue SFCs.
+  Also the **frontend quality score**: `fallow health` emits letter grades (A ≥85, B 70–84,
+  C 55–69, D 40–54, F below 40) and hotspots scored as
+  `normalized_churn × normalized_complexity × 100`. The churn weighting is the valuable
+  part — static complexity alone flags a gnarly parser nobody has touched in two years,
+  while churn-weighted complexity flags the file the team fights every sprint. Outputs JSON,
+  SARIF, CodeClimate, and markdown.
+  Extracts `<script>` and scans `<template>` for references, so template-only imports are
+  seen. Ships boundary presets: `bulletproof`, `layered`, `hexagonal`, `feature-sliced`.
+  Its duplication detector is **not** used — jscpd owns that question for both stacks, so
+  two tools never disagree about it.
+- **PHPStan extensions.** Larastan is itself a PHPStan extension, so the whole PHP analysis
+  layer composes into one `phpstan.neon` and one pass. No extra binaries, no extra gate.
+
+  - `shipmonk-rnd/dead-code-detector` (502★, 27 forks) — unused methods, constants,
+    properties, and enum cases; transitively dead members; code used only in tests; dead
+    cycles. Ships an auto-removal error format. **Its value is that it is Laravel-aware** —
+    naive dead-code analysis flags every controller method as unused because routes
+    reference them by string. This one understands routes, auto-discovered listeners,
+    scheduled jobs, gates and policies, commands, jobs, providers, middleware,
+    notifications, and Eloquent models, observers, factories, seeders, and migrations.
+  - **PHP Insights** — complexity *and* the backend quality score. 5,629 stars, 7.4 years,
+    actively maintained; written by Nuno Maduro, who also wrote Pest, so it is
+    ecosystem-native. Reports percentage scores across **Code, Complexity, Architecture,
+    and Style**. Not a PHPStan extension — it runs as its own command — but it subsumes what
+    a dedicated complexity rule would provide.
+
+    Replaces `tomasvotruba/cognitive-complexity`, which the 2026-08-18 audit rejected:
+    166 stars, 3 contributors, **no GitHub releases at all**, 71 days since last push.
+
+    **Set the failure thresholds generously at first.** Scoring tools are the ones that can
+    bury a team in findings on day one, and a noisy gate is a deleted gate. Start by
+    recording the score without failing the build; ratchet the minimum up once it is stable.
+  - `shipmonk/composer-dependency-analyser` — unused, shadow, and misplaced Composer
+    dependencies. Has a PHPStan wrapper so it runs in the same pass.
+
+  - `Phauthentic/phpstan-rules` — `CircularModuleDependencyRule`, for cycles between *live*
+    modules (`Module A → Module B → Module C → Module A`), reported with the full cycle
+    path. The dead-code detector finds *dead* cycles, which is a different thing; this
+    closes that gap. Configured with a single `baseNamespace` argument:
+
+    ```yaml
+    -
+        class: Phauthentic\PHPStanRules\Architecture\CircularModuleDependencyRule
+        arguments:
+            baseNamespace: 'App\Domain'
+        tags:
+            - phpstan.rules.rule
+    ```
+
+    **Adoption risk, recorded deliberately:** 2 stars, 2 forks, 63 commits, single
+    maintainer. This is a weaker adoption profile than tools rejected elsewhere in this
+    document, and it is included anyway because the *cost of abandonment* is bounded rather
+    than because the project is well-supported. It is one PHPStan rule behind a documented,
+    stable interface — if it breaks on a PHPStan upgrade, fork it, reimplement it, or delete
+    the line and return to an accepted gap. Contrast phpcpd-next, which would have been the
+    sole duplication detector with no fallback. The package also ships 19 architecture rules
+    and 4 clean-code rules total (nesting depth, forbidden `else`, argument limits) that are
+    plausible ratchets later.
+
+    Note the fit with Pulse specifically: the rule is module-oriented, and Pulse is being
+    built as independent modules. `App\Domain\Orders → App\Domain\Inventory →
+    App\Domain\Orders` is exactly what it catches.
+
+- **Pest arch tests** — Fallow's PHP counterpart, and not a separate tool. Pest ships
+  architecture testing natively: `toUse()`, `toUseNothing()`, `toBeUsed()`, `toBeUsedIn()`,
+  `toOnlyUse()`, `toOnlyBeUsedIn()`. Rules live beside the other tests, run in the same
+  suite, and fail in the same output format. In a template whose thesis is TDD, making
+  architecture something you *test* rather than something a fourth linter checks is the
+  better lesson.
+
+  Considered and rejected: **Deptrac** (the widely-cited `qossmic/deptrac` is abandoned on
+  Packagist, redirecting to `deptrac/deptrac`; either way it adds a binary and a YAML
+  dialect) and **PHPat** (a PHPStan extension, so no new binary — the right escalation if
+  the layer graph ever outgrows `Http → Application → Domain`, but unnecessary now).
+- **jscpd** — all duplication detection, both stacks. 5,500+ stars, 700k+ weekly npm
+  downloads, 223 languages including PHP. v5 is a Rust engine, 24–37x faster than v4, with
+  prebuilt binaries and no Node runtime dependency. v4.1.0 added an MCP server and an Agent
+  Skill, matching the agent-forward posture of `fallow-mcp` and `pest-plugin-agent`. One
+  tool and one config covers PHP, TS, Vue, and CSS.
+
+  Fallow's claim of being 20–33x faster than jscpd predates the v5 Rust rewrite and should
+  be treated as stale.
+
+- **Opengrep** — security SAST for both stacks. LGPL-2.1, 3,000 stars, 247 forks. Forked
+  from Semgrep CE in January 2025 by a consortium of 10+ AppSec vendors (Aikido, Arnica,
+  Amplify, Endor Labs, Jit, Kodem, Legit, Mobb, Orca, Phoenix Security) after Semgrep moved
+  cross-function taint analysis behind its commercial tier. Opengrep restores it free:
+  inter-method taint flow, constructor and field assignment tracking, higher-order function
+  support across 12 languages. **PHP 7.1–8.4 explicitly supported.** Fully backward
+  compatible with Semgrep's rule format, JSON, and SARIF output, so existing community
+  rules, custom YAML, and third-party packs run unmodified.
+
+  *Licensing note:* Semgrep-maintained rules ship under the proprietary Semgrep Rules
+  License, which restricts use in commercial, SaaS, or competing products. Running them
+  internally against your own code is the ordinary case and not the clause's target, but
+  Opengrep's own rule sets and third-party packs avoid the question if anyone objects.
+
+- **Tailwind CSS v4** (97k stars, MIT) with two companions:
+
+  - `prettier-plugin-tailwindcss` — first-party, sorts class names into a canonical order.
+    **Effectively mandatory for a team template.** Without it every touched element produces
+    diff noise and reviewers argue about class ordering. Zero-config; rides the Prettier
+    already running in pre-commit.
+  - `eslint-plugin-tailwindcss` — contradicting classes (`px-2 px-4`), invalid class names,
+    arbitrary values that should be scale tokens.
+
+  v4 is **CSS-first**: `@import "tailwindcss"` plus an `@theme` block, no
+  `tailwind.config.js`. Use the first-party `@tailwindcss/vite` plugin rather than the
+  PostCSS path — faster, and one less config file.
+
+  This also gives **Fallow's design-system drift detection** a purpose it previously lacked:
+  `w-[13px]` instead of a scale token, a one-off hex instead of a theme color. That is the
+  Tailwind failure mode and it is now gated.
+
+  **Document up front that `@apply` is not the answer to repetition.** A team new to
+  Tailwind reaches for it to make the code feel like CSS again, and ends up with a
+  stylesheet full of `@apply` — reinventing exactly the CSS they were escaping. Tailwind's
+  own docs discourage it; the answer is component extraction.
+
+- **Betterleaks** — committed-secret detection. MIT, 1.7k stars, 125 forks. Built by Zachary
+  Rice, the original author of Gitleaks, launched February 2026, sponsored by Aikido
+  Security with Rice retaining ownership. Puts a machine behind the credential rule
+  `AGENTS.md` currently states only in prose.
+
+  Chosen over **gitleaks** because it is a **drop-in replacement** — backwards-compatible
+  config files and CLI flags — so switching and un-switching both cost nothing. At six
+  months old it has no track record; it is included because the risk is nearly free, not
+  because the project is proven. If it stalls, swap the binary name back to gitleaks.
+
+  Its differentiator is **async secret validation**: an HTTP request confirming whether a
+  detected key is actually live. False positives are the primary reason teams disable secret
+  scanners, so this directly serves the goal of the hook surviving contact with the team.
+
+  **Configure validation off in pre-commit, on in `make check` and CI.** Network calls are
+  fatal to the five-second pre-commit budget and fail offline. Fast pattern-match locally,
+  thorough validated scan before code leaves the machine.
+
+  *Concentration risk:* Aikido Security backs Betterleaks and also sits in the Opengrep
+  consortium. Two security tools tracing to one sponsor's continued interest. Mitigated by
+  Opengrep having nine other vendor backers and Betterleaks being MIT with Rice as owner,
+  but recorded so it is not discovered by surprise.
+
+- **`composer audit` and `npm audit`** — dependency CVEs. Both built into tooling already
+  present; zero new installs.
+
+## Backend layering
+
+```
+app/
+  Domain/Orders/
+    Models/  Actions/  Events/  DataTransferObjects/
+  Application/
+    Listeners/  Jobs/
+  Http/
+    Controllers/Api/  Resources/  Requests/
+```
+
+A Pest arch test enforces `Http` → `Application` → `Domain` and nothing backwards. A
+`Domain` class importing a controller fails the suite:
+
+```php
+arch('domain never reaches upward')
+    ->expect('App\Domain')
+    ->not->toUse(['App\Http', 'App\Application']);
+```
+
+House rule: **Actions decide, events announce facts (past tense), jobs do work.** Decision
+logic stays synchronous and pure, so it stays deterministic — the concern
+[ADR-0020](../../../docs/adr/0020-scope-of-the-determinism-guarantee.md) is still working
+through for Pulse.
+
+Note for the team: [ADR-0005](../../../docs/adr/0005-polled-sap-integration-over-event-driven.md)
+chose polling over event-driven at the **SAP integration boundary**. That is not a decision
+against internal events, and should not be misread as one.
+
+## Exercises
+
+Numbered directories under `app/Training/`, all present on `main`, each with a README
+stating what to change and what to expect. Deleted wholesale before real work begins.
+
+| # | Defect | Caught by | Lesson |
+|---|---|---|---|
+| 01 | Nullable deref in PHP; `any` leaking in TS | Larastan, `vue-tsc` | The tool finds it before you run anything |
+| 02 | Reorder threshold uses `>` where it needs `>=` | Only a test | Gates are not enough — the case for TDD |
+| 03 | Stock-availability calc copy-pasted three ways in PHP; the same twelve-class Tailwind button string pasted into three Vue components | jscpd, Pest arch test, Fallow | Refactor safely because tests hold the line. Both stacks, and the frontend half is the most recognizable non-DRY smell in modern UI work |
+| 04 | N+1 on order lines; `OFFSET` at depth | Debugbar, `assertQueryCount`, 500k-row seeder | Correct is not fast; cursor vs offset, tradeoffs in comments |
+
+Exercise 04 background: PostgreSQL must sequentially scan and discard every prior row for a
+large `OFFSET`. Reported real-world figures run 5ms on page 1 to roughly 800ms by page 500
+on multi-million-row tables. `cursorPaginate()` emits `WHERE id > ?` against an index
+instead. The cost is that cursor pagination cannot show page numbers or a total count.
+
+## Agent integration
+
+- `pestphp/pest-plugin-agent` — `pest --agent='<php snippet>'` runs a snippet inside the
+  booted test environment with factories, `RefreshDatabase`, and Laravel fakes live.
+- `fallow-mcp` in `.mcp.json`, plus `fallow guard <file>` so an agent can ask which boundary
+  rules apply before editing.
+- **Laravel Boost** to install house guidelines and skills into the repo.
+- **Chrome DevTools MCP** in `.mcp.json` — Core Web Vitals and performance profiling.
+  Complements Playwright (functional) rather than replacing it.
+
+## Maintenance audit — 2026-08-18
+
+Run before implementation, after three tools were recommended and then found dead or
+unloved. Metrics from the GitHub API.
+
+| Tool | Stars | Age | Contributors | Top-1 share | Last push | Verdict |
+|---|---|---|---|---|---|---|
+| Opengrep | 2,965 | 1.7y | 100+ | 28% | 0d | Healthiest in the stack |
+| Pest | 11,666 | 6.4y | — | — | 2d | Safe |
+| Larastan | 6,490 | 8.1y | — | — | 7d | Safe |
+| jscpd | 6,017 | 13.2y | — | — | 0d | Safe |
+| PHP Insights | 5,629 | 7.4y | — | — | 14d | Safe |
+| Lefthook | 8,664 | 7.5y | — | — | 1d | Safe |
+| Laravel Boost | 3,581 | 1.1y | 100+ | 43% | 0d | Safe |
+| `dead-code-detector` | 502 | 2.7y | 21 | 83% | 11d | Fine; org-backed, 47 releases |
+| Betterleaks | 1,712 | 0.5y | 25 | 81% | 0d | Young; drop-in, so reversible |
+| Fallow | 4,348 | **0.4y** | 31 | **89%** | 0d | Accepted bet — see below |
+| `composer-dependency-analyser` | 625 | 2.6y | 10 | 87% | 7d | Last *release* 2025-11-25 |
+| `Phauthentic/phpstan-rules` | **2** | 1.4y | **1** | **100%** | **115d** | Accepted; bounded downside |
+
+**Fallow is an informed bet, not an oversight.** 4,348 stars and 100 releases inside five
+months is an exceptional trajectory, and it shipped code the day of the audit. But 89% of
+commits from one contributor is the honest read: one person moving very fast. Fallow carries
+four cells in the coverage matrix and, unlike Betterleaks, has no drop-in successor to swap
+to. Accepted deliberately.
+
+**Rejected by this audit:** `tomasvotruba/cognitive-complexity` — 166 stars, 3 contributors,
+no GitHub releases, 71 days stale. Replaced by PHP Insights, which also supplies the backend
+quality score. **husky** — 152 days without a push, the stalest dependency in the stack.
+Replaced by Lefthook.
+
+**Also evaluated and rejected: Qlty.** A single A–F maintainability grade across PHP and
+JS/TS, computed from cyclomatic and cognitive complexity, duplication, length, and coupling.
+3,119 stars, active. Rejected because it is Business Source License 1.1 rather than open
+source, and because it bundles 70+ tools in order to *be* the linting layer — duplicating
+Opengrep, jscpd, and much of this stack. Both Qlty and Fallow emit CodeClimate format, so a
+unified dashboard remains possible later without adopting Qlty now.
+
+## Open items
+
+1. Fallow boundary preset for a Vue SPA — `feature-sliced` is the likely fit; confirm
+   against the actual directory layout once the SPA exists.
+2. Which Opengrep rule packs to enable, and whether to run the Semgrep community rules
+   under their proprietary rules license or stick to Opengrep-native and third-party packs.
+3. Trivy (container CVEs) and Renovate or Dependabot deferred — Trivy is too noisy for a
+   local gate and belongs in CI; Renovate needs a GitHub remote that does not exist yet.
+4. Whether this template's stack choices should be recorded as a Pulse ADR. Building it
+   effectively decides the provisional Laravel/Vue stack that `AGENTS.md` flags as undecided.
+5. Repository name and home. Currently `chronicle-starter/` in the logo-brands workspace;
+   it is a Chronicle-wide asset and probably belongs elsewhere eventually. Not yet a git
+   repo, and workspace rules require it to become one before real work lands.
+6. Auth for the SPA + API split — Sanctum SPA cookie mode is the default assumption, not
+   yet confirmed.
+7. Starting thresholds for the two scoring tools. Record scores without failing the build
+   for the first weeks, then ratchet the minimum grade up once the baseline is stable. A
+   scoring gate that fails on day one is a scoring gate the team deletes.
+8. Re-audit cadence. This stack contains three tools under two years old (Fallow,
+   Betterleaks, Opengrep) and one with a single maintainer (`Phauthentic/phpstan-rules`).
+   Re-run the maintenance audit at each major template revision.
