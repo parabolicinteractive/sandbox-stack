@@ -69,6 +69,10 @@ pnpm run seed:big           # 500k rows for exercise 04
 - **`git commit --no-verify` is sanctioned.** Sometimes you need to commit a known-red
   state. The deal: say so in your PR. A hook you can't bypass is a hook that gets deleted;
   a bypass you hide is a lie to your reviewers.
+- **Import everything a file uses, explicitly — even same-namespace classes.** Editors
+  across the team (PhpStorm, Sublime LSP, VS Code extensions) all resolve and flag by
+  imports; `api/pint.json` turns off `no_unused_imports` so Pint never strips them. The
+  trade: pruning imports you stop using is on you and your editor's organize-imports.
 - **`@apply` is banned.** Reaching for it turns Tailwind back into the CSS you were
   escaping. Repetition means extract a Vue component, not a stylesheet rule.
 - **Never `docker compose down -v`.** It destroys the database volume. Use `pnpm run reset`,

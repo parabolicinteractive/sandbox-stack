@@ -25,6 +25,12 @@ seed-big: ## Seed ~500k order lines for the pagination exercise
 
 # ---------- quality gates ----------
 
+fix: ## Apply every auto-fix: Pint (write), ESLint --fix, Prettier --write
+	$(APP) ./vendor/bin/pint
+	$(SPA) pnpm exec eslint --fix src || true
+	$(SPA) pnpm exec prettier --write src
+.PHONY: fix
+
 check: check-php check-spa check-shared ## Everything below, full tree
 
 check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest

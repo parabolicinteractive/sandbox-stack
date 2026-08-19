@@ -20,14 +20,15 @@ namespace App\Training\NonDry03;
  *
  *   return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
  *
- * ABOUT THE IMPORT (your editor may underline StockAvailability with
- * "class not imported" — PHP Namespace Resolver does): no `use` statement
- * is needed or wanted. PHP resolves bare class names within their own
- * namespace (this whole directory is App\Training\NonDry03), and Pint
- * ENFORCES that style — it strips a same-namespace import as unused on
- * the next commit (verified in this repo). The squiggle is the extension
- * not modeling same-namespace resolution. Trust the gates: if Pint and
- * Larastan are green, the code is right.
+ * ABOUT THE IMPORT — house style: every file explicitly imports
+ * everything it uses, same-namespace or not. So also add, at the top:
+ *
+ *     use App\Training\NonDry03\StockAvailability;
+ *
+ * (PHP itself would resolve the bare name without it, but explicit
+ * imports keep every editor honest — and api/pint.json disables
+ * no_unused_imports precisely so Pint never strips them. The flip side
+ * is on you: prune imports you stop using; no gate does it anymore.)
  *
  * That's it. You are deleting this file's private copy of the math and
  * calling the shared one instead. Copy nothing FROM this file.
