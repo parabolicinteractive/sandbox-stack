@@ -14,17 +14,22 @@ namespace App\Training\NonDry03;
  * fourth copy ends up subtly different for real.
  */
 /**
- * FIX (this file is clone 3 of 3 — the DRIFTED one; compare its tail with
- * CheckoutAvailability). Copy nothing from here: after step 1 creates
- * StockAvailability from the master copy, replace this class's local math
- * with the same one-line delegation the other two get:
+ * FIX (clone 3 of 3 — the DRIFTED copy) — do this AFTER
+ * CheckoutAvailability's steps 1–3 created StockAvailability.php.
  *
- *     return (new StockAvailability)->availableToPromise(...);
+ * In THIS file, ONE change, same as ReportAvailability: inside
+ * availableToPromise(), delete every line between the opening { and the
+ * closing } — INCLUDING the reshaped guard-clause tail below (the
+ * `if ($projected < $safetyStock) return 0;` shape) — and replace them
+ * all with:
  *
- * The drifted guard-clause tail simply gets deleted in the swap — the
- * agreement tests in tests/ prove it always computed the same answer, and
- * that deletion is the whole payoff: the drift can never happen again.
- * Rerun `pnpm run exercise -- N=03` after the swap.
+ *   return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
+ *
+ * Deleting the drifted tail is safe AND the whole point: the agreement
+ * tests in tests/ prove it always computed the same answer as the
+ * master, and once this line delegates, drift is impossible forever.
+ * Copy nothing from this file. Run `pnpm run exercise -- N=03` after —
+ * green means the swap preserved behaviour.
  */
 final class ApiAvailability
 {

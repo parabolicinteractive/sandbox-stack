@@ -12,15 +12,18 @@ namespace App\Training\NonDry03;
  * numbers — run `pnpm run exercise -- N=03`.
  */
 /**
- * FIX (this file is clone 2 of 3): copy NOTHING from here. After step 1
- * creates StockAvailability from the master copy (CheckoutAvailability),
- * replace this class's availableToPromise() body with the one-line
- * delegation and DELETE the local math:
+ * FIX (clone 2 of 3) — do this AFTER CheckoutAvailability's steps 1–3
+ * created StockAvailability.php (read the walkthrough there first).
  *
- *     return (new StockAvailability)->availableToPromise(...);
+ * In THIS file, ONE change: inside availableToPromise(), delete every
+ * line between the opening { and closing } and replace them with:
  *
- * Rerun `pnpm run exercise -- N=03` right after — the tests in tests/ are
- * the net; green means the swap changed structure, not behaviour.
+ *   return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
+ *
+ * That's it. You are deleting this file's private copy of the math and
+ * calling the shared one instead. Copy nothing FROM this file.
+ * Immediately run `pnpm run exercise -- N=03` — green means behaviour
+ * did not change; the tests are the net.
  */
 final class ReportAvailability
 {

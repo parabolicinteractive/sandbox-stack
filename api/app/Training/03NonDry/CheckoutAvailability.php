@@ -15,23 +15,50 @@ namespace App\Training\NonDry03;
  * places that have already started to drift (compare the tail of
  * ApiAvailability with this one).
  *
- * FIX (this file is clone 1 of 3 — and the MASTER copy, the one that never
- * drifted). Nothing gets copied anywhere; the math MOVES exactly once:
+ * FIX — the full walkthrough, no guessing. This file is clone 1 of 3 and
+ * the MASTER copy (the one that never drifted). You will NOT copy methods
+ * around; the math moves out of here exactly once, then all three clones
+ * call it.
  *
- *   1. Create StockAvailability.php in THIS directory: one class, one
- *      availableToPromise() method. Cut the body of availableToPromise()
- *      below and paste it there verbatim.
- *   2. Rerun `pnpm run exercise -- N=03` — still green (you only added).
- *   3. Replace the body below with a one-line delegation:
- *          return (new StockAvailability)->availableToPromise(...);
- *      Rerun. Green = the swap preserved behaviour.
- *   4. Do the same one-line swap in ReportAvailability and
- *      ApiAvailability (their local math gets DELETED, not moved —
- *      the master already moved in step 1). Rerun after each.
+ * STEP 1 — create a new file, right next to this one:
+ *   api/app/Training/03NonDry/StockAvailability.php
+ * containing exactly this (it is this class's availableToPromise(),
+ * moved — nothing else):
  *
- * Done when jscpd reports no clones and the tests never blinked.
+ *   <?php
  *
- * Run `pnpm run exercise -- N=03`: jscpd lists these clones; the tests in
+ *   declare(strict_types=1);
+ *
+ *   namespace App\Training\NonDry03;
+ *
+ *   final class StockAvailability
+ *   {
+ *       public function availableToPromise(int $onHand, int $damaged, int $reserved, int $inbound, int $safetyStock): int
+ *       {
+ *           // paste the ENTIRE body of availableToPromise() from THIS
+ *           // file here, unchanged — all ~17 lines, $sellable through
+ *           // return $available;
+ *       }
+ *   }
+ *
+ * STEP 2 — run `pnpm run exercise -- N=03`. Tests still green: you only
+ * ADDED a file, nothing changed behaviour.
+ *
+ * STEP 3 — back in THIS file: delete the whole body of
+ * availableToPromise() (everything between its braces) and replace it
+ * with this single line:
+ *
+ *   return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
+ *
+ * Run the exercise again. Green = the swap preserved behaviour.
+ *
+ * STEP 4 — open ReportAvailability.php, then ApiAvailability.php, and do
+ * the same one-line replacement in each (their FIX comments repeat the
+ * exact line). Their local math is DELETED, not moved — the master
+ * already moved in step 1. Run the exercise after each file.
+ *
+ * DONE when jscpd reports no clones and the tests never blinked.
+ * * Run `pnpm run exercise -- N=03`: jscpd lists these clones; the tests in
  * tests/ are GREEN and stay green while you extract the shared logic.
  * See README.md in this directory for the walkthrough.
  */
