@@ -20,14 +20,13 @@
  * compile error here, instead of a filter that silently matches nothing in
  * production. See `src/examples/order-status/` for the paired demo.
  */
-export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'cancelled'
+export type OrderStatus = 'draft' | 'placed' | 'fulfilled'
 
 /** Every status, in one place, for building `<select>` options and the like. */
 export const ORDER_STATUSES: readonly OrderStatus[] = [
-  'pending',
-  'paid',
-  'shipped',
-  'cancelled',
+  'draft',
+  'placed',
+  'fulfilled',
 ]
 
 /**

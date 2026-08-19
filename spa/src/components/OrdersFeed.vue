@@ -40,10 +40,9 @@ const orders = computed(
 )
 
 const statusClasses: Record<OrderStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  paid: 'bg-emerald-100 text-emerald-800',
-  shipped: 'bg-sky-100 text-sky-800',
-  cancelled: 'bg-neutral-200 text-neutral-600',
+  draft: 'bg-neutral-200 text-neutral-600',
+  placed: 'bg-amber-100 text-amber-800',
+  fulfilled: 'bg-emerald-100 text-emerald-800',
 }
 
 function formatDate(order: Order): string {

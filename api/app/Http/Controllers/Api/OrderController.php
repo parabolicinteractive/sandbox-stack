@@ -41,7 +41,7 @@ class OrderController extends Controller
             ->allowedSorts('created_at')
             ->allowedIncludes('lines.widget')
             ->defaultSort('-created_at')
-            ->paginate()
+            ->paginate($this->perPage())
             // Keep filter/sort/include params on the generated page links,
             // or page 2 silently drops the client's filters.
             ->appends(request()->query());
@@ -71,7 +71,7 @@ class OrderController extends Controller
             ->allowedFilters(AllowedFilter::exact('status'))
             ->allowedIncludes('lines.widget')
             ->defaultSort('id')
-            ->cursorPaginate()
+            ->cursorPaginate($this->perPage())
             ->appends(request()->query());
 
         return OrderResource::collection($orders);
@@ -92,5 +92,15 @@ class OrderController extends Controller
         return OrderResource::make($order->load('lines.widget'))
             ->response()
             ->setStatusCode(201);
+    }
+
+    /**
+     * The SPA sends per_page on both list endpoints. Clamped so a client
+     * cannot ask Postgres for a 100k-row page: floor 1, ceiling 100,
+     * default 15 (Laravel's own).
+     */
+    private function perPage(): int
+    {
+        return min(100, max(1, (int) request()->input('per_page', 15)));
     }
 }

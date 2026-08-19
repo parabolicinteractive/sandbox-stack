@@ -152,3 +152,20 @@ describe('POST /api/orders', function (): void {
             ->assertJsonValidationErrors(['lines.0.widget_id']);
     });
 });
+
+it('honors per_page and clamps it to a sane ceiling', function (): void {
+    Order::factory()->count(5)->create();
+
+    $this->getJson('/api/orders?per_page=2')
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+
+    // A hostile per_page cannot turn one request into a table scan.
+    $this->getJson('/api/orders?per_page=999999')
+        ->assertOk()
+        ->assertJsonPath('meta.per_page', 100);
+
+    $this->getJson('/api/orders/cursor?per_page=2')
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});

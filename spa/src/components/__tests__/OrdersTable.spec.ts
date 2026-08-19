@@ -19,7 +19,7 @@ function makeOrder(id: number): Order {
   return {
     id,
     reference: `ORD-${String(id).padStart(4, '0')}`,
-    status: 'pending',
+    status: 'placed',
     total: '19.99',
     created_at: '2026-08-18T12:00:00.000000Z',
     updated_at: '2026-08-18T12:00:00.000000Z',
