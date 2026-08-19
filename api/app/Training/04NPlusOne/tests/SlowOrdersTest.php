@@ -88,7 +88,7 @@ final class SlowOrdersTest extends TestCase
     #[Test]
     public function the_query_count_does_not_grow_with_the_page_contents(): void
     {
-        // FIX (step 4, the last one): once SlowOrdersController eager-loads
+        // @FIXME (step 4, the last one): once SlowOrdersController eager-loads
         // with('lines.widget'), delete the single line below — nothing else.
         $this->markTestIncomplete('TODO Exercise 04: delete this line after adding ->with(\'lines.widget\') in SlowOrdersController.');
 

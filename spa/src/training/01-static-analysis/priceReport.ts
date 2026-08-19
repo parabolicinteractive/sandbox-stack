@@ -11,9 +11,9 @@
  */
 
 export interface PriceRow {
-  sku: string
-  unitPriceCents: number
-  quantity: number
+    sku: string
+    unitPriceCents: number
+    quantity: number
 }
 
 /**
@@ -24,18 +24,18 @@ export interface PriceRow {
  * string, a number, anything — every caller compiles, and the first
  * evidence of the mistake is `undefined` arithmetic (NaN) in production.
  */
-// FIX: annotate the parameter — change the line below to
+// @FIXME: annotate the parameter — change the line below to
 //   export function totalCents(rows: PriceRow[]) {
 // TS7006 disappears and every caller is checked from then on.
-export function totalCents(rows) {
-  return rows.reduce(
-    (sum: number, row: PriceRow) => sum + row.unitPriceCents * row.quantity,
-    0,
-  )
+export function totalCents(rows: PriceRow[]) {
+    return rows.reduce(
+        (sum: number, row: PriceRow) => sum + row.unitPriceCents * row.quantity,
+        0,
+    )
 }
 
 export function formatCents(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`
+    return `$${(cents / 100).toFixed(2)}`
 }
 
 /**
@@ -45,10 +45,10 @@ export function formatCents(cents: number): string {
  * string. Plain JavaScript would coerce and render "$0.20" (yes, really:
  * '19.99' / 100 → 0.1999). The compiler rejects it now instead.
  */
-// FIX: pass integer cents, not a formatted string — change to
+// @FIXME: pass integer cents, not a formatted string — change to
 //   export const exampleLabel = formatCents(1999)
 // TS2345 disappears and the "$0.20" coercion bug becomes impossible.
-export const exampleLabel = formatCents('19.99')
+export const exampleLabel = formatCents(1999)
 
 /**
  * NOT A COMPILE ERROR — and that is the lesson's second half.
@@ -60,11 +60,11 @@ export const exampleLabel = formatCents('19.99')
  * a boundary type (or a parser like zod) where `any` enters the program —
  * see the README's "step 3".
  */
-// FIX (no compiler error to chase — this one is discipline): give the
+// @FIXME (no compiler error to chase — this one is discipline): give the
 // boundary a type instead of `any`. Minimal version:
 //   const payload: PriceRow[] = JSON.parse(...)
 // Honest version: validate with a parser (zod) before trusting the shape.
-const payload: any = JSON.parse(
-  '[{"sku":"WID-001","unitPriceCents":1999,"quantity":2}]',
+const payload: PriceRow[] = JSON.parse(
+    '[{"sku":"WID-001","unitPriceCents":1999,"quantity":2}]',
 )
 export const rows: PriceRow[] = payload

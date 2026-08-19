@@ -51,7 +51,7 @@ final class StockReport
     {
         $widget = $this->find($sku);
 
-        // FIX: handle the null before dereferencing — mirror reportLine():
+        // @FIXME: handle the null before dereferencing — mirror reportLine():
         //   if ($widget === null) {
         //       return "unknown sku: {$sku}";
         //   }
@@ -78,7 +78,7 @@ final class StockReport
             return "unknown sku: {$sku}";
         }
 
-        // FIX: hand formatCents() the integer it asks for — change to
+        // @FIXME: hand formatCents() the integer it asks for — change to
         //   $this->formatCents($widget->unitPriceCents)
         // (formatCents already does the /100 and the formatting itself).
         return $widget->name.' — '.$this->formatCents($widget->unitPriceCents);

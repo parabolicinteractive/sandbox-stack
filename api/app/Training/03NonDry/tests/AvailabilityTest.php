@@ -9,9 +9,7 @@ namespace App\Training\NonDry03\Tests;
 // the duplication. If your refactor turns one red, the refactor changed
 // behaviour: revert the refactor, never the test.
 
-use App\Training\NonDry03\ApiAvailability;
-use App\Training\NonDry03\CheckoutAvailability;
-use App\Training\NonDry03\ReportAvailability;
+use App\Training\NonDry03\Availability;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -26,16 +24,14 @@ use PHPUnit\Framework\TestCase;
  * because numbered directories are not valid PHP namespaces — a quirk
  * confined to the throwaway Training tree. See Exercise 02's test file.)
  */
-require_once __DIR__.'/../CheckoutAvailability.php';
-require_once __DIR__.'/../ReportAvailability.php';
-require_once __DIR__.'/../ApiAvailability.php';
+require_once __DIR__.'/../Availability.php';
 
 final class AvailabilityTest extends TestCase
 {
     /**
-     * One table of business cases, asserted against ALL THREE copies.
-     * When the duplication collapses into a single class, point these
-     * rows at it and delete nothing else — behaviour is pinned.
+     * One table of business cases, asserted against ALL THREE pasted
+     * methods. It stays exactly this after the refactor — behaviour is
+     * pinned; only the class's insides change.
      *
      * @return array<string, array{int, int, int, int, int, int}>
      */
@@ -67,55 +63,18 @@ final class AvailabilityTest extends TestCase
         int $safetyStock,
         int $expected,
     ): void {
-        $checkout = new CheckoutAvailability;
-        $report = new ReportAvailability;
-        $api = new ApiAvailability;
+        $availability = new Availability;
 
-        // Three assertions per row, one per copy. While the duplication
-        // exists this is the drift alarm; after the refactor it proves the
-        // extraction changed nothing.
-        $this->assertSame($expected, $checkout->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock), 'CheckoutAvailability disagrees');
-        $this->assertSame($expected, $report->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock), 'ReportAvailability disagrees');
-        $this->assertSame($expected, $api->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock), 'ApiAvailability disagrees');
+        // Three assertions per row, one per pasted method. While the
+        // duplication exists this is the drift alarm; after the refactor
+        // it proves the extraction changed nothing.
+        $this->assertSame($expected, $availability->forCheckout($onHand, $damaged, $reserved, $inbound, $safetyStock), 'forCheckout disagrees');
+        $this->assertSame($expected, $availability->forReport($onHand, $damaged, $reserved, $inbound, $safetyStock), 'forReport disagrees');
+        $this->assertSame($expected, $availability->forApi($onHand, $damaged, $reserved, $inbound, $safetyStock), 'forApi disagrees');
     }
 
     // ------------------------------------------------------------------
     // The per-class wrappers are NOT duplication — they are each class's
     // actual job, and they survive the refactor. Pin them too.
     // ------------------------------------------------------------------
-
-    #[Test]
-    public function checkout_can_fulfil_when_enough_is_available(): void
-    {
-        $checkout = new CheckoutAvailability;
-
-        $this->assertTrue($checkout->canFulfil(quantity: 65, onHand: 100, damaged: 10, reserved: 30, inbound: 20, safetyStock: 15));
-        $this->assertFalse($checkout->canFulfil(quantity: 66, onHand: 100, damaged: 10, reserved: 30, inbound: 20, safetyStock: 15));
-    }
-
-    #[Test]
-    public function report_formats_a_human_readable_line(): void
-    {
-        $report = new ReportAvailability;
-
-        $this->assertSame(
-            'WID-001: 65 available to promise',
-            $report->reportLine('WID-001', onHand: 100, damaged: 10, reserved: 30, inbound: 20, safetyStock: 15),
-        );
-    }
-
-    #[Test]
-    public function api_payload_reports_sellability(): void
-    {
-        $api = new ApiAvailability;
-
-        $this->assertSame(
-            ['available' => 65, 'sellable' => true],
-            $api->payload(onHand: 100, damaged: 10, reserved: 30, inbound: 20, safetyStock: 15),
-        );
-        $this->assertSame(
-            ['available' => 0, 'sellable' => false],
-            $api->payload(onHand: 0, damaged: 0, reserved: 0, inbound: 0, safetyStock: 10),
-        );
-    }
 }

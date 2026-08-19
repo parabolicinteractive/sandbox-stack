@@ -117,12 +117,29 @@ case "${1:-}" in
     ;;
 
   03)
-    status=0
+    # Outcome-aware like exercise 01: the VERDICT comes from the file
+    # state (markers gone, delegations live, tests green), never from
+    # jscpd — a clone scanner flags the near-identical @FIXME comments
+    # and chains one-liners, so it cannot judge "done". It is the SHOW:
+    # it prints the clone report while the pasted state still exists.
+    green() { sed $'s/\x1b\[31m/\x1b\[32m/g'; }
 
-    banner "Exercise 03a: jscpd over both Training trees (expect clones, nonzero exit)"
-    (cd "$SPA" && pnpm exec jscpd --config "$ROOT/.jscpd-training.json" \
-        "$API/app/Training/03NonDry" \
-        "$SPA/src/training/03-non-dry") || status=1
+    php_file="$API/app/Training/03NonDry/Availability.php"
+    php_left=$(grep -c 'DELETE FROM HERE' "$php_file" || true)
+    vue_left=0
+    for b in SubmitOrderButton CancelOrderButton ReorderWidgetButton; do
+      grep -q '<button' "$SPA/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
+    done
+
+    if [ "$php_left" -gt 0 ] || [ "$vue_left" -gt 0 ]; then
+      banner "Exercise 03a: the clone report (jscpd over the pasted state)"
+      (cd "$SPA" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
+          "$php_file" "$SPA"/src/training/03-non-dry/*.vue 2>&1) | green
+    else
+      banner "Exercise 03a: clone report skipped"
+      echo "Nothing left to compare — every pasted block is gone. (Check out the"
+      echo "shipped state again to re-see the report: git checkout -- <the files>.)"
+    fi
 
     banner "Exercise 03b: Pest on app/Training/03NonDry (the net — must be GREEN)"
     if ! php_in_docker vendor/bin/pest app/Training/03NonDry/tests; then
@@ -132,13 +149,20 @@ case "${1:-}" in
       exit 1
     fi
 
-    banner "Exercise 03: what you just saw"
-    if [ "$status" -ne 0 ]; then
-      echo "Clones reported, tests green: refactor under a net. Extract the shared"
-      echo "logic (README.md steps), keep 03b green, and 03a goes quiet."
-      exit 1
+    banner "Exercise 03: verdict"
+    if [ "$php_left" -eq 0 ] && [ "$vue_left" -eq 0 ]; then
+      echo "  PHP: all three methods delegate — pasted math gone."
+      echo "  Vue: all three buttons use BaseButton — pasted markup gone."
+      echo
+      echo "Exercise 03 complete. The tests never blinked: that was refactoring,"
+      echo "not rewriting, and the net is what made it boring. That is the lesson."
+      exit 0
     fi
-    echo "No clones, tests green — exercise 03 complete."
+    echo "  PHP: $php_left of 3 pasted blocks remain in Availability.php."
+    echo "  Vue: $vue_left of 3 buttons still carry the pasted <button> markup."
+    echo
+    echo "Every edit is marked @FIXME. Tests must stay green after each one."
+    exit 1
     ;;
 
   04)

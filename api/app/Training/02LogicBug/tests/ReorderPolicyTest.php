@@ -55,11 +55,11 @@ final class ReorderPolicyTest extends TestCase
     // ------------------------------------------------------------------
 
     #[Test]
-    // FIX — but NOT here. This assertion is the spec ("reorder AT the
+    // @FIXME — but NOT here. This assertion is the spec ("reorder AT the
     // threshold"), and it is correct as written. When it goes red, the
     // reflex to soften the assertion is the anti-lesson: bend the code to
     // the test, never the test to the code. The one-character change lives
-    // in ../ReorderPolicy.php, next to its own FIX comment.
+    // in ../ReorderPolicy.php, next to its own @FIXME comment.
     public function it_reorders_when_stock_is_exactly_at_the_threshold(): void
     {
         $policy = new ReorderPolicy;
