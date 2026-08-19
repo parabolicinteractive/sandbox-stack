@@ -46,7 +46,7 @@ check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
 	$(SPA) pnpm exec prettier --check src || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; exit 1; }
 	$(SPA) pnpm exec eslint src || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; exit 1; }
 	$(SPA) pnpm exec vue-tsc --noEmit
-	$(SPA) pnpm exec fallow check || true   # SHORTCUT: advisory until baseline agreed — see design doc open item 7
+	$(SPA) pnpm exec fallow dead-code
 	$(SPA) pnpm exec vitest run
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
