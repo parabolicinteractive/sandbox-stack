@@ -151,10 +151,9 @@ class BigOrderSeeder extends Seeder
             // pending parent orders must flush BEFORE any line chunk goes
             // out, or the FK on order_lines.order_id rejects the batch.
             if (count($lines) >= self::CHUNK_SIZE || count($orders) >= self::CHUNK_SIZE) {
-                if ($orders !== []) {
-                    DB::table('orders')->insert($orders);
-                    $orders = [];
-                }
+                // $orders is never empty here: this iteration pushed one above.
+                DB::table('orders')->insert($orders);
+                $orders = [];
 
                 while (count($lines) >= self::CHUNK_SIZE) {
                     DB::table('order_lines')->insert(array_splice($lines, 0, self::CHUNK_SIZE));
