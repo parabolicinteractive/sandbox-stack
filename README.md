@@ -21,32 +21,46 @@ make up
 
 ## The tools, one screen
 
-| Question | Answered by |
-|---|---|
-| PHP format | Laravel Pint |
-| PHP static analysis | Larastan level 5 |
-| PHP dead code | `shipmonk-rnd/dead-code-detector` (PHPStan ext, Laravel-aware) |
-| PHP complexity + quality score | PhpMetrics * |
-| PHP unused/shadow Composer deps | `shipmonk/composer-dependency-analyser` (PHPStan ext) |
-| PHP circular module dependencies | `Phauthentic/phpstan-rules` (PHPStan ext) |
-| PHP architecture boundaries | Pest arch tests |
-| PHP tests | Pest 5 |
-| JS/TS format + lint | Prettier (+ Tailwind plugin), ESLint (+ Vue, Tailwind plugins) |
-| TS types | `vue-tsc --noEmit` |
-| Frontend dead code, cycles, complexity, boundaries, quality score | Fallow |
-| Duplication, both stacks | jscpd |
-| Security SAST, both stacks | Opengrep |
-| Committed secrets | Betterleaks |
-| Dependency CVEs | `composer audit`, `pnpm audit` |
-| Frontend tests | Vitest |
-| E2E | Pest browser plugin (Playwright) — `make check-e2e` |
+Every tool below runs in `make check`; the bolded four also run on every commit.
+
+| Tool | What it does for you | A thing it actually catches |
+|---|---|---|
+| **Laravel Pint** | Formats PHP to the Laravel style — style debates end | A hand-edited seeder with the wrong import order |
+| **Prettier** (+ Tailwind plugin) | Formats TS/Vue/CSS and sorts Tailwind classes into one canonical order | Two devs' diffs fighting over class order |
+| **ESLint** (+ Vue, Tailwind plugins) | Flags suspicious JS/TS/Vue patterns before they run | An `any` leaking through a component prop; `px-2 px-4` contradicting itself |
+| **Betterleaks** | Scans staged changes and history for committed credentials | A real AWS key pair in `oops.txt` — commit refused in 0.1s |
+| Larastan (level 5) | Reads your PHP without running it; type-checks Eloquent-heavy code | Calling `->unitPriceCents` on a Widget that can be `null` |
+| `vue-tsc` | The same job for the frontend: type-checks TS across `.vue` SFCs | Passing a formatted string where integer cents are required |
+| dead-code-detector | Finds PHP nobody calls — and it knows Laravel, so route-referenced controllers don't false-flag | A method whose only caller was deleted last sprint |
+| composer-dependency-analyser | Ensures composer.json tells the truth | Using `pest-plugin-arch` without declaring it (found in THIS repo's build) |
+| Phauthentic circular-module rule | Fails the build on `Orders → Inventory → Orders` module cycles | The dependency knot that makes modules unextractable |
+| Pest arch tests | Your layering as executable tests: `Http → Application → Domain`, never backwards | A Domain class quietly importing a controller |
+| Pest 5 | The PHP test framework everything above serves | The `>` vs `>=` boundary bug no analyzer can see (exercise 02) |
+| Vitest | Frontend unit/component tests | OrdersTable not refetching when you click Next |
+| PhpMetrics * | Backend maintainability report — complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart |
+| Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore |
+| jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) |
+| Opengrep | Security scanning with real cross-function taint analysis, both stacks | User input flowing into a raw query three calls deep |
+| `composer audit` / `pnpm audit` | Checks dependencies against published CVEs | The transitive package that got a CVE last Tuesday |
+| Pest browser (Playwright) | Drives a real browser through the app — `make check-e2e` | The bug that only exists where Laravel meets Vue |
 
 \* The design doc specifies PHP Insights here; PhpMetrics is standing in (see
-`api/composer.json`). Same job — complexity metrics and a backend quality score — swap back
-to Insights when it installs cleanly on this stack.
+`api/composer.json`). Same job — swap back when Insights supports this Laravel major.
 
-Two speeds: **pre-commit** (Lefthook: Pint, Prettier, ESLint, Betterleaks on staged files,
-in parallel) and **`make check`** (everything, full tree).
+Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-second) and
+**`make check`** (everything, full tree, run it before a PR).
+
+## Daily commands
+
+`make help` lists everything; every target also has a pnpm alias:
+
+```sh
+pnpm run up / down          # bundle lifecycle
+pnpm run check              # the full sweep
+pnpm run page               # the sweep, mirrored to localhost:8080/gates
+pnpm run exercise -- N=02   # any training exercise
+pnpm run seed:big           # 500k rows for exercise 04
+```
 
 ## The rules
 
