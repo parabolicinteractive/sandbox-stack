@@ -52,9 +52,14 @@ namespace App\Training\NonDry03;
  *
  * Run the exercise again. Green = the swap preserved behaviour.
  *
- * (No `use` statement needed: StockAvailability lives in this file's own
- * App\Training\NonDry03 namespace, and PHP resolves bare class names
- * within their own namespace without an import.)
+ * ABOUT THE IMPORT (your editor may underline StockAvailability with
+ * "class not imported" — PHP Namespace Resolver does): no `use` statement
+ * is needed or wanted. PHP resolves bare class names within their own
+ * namespace (this whole directory is App\Training\NonDry03), and Pint
+ * ENFORCES that style — it strips a same-namespace import as unused on
+ * the next commit (verified in this repo). The squiggle is the extension
+ * not modeling same-namespace resolution. Trust the gates: if Pint and
+ * Larastan are green, the code is right.
  *
  *
  * STEP 4 — open ReportAvailability.php, then ApiAvailability.php, and do

@@ -25,9 +25,14 @@ namespace App\Training\NonDry03;
  *
  *   return (new StockAvailability)->availableToPromise($onHand, $damaged, $reserved, $inbound, $safetyStock);
  *
- * (No `use` statement needed: StockAvailability lives in this file's own
- * App\Training\NonDry03 namespace, and PHP resolves bare class names
- * within their own namespace without an import.)
+ * ABOUT THE IMPORT (your editor may underline StockAvailability with
+ * "class not imported" — PHP Namespace Resolver does): no `use` statement
+ * is needed or wanted. PHP resolves bare class names within their own
+ * namespace (this whole directory is App\Training\NonDry03), and Pint
+ * ENFORCES that style — it strips a same-namespace import as unused on
+ * the next commit (verified in this repo). The squiggle is the extension
+ * not modeling same-namespace resolution. Trust the gates: if Pint and
+ * Larastan are green, the code is right.
  *
  * Deleting the drifted tail is safe AND the whole point: the agreement
  * tests in tests/ prove it always computed the same answer as the
