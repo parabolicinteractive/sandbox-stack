@@ -24,9 +24,9 @@ export type OrderStatus = 'draft' | 'placed' | 'fulfilled'
 
 /** Every status, in one place, for building `<select>` options and the like. */
 export const ORDER_STATUSES: readonly OrderStatus[] = [
-  'draft',
-  'placed',
-  'fulfilled',
+    'draft',
+    'placed',
+    'fulfilled',
 ]
 
 /**
@@ -37,22 +37,22 @@ export const ORDER_STATUSES: readonly OrderStatus[] = [
  * in floats loses cents. Parse at the edge if you must do math.
  */
 export interface Widget {
-  id: number
-  sku: string
-  name: string
-  unit_price: string
-  stock: number
+    id: number
+    sku: string
+    name: string
+    unit_price: string
+    stock: number
 }
 
 /** One line on an order. `widget` is present only when the API eager-loads it. */
 export interface OrderLine {
-  id: number
-  order_id: number
-  widget_id: number
-  quantity: number
-  unit_price: string
-  line_total: string
-  widget?: Widget
+    id: number
+    order_id: number
+    widget_id: number
+    quantity: number
+    unit_price: string
+    line_total: string
+    widget?: Widget
 }
 
 /**
@@ -63,13 +63,13 @@ export interface OrderLine {
  * them. `lines` is optional because index endpoints usually omit relations.
  */
 export interface Order {
-  id: number
-  reference: string
-  status: OrderStatus
-  total: string
-  lines?: OrderLine[]
-  created_at: string
-  updated_at: string
+    id: number
+    reference: string
+    status: OrderStatus
+    total: string
+    lines?: OrderLine[]
+    created_at: string
+    updated_at: string
 }
 
 /**
@@ -83,21 +83,21 @@ export interface Order {
  * the alternative.
  */
 export interface Paginated<T> {
-  data: T[]
-  links: {
-    first: string | null
-    last: string | null
-    prev: string | null
-    next: string | null
-  }
-  meta: {
-    current_page: number
-    from: number | null
-    last_page: number
-    per_page: number
-    to: number | null
-    total: number
-  }
+    data: T[]
+    links: {
+        first: string | null
+        last: string | null
+        prev: string | null
+        next: string | null
+    }
+    meta: {
+        current_page: number
+        from: number | null
+        last_page: number
+        per_page: number
+        to: number | null
+        total: number
+    }
 }
 
 /**
@@ -110,19 +110,19 @@ export interface Paginated<T> {
  * no "412 results". Only prev/next. Pick per screen, not per project.
  */
 export interface CursorPaginated<T> {
-  data: T[]
-  links: {
-    first: null
-    last: null
-    prev: string | null
-    next: string | null
-  }
-  meta: {
-    path: string
-    per_page: number
-    next_cursor: string | null
-    prev_cursor: string | null
-  }
+    data: T[]
+    links: {
+        first: null
+        last: null
+        prev: string | null
+        next: string | null
+    }
+    meta: {
+        path: string
+        per_page: number
+        next_cursor: string | null
+        prev_cursor: string | null
+    }
 }
 
 /**
@@ -132,13 +132,13 @@ export interface CursorPaginated<T> {
  * 422 → validation) instead of string-matching messages.
  */
 export class ApiError extends Error {
-  readonly status: number
+    readonly status: number
 
-  constructor(status: number, message: string) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
+    constructor(status: number, message: string) {
+        super(message)
+        this.name = 'ApiError'
+        this.status = status
+    }
 }
 
 /** Values we allow in a query string. `undefined`/`null`/`''` are dropped. */
@@ -153,43 +153,43 @@ type QueryParams = Record<string, string | number | null | undefined>
  * of re-guessed in every component.
  */
 export async function apiGet<T>(
-  path: string,
-  params: QueryParams = {},
+    path: string,
+    params: QueryParams = {},
 ): Promise<T> {
-  const search = new URLSearchParams()
-  for (const [key, value] of Object.entries(params)) {
-    // Skip empties so "no filter" produces /api/orders, not /api/orders?filter[status]=
-    if (value !== undefined && value !== null && value !== '') {
-      search.set(key, String(value))
+    const search = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+        // Skip empties so "no filter" produces /api/orders, not /api/orders?filter[status]=
+        if (value !== undefined && value !== null && value !== '') {
+            search.set(key, String(value))
+        }
     }
-  }
-  const query = search.toString()
+    const query = search.toString()
 
-  const response = await fetch(query ? `${path}?${query}` : path, {
-    headers: { Accept: 'application/json' },
-  })
+    const response = await fetch(query ? `${path}?${query}` : path, {
+        headers: { Accept: 'application/json' },
+    })
 
-  // fetch resolves on 404s and 500s; only network failure rejects. Normalize
-  // "HTTP said no" into a thrown error so TanStack Query sees it as one.
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      `GET ${path} responded ${response.status}`,
-    )
-  }
+    // fetch resolves on 404s and 500s; only network failure rejects. Normalize
+    // "HTTP said no" into a thrown error so TanStack Query sees it as one.
+    if (!response.ok) {
+        throw new ApiError(
+            response.status,
+            `GET ${path} responded ${response.status}`,
+        )
+    }
 
-  return (await response.json()) as T
+    return (await response.json()) as T
 }
 
 /** Inputs for the offset-paginated order list. */
 export interface OrdersQuery {
-  /** 1-based, Laravel's convention. (TanStack Table's pageIndex is 0-based — convert at the call site.) */
-  page?: number
-  perPage?: number
-  /** Empty string means "no filter" and is omitted from the URL. */
-  status?: OrderStatus | ''
-  /** spatie/laravel-query-builder convention: leading `-` means descending. */
-  sort?: 'created_at' | '-created_at'
+    /** 1-based, Laravel's convention. (TanStack Table's pageIndex is 0-based — convert at the call site.) */
+    page?: number
+    perPage?: number
+    /** Empty string means "no filter" and is omitted from the URL. */
+    status?: OrderStatus | ''
+    /** spatie/laravel-query-builder convention: leading `-` means descending. */
+    sort?: 'created_at' | '-created_at'
 }
 
 /**
@@ -199,29 +199,29 @@ export interface OrdersQuery {
  * namespaced under `filter[...]` so they can never collide with `page`/`sort`.
  */
 export function fetchOrders(
-  query: OrdersQuery = {},
+    query: OrdersQuery = {},
 ): Promise<Paginated<Order>> {
-  return apiGet<Paginated<Order>>('/api/orders', {
-    page: query.page,
-    per_page: query.perPage,
-    'filter[status]': query.status,
-    sort: query.sort,
-  })
+    return apiGet<Paginated<Order>>('/api/orders', {
+        page: query.page,
+        per_page: query.perPage,
+        'filter[status]': query.status,
+        sort: query.sort,
+    })
 }
 
 /** Inputs for the cursor-paginated order feed. */
 export interface OrdersCursorQuery {
-  /** Opaque token from `meta.next_cursor`. Omit (or null) for the first page. */
-  cursor?: string | null
-  perPage?: number
+    /** Opaque token from `meta.next_cursor`. Omit (or null) for the first page. */
+    cursor?: string | null
+    perPage?: number
 }
 
 /** `GET /api/orders/cursor` — cursor flavor. Backs `OrdersFeed.vue`. */
 export function fetchOrdersCursor(
-  query: OrdersCursorQuery = {},
+    query: OrdersCursorQuery = {},
 ): Promise<CursorPaginated<Order>> {
-  return apiGet<CursorPaginated<Order>>('/api/orders/cursor', {
-    cursor: query.cursor,
-    per_page: query.perPage,
-  })
+    return apiGet<CursorPaginated<Order>>('/api/orders/cursor', {
+        cursor: query.cursor,
+        per_page: query.perPage,
+    })
 }

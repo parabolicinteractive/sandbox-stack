@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { ORDER_STATUSES } from '../client'
 
 // Twin of api/tests/Feature/StatusContractTest.php — see the note there.
@@ -6,7 +7,7 @@ import { ORDER_STATUSES } from '../client'
 // its own gate instead of shipping a dropdown that filters on statuses
 // the API has never heard of.
 describe('order-status contract', () => {
-  it('matches the backend OrderStatus enum, in order', () => {
-    expect(ORDER_STATUSES).toEqual(['draft', 'placed', 'fulfilled'])
-  })
+    it('matches the backend OrderStatus enum, in order', () => {
+        expect(ORDER_STATUSES).toEqual(['draft', 'placed', 'fulfilled'])
+    })
 })

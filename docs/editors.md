@@ -16,15 +16,22 @@ pnpm run fix     # Pint (writes), ESLint --fix, Prettier --write
 `.vscode/settings.json` and `.editorconfig` are committed. Install the
 recommended extensions when prompted (`.vscode/extensions.json`). You get:
 Prettier + Tailwind class sorting on save, ESLint fixes (including
-unused-import deletion) on save, Intelephense for PHP imports/completion.
+unused-import deletion, one canonical import order via simple-import-sort,
+and missing TS imports added on save via `source.addMissingImports`),
+Intelephense adds PHP `use` lines as you autocomplete; for a file full of
+bare names, run the PHP Namespace Resolver command "Import All Classes".
 PHP format-on-save is off on purpose — Pint needs PHP 8.3+ and runs in the
 container via the pre-commit hook and `pnpm run fix`.
 
 ## PhpStorm
 
 1. **Settings → Tools → Actions on Save**: enable *Reformat code* and
-   *Run eslint --fix* for JS/TS/Vue. Leave *Optimize imports* OFF for PHP —
-   it strips same-namespace imports, which the house style keeps.
+   *Run eslint --fix* for JS/TS/Vue (that also sorts imports and drops
+   unused ones — same rules as every other editor). PHP auto-import on
+   completion is native. Under **Editor → Code Style → PHP → Imports**:
+   sort `use` alphabetically ON, but leave anything that REMOVES imports
+   OFF — the house style keeps every explicit import, and Pint owns the
+   final sort anyway.
 2. **Prettier**: Settings → Languages & Frameworks → JavaScript → Prettier →
    automatic, `spa/node_modules/prettier`, run on save.
 3. **Pint**: Settings → PHP → Quality Tools → Laravel Pint — point the PHP

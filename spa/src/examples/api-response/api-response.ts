@@ -7,25 +7,25 @@
  */
 
 export interface Paginated<T> {
-  data: T[]
-  meta: {
-    current_page: number
-    last_page: number
-    per_page: number
-    total: number
-  }
+    data: T[]
+    meta: {
+        current_page: number
+        last_page: number
+        per_page: number
+        total: number
+    }
 }
 
 export interface Widget {
-  id: number
-  name: string
+    id: number
+    name: string
 }
 
 export function pagesRemaining(response: Paginated<Widget>): number {
-  // Laravel serializes snake_case. Reach for the camelCase spelling and the
-  // compiler stops you — with the fix in the message:
-  //   error TS2551: Property 'lastPage' does not exist on type
-  //   '{ current_page: number; last_page: number; ... }'.
-  //   Did you mean 'last_page'?
-  return response.meta.last_page - response.meta.current_page
+    // Laravel serializes snake_case. Reach for the camelCase spelling and the
+    // compiler stops you — with the fix in the message:
+    //   error TS2551: Property 'lastPage' does not exist on type
+    //   '{ current_page: number; last_page: number; ... }'.
+    //   Did you mean 'last_page'?
+    return response.meta.last_page - response.meta.current_page
 }

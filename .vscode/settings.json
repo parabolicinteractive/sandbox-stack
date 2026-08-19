@@ -4,9 +4,11 @@
   // Sublime setup lives in docs/editors.md.
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    // Runs ESLint's fixers on save — including unused-imports, which
-    // deletes imports that lost their last usage.
-    "source.fixAll.eslint": "explicit"
+    // ESLint's fixers on save: unused-imports deletes what lost its last
+    // usage, simple-import-sort keeps one canonical order.
+    "source.fixAll.eslint": "explicit",
+    // TS server adds any import it can resolve unambiguously on save.
+    "source.addMissingImports": "explicit"
   },
   "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
   "[vue]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
