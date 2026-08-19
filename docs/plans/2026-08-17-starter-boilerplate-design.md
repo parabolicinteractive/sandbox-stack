@@ -399,6 +399,21 @@ Found during implementation, recorded so the doc stays the source of truth:
 - **PHP 8.4-fpm-alpine** image confirmed; Horizon requires `ext-pcntl` (compiled in the
   image; composer installs use `--ignore-platform-req=ext-pcntl`).
 
+- **Built 2026-08-18, all gates verified green.** Further deviations found while
+  building: Opengrep has no Docker image — provisioned from signed release binaries via a
+  pinned Makefile target; Betterleaks scans *history*, so the deliberate compose/.env dev
+  password needs a `.betterleaks.toml` allowlist (scoped to that exact line shape), and its
+  entropy thresholds mean low-entropy test keys pass — verify gates with realistic secrets;
+  compose must NOT inject app config as env vars (they override phpunit's test env and point
+  `make check` at the dev database) — config lives in `api/.env`; nginx `try_files` rewrites
+  re-run location matching and fall into the SPA proxy — Laravel locations use direct
+  `fastcgi_pass`; TanStack Table shipped v9 (v8's `useVueTable` API is gone); the
+  dependency-analyser correctly flagged `pest-plugin-arch` and `phpunit` as shadow deps —
+  now declared. Lefthook hook total: ~0.9s for a 49-file commit.
+- **Still open after build:** Pest browser/Playwright E2E tests (harness wired, no tests
+  written); Laravel Boost not yet installed; `make seed-big` not yet exercised against a
+  full 500k-row run (seeder unit-tested with its sqlite guard).
+
 ## Open items
 
 1. Fallow boundary preset for a Vue SPA — `feature-sliced` is the likely fit; confirm
