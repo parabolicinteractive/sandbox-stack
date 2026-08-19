@@ -1,4 +1,5 @@
 # lb-starter — one command per intention. `make help` lists them.
+SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 APP  = docker compose exec app
@@ -50,7 +51,9 @@ check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
 	$(SPA) pnpm exec vitest run
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
-	pnpm exec jscpd api/app spa/src
+	@out=$$(pnpm exec jscpd api/app spa/src 2>&1); rc=$$?; \
+	if [ $$rc -eq 0 ]; then printf '%s\n' "$$out" | sed $$'s/\x1b\[31m/\x1b\[32m/g'; \
+	else printf '%s\n' "$$out"; fi; exit $$rc
 	$(MAKE) bin/opengrep
 	./bin/opengrep scan --config auto --error api/app spa/src
 	betterleaks git --no-banner
