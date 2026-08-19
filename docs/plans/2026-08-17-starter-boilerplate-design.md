@@ -440,6 +440,14 @@ Found during implementation, recorded so the doc stays the source of truth:
 7. Starting thresholds for the two scoring tools. Record scores without failing the build
    for the first weeks, then ratchet the minimum grade up once the baseline is stable. A
    scoring gate that fails on day one is a scoring gate the team deletes.
-8. Re-audit cadence. This stack contains three tools under two years old (Fallow,
+8. **pnpm, deliberately deferred (2026-08-19).** Its non-flat node_modules makes phantom
+   JS dependencies structurally impossible — the filesystem-level twin of what
+   composer-dependency-analyser detects on the PHP side, and squarely on this stack's
+   thesis. Deferred anyway: the build is verified green under npm, the team already knows
+   npm, and a package-manager swap re-opens the compose spa command, lefthook npx calls,
+   lockfiles, aliases, and demo script at once. Flip when the starter graduates from demo
+   to real template: one contained commit (lockfile conversion, corepack in the node
+   image, docs), and the strictness pays rent forever after.
+9. Re-audit cadence. This stack contains three tools under two years old (Fallow,
    Betterleaks, Opengrep) and one with a single maintainer (`Phauthentic/phpstan-rules`).
    Re-run the maintenance audit at each major template revision.
