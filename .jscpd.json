@@ -1,6 +1,8 @@
 {
     "threshold": 2,
-    "reporters": ["consoleFull"],
+    "reporters": [
+        "console"
+    ],
     "ignore": [
         "**/Training/**",
         "**/examples/**",
