@@ -52,7 +52,9 @@ check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
 	@out=$$(pnpm exec jscpd api/app spa/src 2>&1); rc=$$?; \
-	if [ $$rc -eq 0 ]; then printf '%s\n' "$$out" | sed $$'s/\x1b\[31m/\x1b\[32m/g'; \
+	if [ $$rc -eq 0 ]; then \
+	  printf '%s\n' "$$out" | grep 'Total:' | sed $$'s/\x1b\[31m/\x1b\[32m/g'; \
+	  echo "✓ jscpd PASS — duplication under the 2% threshold (the small baseline is documented in the README)"; \
 	else printf '%s\n' "$$out"; fi; exit $$rc
 	$(MAKE) bin/opengrep
 	./bin/opengrep scan --config auto --error api/app spa/src
