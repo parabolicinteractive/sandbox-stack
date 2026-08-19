@@ -14,5 +14,10 @@
     "tsBuildInfoFile": "./.tsbuildinfo"
   },
   // Overrides the parent's src-wide include — just this exercise.
-  "include": ["./**/*.ts", "./**/*.vue"]
+  "include": ["./**/*.ts", "./**/*.vue"],
+  // The parent excludes src/training so the MAIN gate skips teaching code —
+  // but extends-inherited paths resolve relative to the parent, so without
+  // this override the exercise would exclude its own directory and die with
+  // TS18003 "no inputs" instead of the two designed type errors.
+  "exclude": []
 }
