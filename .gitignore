@@ -4,3 +4,4 @@
 .vscode/
 bin/opengrep
 .gates/
+.pnpm-store/

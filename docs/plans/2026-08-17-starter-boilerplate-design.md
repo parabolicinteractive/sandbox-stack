@@ -129,7 +129,7 @@ which is what actually buys the five-second budget this template depends on.
 | Duplication, both stacks | jscpd |
 | Security SAST, both stacks | Opengrep |
 | Committed secrets | Betterleaks |
-| Dependency CVEs | `composer audit`, `npm audit` |
+| Dependency CVEs | `composer audit`, `pnpm audit` |
 | Frontend tests | Vitest |
 
 **`make check-e2e`**: Pest browser tests via Playwright.
@@ -440,7 +440,8 @@ Found during implementation, recorded so the doc stays the source of truth:
 7. Starting thresholds for the two scoring tools. Record scores without failing the build
    for the first weeks, then ratchet the minimum grade up once the baseline is stable. A
    scoring gate that fails on day one is a scoring gate the team deletes.
-8. **pnpm, deliberately deferred (2026-08-19).** Its non-flat node_modules makes phantom
+8. **pnpm — ADOPTED 2026-08-19** (Carl reaffirmed over the deferral; the rationale below
+   was the argument for the swap, the churn was eaten the same night). Originally: Its non-flat node_modules makes phantom
    JS dependencies structurally impossible — the filesystem-level twin of what
    composer-dependency-analyser detects on the PHP side, and squarely on this stack's
    thesis. Deferred anyway: the build is verified green under npm, the team already knows

@@ -37,7 +37,7 @@ make up
 | Duplication, both stacks | jscpd |
 | Security SAST, both stacks | Opengrep |
 | Committed secrets | Betterleaks |
-| Dependency CVEs | `composer audit`, `npm audit` |
+| Dependency CVEs | `composer audit`, `pnpm audit` |
 | Frontend tests | Vitest |
 | E2E | Pest browser plugin (Playwright) — `make check-e2e` |
 

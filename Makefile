@@ -37,19 +37,19 @@ check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest
 	$(APP) ./vendor/bin/pest
 
 check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
-	$(SPA) npx prettier --check src
-	$(SPA) npx eslint src
-	$(SPA) npx vue-tsc --noEmit
-	$(SPA) npx fallow check || true   # SHORTCUT: advisory until baseline agreed — see design doc open item 7
-	$(SPA) npx vitest run
+	$(SPA) pnpm exec prettier --check src
+	$(SPA) pnpm exec eslint src
+	$(SPA) pnpm exec vue-tsc --noEmit
+	$(SPA) pnpm exec fallow check || true   # SHORTCUT: advisory until baseline agreed — see design doc open item 7
+	$(SPA) pnpm exec vitest run
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
-	npx jscpd api/app spa/src
+	pnpm exec jscpd api/app spa/src
 	$(MAKE) bin/opengrep
 	./bin/opengrep scan --config auto --error api/app spa/src
 	betterleaks git --no-banner
 	$(APP) composer audit
-	$(SPA) npm audit --audit-level=high
+	$(SPA) pnpm audit --audit-level=high
 
 check-e2e: ## Pest browser tests (Playwright)
 	$(APP) ./vendor/bin/pest --group=browser

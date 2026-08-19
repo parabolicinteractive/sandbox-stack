@@ -11,11 +11,11 @@ pre-commit:
     prettier:
       root: "spa/"
       glob: "*.{ts,vue,css,json}"
-      run: npx prettier --check {staged_files}
+      run: pnpm exec prettier --check {staged_files}
     eslint:
       root: "spa/"
       glob: "src/**/*.{ts,vue}"
-      run: npx eslint {staged_files}
+      run: pnpm exec eslint {staged_files}
     secrets:
       # Async validation stays OFF here (network calls kill the 5s budget).
       # `make check` runs the full history scan.

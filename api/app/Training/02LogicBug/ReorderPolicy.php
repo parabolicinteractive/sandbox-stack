@@ -29,6 +29,6 @@ final class ReorderPolicy
         // FIX: one character. The spec says reorder AT the threshold, so:
         //   return $threshold >= $stock;
         // Rerun `make exercise N=02` and the boundary test goes green.
-        return $threshold > $stock;
+        return $threshold >= $stock;
     }
 }

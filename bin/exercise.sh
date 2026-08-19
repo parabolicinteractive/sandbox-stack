@@ -78,7 +78,7 @@ case "${1:-}" in
     fi
 
     banner "Exercise 01b: vue-tsc on spa/src/training/01-static-analysis"
-    ts_out=$(cd "$SPA" && npx vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
+    ts_out=$(cd "$SPA" && pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
     printf '%s\n' "$ts_out"
     ts_designed=$(printf '%s' "$ts_out" | grep -c 'TS7006\|TS2345')
     if [ "$ts_rc" -eq 0 ]; then
@@ -120,7 +120,7 @@ case "${1:-}" in
     status=0
 
     banner "Exercise 03a: jscpd over both Training trees (expect clones, nonzero exit)"
-    (cd "$SPA" && npx jscpd --config "$ROOT/.jscpd-training.json" \
+    (cd "$SPA" && pnpm exec jscpd --config "$ROOT/.jscpd-training.json" \
         "$API/app/Training/03NonDry" \
         "$SPA/src/training/03-non-dry") || status=1
 

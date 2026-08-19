@@ -19,5 +19,11 @@
     "seed:big": "make seed-big",
     "reset": "make reset",
     "help": "make help"
+  },
+  "packageManager": "pnpm@10.26.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "lefthook"
+    ]
   }
 }

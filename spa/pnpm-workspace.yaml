@@ -1,0 +1,5 @@
+# Marks spa/ as its own pnpm project boundary. Without this, pnpm walks up,
+# finds the repo root's lockfile, and installs the ROOT project from here.
+# Deliberately NOT a shared workspace with the root: the spa container mounts
+# ./spa alone, so this directory must stand on its own lockfile.
+packages: []

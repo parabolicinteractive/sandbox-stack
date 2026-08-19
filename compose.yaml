@@ -41,8 +41,19 @@ services:
     image: node:22-alpine
     volumes:
       - ./spa:/srv/spa
+      # The container keeps its OWN node_modules: the host's holds macOS
+      # platform binaries (esbuild et al) that a Linux container cannot run.
+      # npm used to paper over this by clobbering in place; pnpm refuses.
+      - spa-node-modules:/srv/spa/node_modules
     working_dir: /srv/spa
-    command: sh -c "npm install && npm run dev -- --host"
+    environment:
+      # pnpm/corepack must never wait on an interactive prompt in here.
+      CI: "true"
+      # Keep pnpm's content store inside the node_modules volume — its
+      # default landed in the bind mount and leaked thousands of store
+      # files into the host working tree.
+      npm_config_store_dir: /srv/spa/node_modules/.pnpm-store
+    command: sh -c "corepack enable && corepack prepare --activate && pnpm install && pnpm run dev --host"
     ports:
       - "5173:5173"
 
@@ -90,3 +101,4 @@ services:
 
 volumes:
   lb-pgdata:
+  spa-node-modules:
