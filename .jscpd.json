@@ -1,14 +1,12 @@
 {
-  "threshold": 2,
-  "reporters": [
-    "consoleFull"
-  ],
-  "ignore": [
-    "**/Training/**",
-    "**/examples/**",
-    "**/node_modules/**",
-    "**/training/**",
-    "**/vendor/**"
-  ],
-  "absolute": true
+    "threshold": 2,
+    "reporters": ["consoleFull"],
+    "ignore": [
+        "**/Training/**",
+        "**/examples/**",
+        "**/node_modules/**",
+        "**/training/**",
+        "**/vendor/**"
+    ],
+    "absolute": true
 }
