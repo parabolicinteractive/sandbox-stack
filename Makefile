@@ -52,11 +52,11 @@ check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest — runs all,
 
 check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest — runs all, aggregates
 	@fail=0; \
-	$(SPA) pnpm exec prettier --check src || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
-	$(SPA) pnpm exec eslint src || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
-	$(SPA) pnpm exec vue-tsc -b tsconfig.app.json || fail=1; \
-	$(SPA) pnpm exec fallow dead-code || fail=1; \
-	$(SPA) pnpm exec vitest run || fail=1; \
+	(cd spa && pnpm exec prettier --check src) || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
+	(cd spa && pnpm exec eslint src) || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
+	(cd spa && pnpm exec vue-tsc -b tsconfig.app.json) || fail=1; \
+	(cd spa && pnpm exec fallow dead-code) || fail=1; \
+	(cd spa && pnpm exec vitest run) || fail=1; \
 	exit $$fail
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
