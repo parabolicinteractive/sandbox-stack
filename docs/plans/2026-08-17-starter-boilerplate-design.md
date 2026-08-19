@@ -422,6 +422,17 @@ Found during implementation, recorded so the doc stays the source of truth:
   is ~25% (20ms→25ms at page 3000), not the literature's 40x — that needs millions of
   rows. The 500k lines table is where exercise 04's N+1 does its real damage.
 
+## Adoption path — clarified 2026-08-19
+
+Lee: if this build architecture is chosen, the real project gets **re-rolled fresh in a new
+container**, cherry-picking pieces — this repo is the demo and the catalog, not the seed.
+Consequences: effort here optimizes for the training session, not for template polish; this
+document is the shopping list for the re-roll (tools with evidence, rejections with
+reasons, configs with commented whys). A "red-first" workshop variant — repo clones with
+every gate failing, the session is turning it green, finale deletes the training wheels —
+was considered and parked as the v2 workshop format, to be built fresh from this doc rather
+than converted from this repo.
+
 ## Open items
 
 1. Fallow boundary preset for a Vue SPA — `feature-sliced` is the likely fit; confirm
