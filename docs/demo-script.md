@@ -1,8 +1,9 @@
 # lb-starter demo script — 20 minutes
 
-Presenter notes. Commands are exact; run them from the repo root. Have four browser tabs
-open before you start: http://localhost:8080, http://localhost:8080/horizon,
-http://localhost:8025, and a terminal big enough for the room to read.
+Presenter notes. Commands are exact and each one has been run against a live stack; run
+them from the repo root. Have three browser tabs open before you start —
+http://localhost:8080, http://localhost:8080/horizon, http://localhost:8025 — plus a
+terminal big enough for the room to read.
 
 ## 0. Before the room fills (not part of the 20)
 
@@ -10,7 +11,7 @@ http://localhost:8025, and a terminal big enough for the room to read.
 make up
 ```
 
-First build takes minutes — never do it live. Verify all four tabs load. Keep Horizon on
+First build takes minutes — never do it live. Verify all three tabs load. Keep Horizon on
 its dashboard page and Mailpit on its empty inbox.
 
 ## 1. One command, whole stack — 2 min
@@ -30,12 +31,20 @@ purpose; you're about to see why."
 This is the beat the whole container layout exists for. Arrange the terminal, Horizon tab,
 and Mailpit tab so all three are visible at once.
 
+The API takes a `widget_id` (database id), so grab a real one first — ids are not
+stable across machines:
+
 ```sh
+WIDGET_ID=$(docker compose exec -T db psql -U lb -d lb_starter -tAc 'SELECT min(id) FROM widgets')
+
 time curl -s -X POST http://localhost:8080/api/orders \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
-  -d '{"customer_email": "demo@example.com", "lines": [{"sku": "WIDGET-01", "quantity": 3}]}'
+  -d "{\"customer_email\": \"demo@example.com\", \"lines\": [{\"widget_id\": $WIDGET_ID, \"quantity\": 3}]}"
 ```
+
+(Optional aside: send `sku` instead of `widget_id` and you get a clean 422 naming the
+missing field — validation is the first gate a request meets.)
 
 Three things happen, in order, and you narrate each:
 
@@ -56,10 +65,15 @@ of the demo.
 ## 3. The hook that says no — 3 min
 
 ```sh
-echo 'AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE' > oops.txt
+printf 'aws_access_key_id = AKIAJ4KXQ7M2NPBT6WRD\naws_secret_access_key = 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\n' > oops.txt
 git add oops.txt
 git commit -m "add config"
 ```
+
+Do not "simplify" this to AWS's documentation key (`AKIAIOSFODNN7EXAMPLE`) — scanners
+deliberately ignore low-entropy example keys, the commit would sail through, and the
+beat dies on stage. The pair above is fake but statistically shaped like the real thing;
+it is verified to block.
 
 **Audience sees:** the commit is **refused**. Betterleaks names the file, the line, and the
 rule that matched. Nothing reached history.
@@ -105,10 +119,12 @@ not an `@apply` rule.
 make exercise N=04
 ```
 
-**Talking point:** correct is not fast. The N+1 fires dozens of queries for one page;
-`OFFSET` at depth makes Postgres scan and discard every prior row — 5ms on page 1, near a
-second by page 500 on the 500k-row seed. Cursor pagination stays flat, but gives up page
-numbers. Tradeoff, not a fix.
+**Talking point:** correct is not fast. The N+1 fires dozens of queries for one page —
+that is the vivid half at this seed size. Be honest about the other half: on 50k orders
+the `OFFSET` penalty here measures ~25% (roughly 20ms → 25ms by page 3000); the
+5ms-to-800ms horror stories are real but need millions of rows. The mechanism is what
+matters — Postgres scans and discards every prior row, so the cost *grows with depth*
+while cursor pagination stays flat at the price of page numbers. Tradeoff, not a fix.
 
 ## 5. Finale — 2 min
 

@@ -7,4 +7,10 @@ useDefault = true
 [allowlist]
 description = "local-dev compose credentials, deliberate"
 regexTarget = "line"
-regexes = ['''(DB_PASSWORD|POSTGRES_PASSWORD)[:=] ?secret''']
+regexes = [
+  '''(DB_PASSWORD|POSTGRES_PASSWORD)[:=] ?secret''',
+  # The demo script carries a fake AWS pair inside a printf command so the
+  # presenter can plant it live. Anchored on the printf wrapper on purpose:
+  # the planted oops.txt line has no printf, so the demo beat still blocks.
+  '''printf 'aws_access_key_id = AKIAJ4KXQ7M2NPBT6WRD''',
+]
