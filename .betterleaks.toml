@@ -1,0 +1,10 @@
+# Betterleaks config (gitleaks-compatible). The compose file carries the
+# throwaway local-dev Postgres password on purpose — it never leaves the
+# laptop. Allowlist is scoped to exactly that line shape, nothing wider.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "local-dev compose credentials, deliberate"
+regexTarget = "line"
+regexes = ['''(DB_PASSWORD|POSTGRES_PASSWORD)[:=] ?secret''']

@@ -1,0 +1,12 @@
+{
+  "name": "lb-starter-tooling",
+  "private": true,
+  "description": "Repo-level tooling only — the SPA has its own package.json in spa/",
+  "devDependencies": {
+    "lefthook": "^1.13.6",
+    "jscpd": "^5.0.0"
+  },
+  "scripts": {
+    "prepare": "lefthook install"
+  }
+}

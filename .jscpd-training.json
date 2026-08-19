@@ -1,0 +1,9 @@
+{
+  "$comment": "Exercise 03 only. The repo-wide .jscpd.json IGNORES **/Training/** so the planted clones never fail `make check`; this config points jscpd straight at them instead (bin/exercise.sh 03 passes the Training paths on the CLI). threshold 0 = ANY duplication is a finding, which is the right posture for an exercise about finding it. minTokens is lowered from the default 50 because the planted Vue clones are small single-purpose components; real-repo configs should stay stricter to avoid flagging every import block.",
+  "threshold": 0,
+  "minLines": 3,
+  "minTokens": 30,
+  "reporters": ["consoleFull"],
+  "ignore": ["**/node_modules/**", "**/vendor/**", "**/tests/**"],
+  "absolute": true
+}

@@ -27,10 +27,13 @@ seed-big: ## Seed ~500k order lines for the pagination exercise
 
 check: check-php check-spa check-shared ## Everything below, full tree
 
-check-php: ## Pint, Larastan(+ext), Insights, Pest
+check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest
 	$(APP) ./vendor/bin/pint --test
 	$(APP) ./vendor/bin/phpstan analyse --memory-limit=1G
-	$(APP) ./vendor/bin/phpinsights analyse --no-interaction --min-quality=0 --min-complexity=0 --min-architecture=0 --min-style=0
+	$(APP) ./vendor/bin/composer-dependency-analyser
+	# PhpMetrics is ADVISORY for now (report, not gate) — ratchet once a
+	# baseline exists. See design doc open item 7. Report: api/.phpmetrics/
+	$(APP) ./vendor/bin/phpmetrics --report-html=.phpmetrics app || true
 	$(APP) ./vendor/bin/pest
 
 check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
@@ -42,8 +45,9 @@ check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
 	npx jscpd api/app spa/src
-	docker run --rm -v "$$PWD":/src opengrep/opengrep opengrep scan --config auto --error /src/api/app /src/spa/src
-	betterleaks git --no-banner || betterleaks dir --no-banner .
+	$(MAKE) bin/opengrep
+	./bin/opengrep scan --config auto --error api/app spa/src
+	betterleaks git --no-banner
 	$(APP) composer audit
 	$(SPA) npm audit --audit-level=high
 
@@ -51,3 +55,21 @@ check-e2e: ## Pest browser tests (Playwright)
 	$(APP) ./vendor/bin/pest --group=browser
 
 .PHONY: help up down reset seed-big check check-php check-spa check-shared check-e2e
+
+exercise: ## Run one training exercise's gate, e.g. `make exercise N=01`
+	./bin/exercise.sh $(N)
+.PHONY: exercise
+
+# Opengrep ships signed static binaries, not a Docker image. Pinned version;
+# bump deliberately. Binary lands in bin/ (gitignored).
+OPENGREP_VERSION = v1.27.1
+UNAME_S := $(shell uname -s)
+UNAME_M := $(shell uname -m)
+ifeq ($(UNAME_S),Darwin)
+  OPENGREP_ASSET = opengrep_osx_$(if $(filter arm64,$(UNAME_M)),arm64,x86)
+else
+  OPENGREP_ASSET = opengrep_manylinux_$(if $(filter aarch64 arm64,$(UNAME_M)),aarch64,x86)
+endif
+bin/opengrep:
+	curl -fsSL -o $@ https://github.com/opengrep/opengrep/releases/download/$(OPENGREP_VERSION)/$(OPENGREP_ASSET)
+	chmod +x $@

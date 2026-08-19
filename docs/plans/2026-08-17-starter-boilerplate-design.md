@@ -117,7 +117,7 @@ which is what actually buys the five-second budget this template depends on.
 | PHP format | Laravel Pint |
 | PHP static analysis | Larastan level 5 |
 | PHP dead code | `shipmonk-rnd/dead-code-detector` *(PHPStan ext)* |
-| PHP complexity + quality score | PHP Insights |
+| PHP complexity + quality score | PhpMetrics 3 *(see build deviation below)* |
 | PHP unused/shadow Composer deps | `shipmonk/composer-dependency-analyser` *(PHPStan ext)* |
 | PHP circular module dependencies | `Phauthentic/phpstan-rules` *(PHPStan ext)* |
 | PHP architecture boundaries | Pest arch tests |
@@ -125,7 +125,7 @@ which is what actually buys the five-second budget this template depends on.
 | JS/TS format, lint | Prettier + `prettier-plugin-tailwindcss`, ESLint + `eslint-plugin-vue` + `eslint-plugin-tailwindcss` |
 | TS types | `vue-tsc --noEmit` |
 | Dead code, circular deps, complexity, boundaries | Fallow |
-| Quality score, both stacks | PHP Insights (`app/`), `fallow health` (`spa/`) |
+| Quality score, both stacks | PhpMetrics (`api/`), `fallow health` (`spa/`) |
 | Duplication, both stacks | jscpd |
 | Security SAST, both stacks | Opengrep |
 | Committed secrets | Betterleaks |
@@ -381,6 +381,23 @@ JS/TS, computed from cyclomatic and cognitive complexity, duplication, length, a
 source, and because it bundles 70+ tools in order to *be* the linting layer — duplicating
 Opengrep, jscpd, and much of this stack. Both Qlty and Fallow emit CodeClimate format, so a
 unified dashboard remains possible later without adopting Qlty now.
+
+## Build deviations — 2026-08-18
+
+Found during implementation, recorded so the doc stays the source of truth:
+
+- **PHP Insights → PhpMetrics 3 (3.0.0rc8).** Insights does not resolve against Laravel 13:
+  every release caps at `symfony/console ^6`, and its phploc dependency caps at
+  `phpunit/php-file-iterator ^6` against the ^7 that Pest 5/PHPUnit 13 bring. This is the
+  "Insights lags majors" risk the tooling section named, realized. PhpMetrics is
+  framework-agnostic (static file parsing, no framework binding), 2,610★, pushed within a
+  week of the audit — but 3.x is a **release candidate**. If Insights ships Laravel 13
+  support, swapping back is a two-line composer change and its min-quality thresholds make
+  the better *gate*; PhpMetrics is the better *report*.
+- **Laravel 13.26 / Pest 5.1.1** — the scaffold landed a major newer than the doc assumed.
+  The skeleton's `phpunit/phpunit ^12.5` pin was removed; Pest owns the PHPUnit dependency.
+- **PHP 8.4-fpm-alpine** image confirmed; Horizon requires `ext-pcntl` (compiled in the
+  image; composer installs use `--ignore-platform-req=ext-pcntl`).
 
 ## Open items
 

@@ -23,10 +23,12 @@
         "nunomaduro/collision": "^8.6",
         "pestphp/pest": "^5.1",
         "pestphp/pest-plugin-agent": "^5.0",
+        "pestphp/pest-plugin-arch": "^5.0",
         "pestphp/pest-plugin-laravel": "^5.0",
         "phauthentic/phpstan-rules": "^1.10",
         "phpmetrics/phpmetrics": "^3@rc",
         "phpstan/extension-installer": "^1.4",
+        "phpunit/phpunit": "^13.3",
         "shipmonk/composer-dependency-analyser": "^1.8",
         "shipmonk/dead-code-detector": "^1.3"
     },

@@ -25,19 +25,9 @@ services:
     volumes:
       - ./api:/var/www/api
     working_dir: /var/www/api
-    environment: &laravel-env
-      DB_CONNECTION: pgsql
-      DB_HOST: db
-      DB_PORT: "5432"
-      DB_DATABASE: lb_starter
-      DB_USERNAME: lb
-      DB_PASSWORD: secret
-      REDIS_HOST: redis
-      QUEUE_CONNECTION: redis
-      CACHE_STORE: redis
-      MAIL_MAILER: smtp
-      MAIL_HOST: mailpit
-      MAIL_PORT: "1025"
+    # App config lives in api/.env (Laravel convention), NOT here: real env
+    # vars would override phpunit.xml's test env, so `make check` inside the
+    # container would hit the dev database instead of sqlite :memory:.
     depends_on:
       db:
         condition: service_healthy
@@ -59,7 +49,7 @@ services:
     environment:
       POSTGRES_DB: lb_starter
       POSTGRES_USER: lb
-      POSTGRES_PASSWORD: secret
+      POSTGRES_PASSWORD: secret # betterleaks:allow — local-dev only, never leaves this file
     # Named volume: survives reboot, restart, and `docker compose down`.
     # Only `docker compose down -v` destroys it — use `make reset` instead
     # of typing that by hand.
@@ -84,7 +74,6 @@ services:
       - ./api:/var/www/api
     working_dir: /var/www/api
     command: php artisan horizon
-    environment: *laravel-env
     depends_on:
       db:
         condition: service_healthy

@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+#
+# bin/exercise.sh — run ONE training exercise's own quality gate.
+#
+# The main gates (`make check`) exclude app/Training and spa/src/training on
+# purpose: the exercises contain planted defects that would otherwise block
+# every commit. Each exercise instead gets a targeted command, and this
+# script is the one place those commands live. Usage:
+#
+#   make exercise N=01        # or directly: bin/exercise.sh 01
+#
+# Every path below is absolute (derived from this script's location), so it
+# works from any working directory. PHP runs inside docker on purpose — the
+# host PHP is not the project's PHP, and the container is the same for every
+# machine on the team.
+
+set -u
+
+# Resolve the repo root from wherever this script lives, so `cd anywhere &&
+# bin/exercise.sh 02` still works. BASH_SOURCE survives `bash bin/exercise.sh`
+# and `./bin/exercise.sh` alike.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+API="$ROOT/api"
+SPA="$ROOT/spa"
+
+# One definition of "run PHP for this repo". composer:2 ships a modern PHP
+# CLI; the api tree (vendor included) is bind-mounted read-write.
+php_in_docker() {
+  docker run --rm -v "$API:/var/www/api" -w /var/www/api composer:2 php "$@"
+}
+
+banner() {
+  printf '\n\033[1m== %s ==\033[0m\n' "$1"
+}
+
+usage() {
+  cat <<'EOF'
+Usage: bin/exercise.sh <number>    (or: make exercise N=<number>)
+
+  01  static analysis   Larastan + vue-tsc catch bugs without running code.
+                        RED until you fix StockReport.php and priceReport.ts.
+  02  logic bug         Types perfect, style clean, code wrong. Only the
+                        boundary test sees it. RED until >= replaces >.
+  03  non-DRY           jscpd lists the planted clones (PHP and Vue); the
+                        tests are GREEN and must STAY green while you
+                        extract the duplication. Done when jscpd is quiet.
+  04  N+1 queries       The endpoint is correct and slow. RED until one
+                        ->with('lines.widget') makes the query count flat.
+
+Each exercise directory has a README.md with the full walkthrough:
+  api/app/Training/<NN...>/README.md
+EOF
+  exit 64
+}
+
+case "${1:-}" in
+
+  01)
+    status=0
+
+    banner "Exercise 01a: Larastan on app/Training/01StaticAnalysis (expect 2 errors)"
+    php_in_docker vendor/bin/phpstan analyse -c phpstan.training.neon --no-progress || status=1
+
+    banner "Exercise 01b: vue-tsc on spa/src/training/01-static-analysis (expect 2 errors)"
+    (cd "$SPA" && npx vue-tsc -p src/training/01-static-analysis --noEmit) || status=1
+
+    banner "Exercise 01: what you just saw"
+    if [ "$status" -ne 0 ]; then
+      echo "RED on both stacks, as shipped. No code was executed — the tools read it."
+      echo "Fix the four flagged lines (README.md steps 1-4), rerun, and both pass."
+    else
+      echo "GREEN. Both analysers are satisfied — exercise 01 complete."
+    fi
+    exit "$status"
+    ;;
+
+  02)
+    banner "Exercise 02: Pest on app/Training/02LogicBug (expect the boundary test RED)"
+    if php_in_docker vendor/bin/pest app/Training/02LogicBug/tests; then
+      banner "GREEN — the boundary case passes. Exercise 02 complete."
+    else
+      banner "RED, as shipped"
+      echo "Pint and Larastan both pass this class; only the stock == threshold"
+      echo "test caught it. That is the lesson. Fix: README.md, one character."
+      exit 1
+    fi
+    ;;
+
+  03)
+    status=0
+
+    banner "Exercise 03a: jscpd over both Training trees (expect clones, nonzero exit)"
+    (cd "$SPA" && npx jscpd --config "$ROOT/.jscpd-training.json" \
+        "$API/app/Training/03NonDry" \
+        "$SPA/src/training/03-non-dry") || status=1
+
+    banner "Exercise 03b: Pest on app/Training/03NonDry (the net — must be GREEN)"
+    if ! php_in_docker vendor/bin/pest app/Training/03NonDry/tests; then
+      banner "The safety net is RED — stop refactoring"
+      echo "These tests were green when shipped. Whatever you just changed"
+      echo "altered behaviour, not just structure. Revert or fix before going on."
+      exit 1
+    fi
+
+    banner "Exercise 03: what you just saw"
+    if [ "$status" -ne 0 ]; then
+      echo "Clones reported, tests green: refactor under a net. Extract the shared"
+      echo "logic (README.md steps), keep 03b green, and 03a goes quiet."
+      exit 1
+    fi
+    echo "No clones, tests green — exercise 03 complete."
+    ;;
+
+  04)
+    banner "Exercise 04: Pest on app/Training/04NPlusOne (expect 1 RED + 1 todo)"
+    if php_in_docker vendor/bin/pest app/Training/04NPlusOne/tests; then
+      banner "GREEN — flat query count. Exercise 04 complete."
+      echo "Now see it at production scale: make seed-big, then compare"
+      echo "/api/training/slow-orders?page=1 with a deep page in Debugbar."
+    else
+      banner "RED, as shipped"
+      echo "The JSON is correct; the query count is the defect. The failure above"
+      echo "IS the N+1 arithmetic: 2 + N lines-queries + N*M widget-queries."
+      echo "Fix is one ->with() — README.md walks it, then un-todo the second test."
+      exit 1
+    fi
+    ;;
+
+  *)
+    usage
+    ;;
+esac

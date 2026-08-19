@@ -5,15 +5,18 @@ pre-commit:
   parallel: true
   commands:
     pint:
-      glob: "api/**/*.php"
-      run: docker compose exec -T app ./vendor/bin/pint --test {staged_files} 2>/dev/null || ./api/vendor/bin/pint --test {staged_files}
+      root: "api/"                       # staged paths arrive api-relative
+      glob: "*.php"
+      run: docker compose exec -T app ./vendor/bin/pint --test {staged_files}
     prettier:
-      glob: "spa/**/*.{ts,vue,css}"
-      run: cd spa && npx prettier --check {staged_files}
+      root: "spa/"
+      glob: "*.{ts,vue,css,json}"
+      run: npx prettier --check {staged_files}
     eslint:
-      glob: "spa/**/*.{ts,vue}"
-      run: cd spa && npx eslint {staged_files}
+      root: "spa/"
+      glob: "src/**/*.{ts,vue}"
+      run: npx eslint {staged_files}
     secrets:
       # Async validation stays OFF here (network calls kill the 5s budget).
-      # `make check` runs the validated scan.
+      # `make check` runs the full history scan.
       run: betterleaks git --staged --no-banner
