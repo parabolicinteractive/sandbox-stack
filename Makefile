@@ -34,7 +34,7 @@ fix: ## Apply every auto-fix: Pint (write), ESLint --fix, Prettier --write
 check: check-php check-spa check-shared ## Everything below, full tree
 
 check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest
-	$(APP) ./vendor/bin/pint --test
+	$(APP) ./vendor/bin/pint --test || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; exit 1; }
 	$(APP) ./vendor/bin/phpstan analyse --memory-limit=1G
 	$(APP) ./vendor/bin/composer-dependency-analyser
 	# PhpMetrics is ADVISORY for now (report, not gate) — ratchet once a
@@ -43,8 +43,8 @@ check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest
 	$(APP) ./vendor/bin/pest
 
 check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest
-	$(SPA) pnpm exec prettier --check src
-	$(SPA) pnpm exec eslint src
+	$(SPA) pnpm exec prettier --check src || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; exit 1; }
+	$(SPA) pnpm exec eslint src || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; exit 1; }
 	$(SPA) pnpm exec vue-tsc --noEmit
 	$(SPA) pnpm exec fallow check || true   # SHORTCUT: advisory until baseline agreed — see design doc open item 7
 	$(SPA) pnpm exec vitest run

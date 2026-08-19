@@ -1,10 +1,10 @@
 {
-  "recommendations": [
-    "Vue.volar",
-    "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
-    "bmewburn.vscode-intelephense-client",
-    "bradlc.vscode-tailwindcss",
-    "editorconfig.editorconfig"
-  ]
+    "recommendations": [
+        "Vue.volar",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bmewburn.vscode-intelephense-client",
+        "bradlc.vscode-tailwindcss",
+        "editorconfig.editorconfig"
+    ]
 }

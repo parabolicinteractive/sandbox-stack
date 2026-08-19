@@ -125,7 +125,7 @@ case "${1:-}" in
     green() { sed $'s/\x1b\[31m/\x1b\[32m/g'; }
 
     php_file="$API/app/Training/03NonDry/Availability.php"
-    php_left=$(grep -c 'DELETE FROM HERE' "$php_file" || true)
+    php_left=$(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true)
     vue_left=0
     for b in SubmitOrderButton CancelOrderButton ReorderWidgetButton; do
       grep -q '<button' "$SPA/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
