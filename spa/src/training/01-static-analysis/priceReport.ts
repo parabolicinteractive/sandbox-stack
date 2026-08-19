@@ -25,7 +25,7 @@ export interface PriceRow {
  * evidence of the mistake is `undefined` arithmetic (NaN) in production.
  */
 // FIX: annotate the parameter — change the line below to
-//   export function totalCents(rows) {
+//   export function totalCents(rows: PriceRow[]) {
 // TS7006 disappears and every caller is checked from then on.
 export function totalCents(rows) {
   return rows.reduce(
@@ -46,7 +46,7 @@ export function formatCents(cents: number): string {
  * '19.99' / 100 → 0.1999). The compiler rejects it now instead.
  */
 // FIX: pass integer cents, not a formatted string — change to
-//   export const exampleLabel = formatCents('19.99')
+//   export const exampleLabel = formatCents(1999)
 // TS2345 disappears and the "$0.20" coercion bug becomes impossible.
 export const exampleLabel = formatCents('19.99')
 
