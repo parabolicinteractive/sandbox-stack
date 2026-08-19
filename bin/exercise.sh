@@ -72,7 +72,7 @@ case "${1:-}" in
     if [ "$php_rc" -eq 0 ]; then
       php_verdict="GREEN — both PHP bugs fixed."
     elif [ "$php_designed" -gt 0 ]; then
-      php_verdict="RED, as designed ($php_designed of 2 planted errors remain)."
+      php_verdict="RED, as designed ($php_designed of 2 planted errors remain in api/app/Training/01StaticAnalysis/StockReport.php)."
     else
       php_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
@@ -84,7 +84,7 @@ case "${1:-}" in
     if [ "$ts_rc" -eq 0 ]; then
       ts_verdict="GREEN — both TS bugs fixed."
     elif [ "$ts_designed" -gt 0 ]; then
-      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain)."
+      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in spa/src/training/01-static-analysis/priceReport.ts)."
     else
       ts_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
