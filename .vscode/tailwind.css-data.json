@@ -1,0 +1,37 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@theme",
+      "description": "Tailwind CSS v4: define design tokens (colors, spacing, fonts) that generate utility classes. This project's tokens live in spa/src/style.css."
+    },
+    {
+      "name": "@plugin",
+      "description": "Tailwind CSS v4: load a JavaScript plugin from CSS."
+    },
+    {
+      "name": "@source",
+      "description": "Tailwind CSS v4: register extra source files to scan for class names."
+    },
+    {
+      "name": "@utility",
+      "description": "Tailwind CSS v4: define a custom utility class."
+    },
+    {
+      "name": "@variant",
+      "description": "Tailwind CSS v4: apply a variant's styles inside plain CSS."
+    },
+    {
+      "name": "@custom-variant",
+      "description": "Tailwind CSS v4: define a custom variant."
+    },
+    {
+      "name": "@reference",
+      "description": "Tailwind CSS v4: import theme definitions for reference without emitting CSS."
+    },
+    {
+      "name": "@apply",
+      "description": "Inlines utility classes into CSS. BANNED in this repo — extract a Vue component instead (see README, The rules)."
+    }
+  ]
+}
