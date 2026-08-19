@@ -15,11 +15,23 @@ namespace App\Training\NonDry03;
  * places that have already started to drift (compare the tail of
  * ApiAvailability with this one).
  *
- * FIX (this file is clone 1 of 3): extract the shared math into one
- * App\Training\NonDry03\StockAvailability class and delegate from all
- * three — the twins carry the same note. Keep tests/ green throughout.
+ * FIX (this file is clone 1 of 3 — and the MASTER copy, the one that never
+ * drifted). Nothing gets copied anywhere; the math MOVES exactly once:
  *
- * Run `make exercise N=03`: jscpd lists these clones; the tests in
+ *   1. Create StockAvailability.php in THIS directory: one class, one
+ *      availableToPromise() method. Cut the body of availableToPromise()
+ *      below and paste it there verbatim.
+ *   2. Rerun `pnpm run exercise -- N=03` — still green (you only added).
+ *   3. Replace the body below with a one-line delegation:
+ *          return (new StockAvailability)->availableToPromise(...);
+ *      Rerun. Green = the swap preserved behaviour.
+ *   4. Do the same one-line swap in ReportAvailability and
+ *      ApiAvailability (their local math gets DELETED, not moved —
+ *      the master already moved in step 1). Rerun after each.
+ *
+ * Done when jscpd reports no clones and the tests never blinked.
+ *
+ * Run `pnpm run exercise -- N=03`: jscpd lists these clones; the tests in
  * tests/ are GREEN and stay green while you extract the shared logic.
  * See README.md in this directory for the walkthrough.
  */

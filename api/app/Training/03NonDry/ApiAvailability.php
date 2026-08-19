@@ -14,10 +14,17 @@ namespace App\Training\NonDry03;
  * fourth copy ends up subtly different for real.
  */
 /**
- * FIX (this file is clone 3 of 3): extract the shared math into one
- * App\Training\NonDry03\StockAvailability class, delegate from here, and
- * keep the tests in tests/ green the whole way — they are the safety net
- * that makes this refactor boring instead of brave. README.md, step 2-3.
+ * FIX (this file is clone 3 of 3 — the DRIFTED one; compare its tail with
+ * CheckoutAvailability). Copy nothing from here: after step 1 creates
+ * StockAvailability from the master copy, replace this class's local math
+ * with the same one-line delegation the other two get:
+ *
+ *     return (new StockAvailability)->availableToPromise(...);
+ *
+ * The drifted guard-clause tail simply gets deleted in the swap — the
+ * agreement tests in tests/ prove it always computed the same answer, and
+ * that deletion is the whole payoff: the drift can never happen again.
+ * Rerun `pnpm run exercise -- N=03` after the swap.
  */
 final class ApiAvailability
 {

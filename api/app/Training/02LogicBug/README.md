@@ -18,7 +18,7 @@ shows where they stop. That gap is the case for TDD.
 ## Run it
 
 ```sh
-make exercise N=02        # or: bin/exercise.sh 02
+pnpm run exercise -- N=02        # or: bin/exercise.sh 02
 ```
 
 Runs the Pest suite in `tests/` (inside docker).

@@ -3,7 +3,7 @@
  *
  * This module has two bugs the compiler catches, and one it deliberately
  * CANNOT catch — the explicit `any`, which switches type checking off for
- * everything it touches. Run `make exercise N=01` and vue-tsc points at the
+ * everything it touches. Run `pnpm run exercise -- N=01` and vue-tsc points at the
  * two catchable lines without the code ever executing.
  *
  * The walkthrough lives in api/app/Training/01StaticAnalysis/README.md —

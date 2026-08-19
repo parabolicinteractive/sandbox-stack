@@ -9,13 +9,18 @@ namespace App\Training\NonDry03;
  * available-to-promise number checkout already computed, and the deadline
  * said copy-paste. Diff this against CheckoutAvailability: the core method
  * is character-for-character identical. jscpd will say so with line
- * numbers — run `make exercise N=03`.
+ * numbers — run `pnpm run exercise -- N=03`.
  */
 /**
- * FIX (this file is clone 2 of 3): extract the shared math into one
- * App\Training\NonDry03\StockAvailability class, delegate from here, and
- * keep the tests in tests/ green the whole way — they are the safety net
- * that makes this refactor boring instead of brave. README.md, step 2-3.
+ * FIX (this file is clone 2 of 3): copy NOTHING from here. After step 1
+ * creates StockAvailability from the master copy (CheckoutAvailability),
+ * replace this class's availableToPromise() body with the one-line
+ * delegation and DELETE the local math:
+ *
+ *     return (new StockAvailability)->availableToPromise(...);
+ *
+ * Rerun `pnpm run exercise -- N=03` right after — the tests in tests/ are
+ * the net; green means the swap changed structure, not behaviour.
  */
 final class ReportAvailability
 {

@@ -22,7 +22,7 @@ Two lessons, one on each stack:
 ## Run it
 
 ```sh
-make exercise N=03        # or: bin/exercise.sh 03
+pnpm run exercise -- N=03        # or: bin/exercise.sh 03
 ```
 
 Runs jscpd (config: `.jscpd-training.json`, threshold 0 — any clone is a
@@ -84,6 +84,6 @@ No clones, tests green — exercise 03 complete.
 ## The takeaway
 
 Duplication is not fixed by cleverness; it is fixed by (1) a detector that
-finds it (jscpd runs in `make check` for both stacks, minus this training
+finds it (jscpd runs in `pnpm run check` for both stacks, minus this training
 tree), and (2) tests that make the extraction boring. Write the net first
 when it does not exist — that is the same TDD muscle as Exercise 02.

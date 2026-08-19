@@ -8,7 +8,7 @@ terminal big enough for the room to read.
 ## 0. Before the room fills (not part of the 20)
 
 ```sh
-make up
+pnpm run up
 ```
 
 First build takes minutes — never do it live. Verify all three tabs load. Keep Horizon on
@@ -101,7 +101,7 @@ git reset HEAD oops.txt && rm oops.txt
 ## 4. Exercises 01 → 04 — 8 min (about 2 each)
 
 ```sh
-make exercise N=01
+pnpm run exercise -- N=01
 ```
 
 **Talking point:** Larastan flags the nullable deref, `vue-tsc` flags the leaking `any` —
@@ -109,7 +109,7 @@ before any code executed. "You just skipped the debugging session where you'd ha
 this in production."
 
 ```sh
-make exercise N=02
+pnpm run exercise -- N=02
 ```
 
 **Talking point:** the one everything hinges on. `>` where the reorder rule says `>=`. Pint
@@ -117,7 +117,7 @@ is happy, Larastan is happy, every linter is green — the code is *wrong* and o
 knows. Gates catch categories; tests catch *your* bug. This is why we write the test first.
 
 ```sh
-make exercise N=03
+pnpm run exercise -- N=03
 ```
 
 **Talking point:** jscpd shows the same stock calculation pasted three ways in PHP and the
@@ -126,7 +126,7 @@ bad" — it's that the tests from 02 are what make the refactor *safe*. Extract 
 not an `@apply` rule.
 
 ```sh
-make exercise N=04
+pnpm run exercise -- N=04
 ```
 
 **Talking point:** correct is not fast. The N+1 fires dozens of queries for one page —
@@ -139,7 +139,7 @@ while cursor pagination stays flat at the price of page numbers. Tradeoff, not a
 ## 5. Finale — 2 min
 
 ```sh
-make check
+pnpm run check
 ```
 
 **Audience sees:** every gate from the README table runs across the full tree and comes up

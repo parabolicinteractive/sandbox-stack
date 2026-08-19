@@ -6,7 +6,7 @@
   Compare with CancelOrderButton.vue and ReorderWidgetButton.vue: only the
   label differs. When design changes the brand color or the focus ring,
   someone greps for bg-indigo-600 and hopes. jscpd flags all three — run
-  `make exercise N=03`.
+  `pnpm run exercise -- N=03`.
 
   THE FIX IS NOT @apply. Reaching for @apply turns the utility classes back
   into the CSS you were escaping (Tailwind's own docs say so). The fix is

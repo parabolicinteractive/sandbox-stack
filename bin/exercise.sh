@@ -2,12 +2,12 @@
 #
 # bin/exercise.sh — run ONE training exercise's own quality gate.
 #
-# The main gates (`make check`) exclude app/Training and spa/src/training on
+# The main gates (`pnpm run check`) exclude app/Training and spa/src/training on
 # purpose: the exercises contain planted defects that would otherwise block
 # every commit. Each exercise instead gets a targeted command, and this
 # script is the one place those commands live. Usage:
 #
-#   make exercise N=01        # or directly: bin/exercise.sh 01
+#   pnpm run exercise -- N=01        # or directly: bin/exercise.sh 01
 #
 # Every path below is absolute (derived from this script's location), so it
 # works from any working directory. PHP runs inside docker on purpose — the
@@ -35,7 +35,7 @@ banner() {
 
 usage() {
   cat <<'EOF'
-Usage: bin/exercise.sh <number>    (or: make exercise N=<number>)
+Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
 
   01  static analysis   Larastan + vue-tsc catch bugs without running code.
                         RED until you fix StockReport.php and priceReport.ts.
@@ -145,7 +145,7 @@ case "${1:-}" in
     banner "Exercise 04: Pest on app/Training/04NPlusOne (expect 1 RED + 1 todo)"
     if php_in_docker vendor/bin/pest app/Training/04NPlusOne/tests; then
       banner "GREEN — flat query count. Exercise 04 complete."
-      echo "Now see it at production scale: make seed-big, then compare"
+      echo "Now see it at production scale: pnpm run seed:big, then compare"
       echo "/api/training/slow-orders?page=1 with a deep page in Debugbar."
     else
       banner "RED, as shipped"

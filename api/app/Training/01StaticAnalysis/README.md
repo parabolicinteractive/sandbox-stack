@@ -7,7 +7,7 @@ review, and crash (or corrupt) at runtime** — a null dereference and two
 wrong-type arguments. Nobody has to execute a single line for the tools to
 find them: Larastan reads the PHP, `vue-tsc` reads the TypeScript, and both
 point at the exact lines. This is the cheapest bug-finding you will ever do,
-and it is why `make check` runs before anything merges.
+and it is why `pnpm run check` runs before anything merges.
 
 The TypeScript half carries a second lesson: an **explicit `any` produces no
 error at all** — it silently switches the compiler off for everything it
@@ -16,7 +16,7 @@ touches. The tool only protects the code you let it see.
 ## Run it
 
 ```sh
-make exercise N=01        # or: bin/exercise.sh 01
+pnpm run exercise -- N=01        # or: bin/exercise.sh 01
 ```
 
 That runs two commands, and **both must fail** before you fix anything:

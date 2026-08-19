@@ -4,7 +4,7 @@ Three button components sharing one pasted twelve-class Tailwind string —
 the most recognizable non-DRY smell in modern UI work. jscpd flags them:
 
 ```sh
-make exercise N=03        # runs jscpd over both stacks + the PHP safety net
+pnpm run exercise -- N=03        # runs jscpd over both stacks + the PHP safety net
 ```
 
 The fix is component extraction (`BaseButton.vue` + slot), **not**

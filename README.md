@@ -7,7 +7,7 @@ The widget-orders domain is a deliberately generic sample — delete it when rea
 ## Quickstart
 
 ```sh
-make up
+pnpm run up
 ```
 
 | URL | What |
@@ -15,13 +15,13 @@ make up
 | http://localhost:8080 | The app (nginx routes `/api/*` to Laravel, everything else to the Vue SPA) |
 | http://localhost:8080/horizon | Horizon — watch queued jobs get picked up |
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
-| http://localhost:8080/gates | Live view of any `make page RUN=<target>` run — e.g. `make page RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
+| http://localhost:8080/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
 `make help` lists everything else.
 
 ## The tools, one screen
 
-Every tool below runs in `make check`; the bolded four also run on every commit.
+Every tool below runs in `pnpm run check`; the bolded four also run on every commit.
 
 | Tool | What it does for you | A thing it actually catches |
 |---|---|---|
@@ -42,13 +42,13 @@ Every tool below runs in `make check`; the bolded four also run on every commit.
 | jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) |
 | Opengrep | Security scanning with real cross-function taint analysis, both stacks | User input flowing into a raw query three calls deep |
 | `composer audit` / `pnpm audit` | Checks dependencies against published CVEs | The transitive package that got a CVE last Tuesday |
-| Pest browser (Playwright) | Drives a real browser through the app — `make check-e2e` | The bug that only exists where Laravel meets Vue |
+| Pest browser (Playwright) | Drives a real browser through the app — `pnpm run check:e2e` | The bug that only exists where Laravel meets Vue |
 
 \* The design doc specifies PHP Insights here; PhpMetrics is standing in (see
 `api/composer.json`). Same job — swap back when Insights supports this Laravel major.
 
 Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-second) and
-**`make check`** (everything, full tree, run it before a PR).
+**`pnpm run check`** (everything, full tree, run it before a PR).
 
 ## Daily commands
 
@@ -71,12 +71,12 @@ pnpm run seed:big           # 500k rows for exercise 04
   a bypass you hide is a lie to your reviewers.
 - **`@apply` is banned.** Reaching for it turns Tailwind back into the CSS you were
   escaping. Repetition means extract a Vue component, not a stylesheet rule.
-- **Never `docker compose down -v`.** It destroys the database volume. Use `make reset`,
+- **Never `docker compose down -v`.** It destroys the database volume. Use `pnpm run reset`,
   which asks first.
 
 ## Exercises
 
-Run in order: `make exercise N=01` … `N=04`. Each lives in `api/app/Training/<NN>-*` with
+Run in order: `pnpm run exercise -- N=01` … `N=04`. Each lives in `api/app/Training/<NN>-*` with
 its own README.
 
 | # | One line |

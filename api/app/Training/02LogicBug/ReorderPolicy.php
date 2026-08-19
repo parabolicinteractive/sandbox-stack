@@ -28,7 +28,7 @@ final class ReorderPolicy
         // and quietly ignores the words "as soon as it has fallen TO".
         // FIX: one character. The spec says reorder AT the threshold, so:
         //   return $threshold >= $stock;
-        // Rerun `make exercise N=02` and the boundary test goes green.
-        return $threshold >= $stock;
+        // Rerun `pnpm run exercise -- N=02` and the boundary test goes green.
+        return $threshold > $stock;
     }
 }

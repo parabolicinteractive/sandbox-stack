@@ -14,7 +14,7 @@ command, the exact failure you should see, and the fix.
 Run an exercise's own gate with:
 
 ```sh
-make exercise N=01        # or: bin/exercise.sh 01
+pnpm run exercise -- N=01        # or: bin/exercise.sh 01
 ```
 
 ## House rules for this tree

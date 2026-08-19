@@ -22,7 +22,7 @@ Two counters exist here:
 ## Run it
 
 ```sh
-make exercise N=04        # or: bin/exercise.sh 04
+pnpm run exercise -- N=04        # or: bin/exercise.sh 04
 ```
 
 ## What the failure looks like
@@ -73,7 +73,7 @@ Query *count* is only half the story — this endpoint also paginates with
 `?page=` (OFFSET). With the stack running:
 
 ```sh
-make seed-big     # BigOrderSeeder: ~500k order lines
+pnpm run seed:big     # BigOrderSeeder: ~500k order lines
 ```
 
 then compare in Debugbar's query panel (or with `curl -w '%{time_total}'`):

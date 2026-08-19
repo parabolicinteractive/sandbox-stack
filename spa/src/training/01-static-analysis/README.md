@@ -6,7 +6,7 @@ The `tsconfig.json` here exists so the exercise runner can point `vue-tsc`
 at just this directory:
 
 ```sh
-make exercise N=01        # runs both halves
+pnpm run exercise -- N=01        # runs both halves
 # or only this half:
 npx vue-tsc -p src/training/01-static-analysis --noEmit
 ```

@@ -9,7 +9,7 @@ namespace App\Training\StaticAnalysis01;
  *
  * This class contains two real bugs. Nothing crashes when you read it, and
  * nothing crashes until an unknown SKU shows up in production at 2am. Run
- * `make exercise N=01` and Larastan points at both lines without executing
+ * `pnpm run exercise -- N=01` and Larastan points at both lines without executing
  * a single line of code. That is the whole lesson.
  *
  * See README.md in this directory for the walkthrough.
