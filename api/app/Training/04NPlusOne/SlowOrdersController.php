@@ -34,6 +34,10 @@ final class SlowOrdersController
         // lesson: Postgres produces then THROWS AWAY every earlier row,
         // so ?page=1 is milliseconds while ?page=50000 against the
         // BigOrderSeeder data is not. Run `make seed-big` and try both.
+        // FIX: eager-load the whole path in the one query below —
+        //   Order::query()->with('lines.widget')...
+        // 40+ queries collapse to 3. Then un-todo the second test in
+        // tests/ and rerun `make exercise N=04`: both tests green.
         $orders = Order::query()->latest('id')->paginate(10);
 
         $data = $orders->getCollection()->map(fn (Order $order): array => [

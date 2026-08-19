@@ -26,6 +26,9 @@ final class ReorderPolicy
     {
         // Reads naturally, compiles cleanly, passes level-5 analysis…
         // and quietly ignores the words "as soon as it has fallen TO".
+        // FIX: one character. The spec says reorder AT the threshold, so:
+        //   return $threshold >= $stock;
+        // Rerun `make exercise N=02` and the boundary test goes green.
         return $threshold > $stock;
     }
 }

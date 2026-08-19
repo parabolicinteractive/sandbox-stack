@@ -13,6 +13,12 @@ namespace App\Training\NonDry03;
  * READ each copy instead of pattern-matching — which is exactly how the
  * fourth copy ends up subtly different for real.
  */
+/**
+ * FIX (this file is clone 3 of 3): extract the shared math into one
+ * App\Training\NonDry03\StockAvailability class, delegate from here, and
+ * keep the tests in tests/ green the whole way — they are the safety net
+ * that makes this refactor boring instead of brave. README.md, step 2-3.
+ */
 final class ApiAvailability
 {
     /**
