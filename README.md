@@ -15,6 +15,7 @@ make up
 | http://localhost:8080 | The app (nginx routes `/api/*` to Laravel, everything else to the Vue SPA) |
 | http://localhost:8080/horizon | Horizon — watch queued jobs get picked up |
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
+| http://localhost:8080/gates | Live view of any `make page RUN=<target>` run — e.g. `make page RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
 `make help` lists everything else.
 

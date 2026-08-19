@@ -56,6 +56,13 @@ check-e2e: ## Pest browser tests (Playwright)
 
 .PHONY: help up down reset seed-big check check-php check-spa check-shared check-e2e
 
+page: ## Run any target with output mirrored to http://localhost:8080/gates — e.g. `make page RUN=check`
+	@mkdir -p .gates
+	@: > .gates/run.log
+	@echo "Watching at http://localhost:8080/gates"
+	@script -q .gates/run.log sh -c '$(MAKE) $(RUN); s=$$?; echo; echo "== EXIT $$s =="; exit $$s'
+.PHONY: page
+
 exercise: ## Run one training exercise's gate, e.g. `make exercise N=01`
 	./bin/exercise.sh $(N)
 .PHONY: exercise

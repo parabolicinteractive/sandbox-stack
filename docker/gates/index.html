@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>lb-starter gates</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d1117; color: #e6edf3;
+         font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  header { position: sticky; top: 0; display: flex; gap: .75rem; align-items: center;
+           padding: .6rem 1rem; background: #161b22; border-bottom: 1px solid #30363d; }
+  h1 { font-size: 13px; margin: 0; font-weight: 600; }
+  #state { padding: .1rem .6rem; border-radius: 999px; font-weight: 600; }
+  .running { background: #1f6feb33; color: #58a6ff; }
+  .pass    { background: #23863633; color: #3fb950; }
+  .fail    { background: #da363333; color: #f85149; }
+  .idle    { background: #30363d;   color: #8b949e; }
+  pre { margin: 0; padding: 1rem; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<header>
+  <h1>lb-starter — gate run</h1>
+  <span id="state" class="idle">waiting for a run</span>
+  <span id="hint" style="color:#8b949e">start one with: <b>make page RUN=check</b></span>
+</header>
+<pre id="log"></pre>
+<script src="ansi_up.min.js"></script>
+<script>
+  // Polls the tee'd log the Makefile writes and renders the ANSI colors.
+  // The run's last line is "== EXIT n ==" — that is the verdict signal.
+  const au = new AnsiUp();
+  const log = document.getElementById('log');
+  const state = document.getElementById('state');
+  let last = '';
+  async function tick() {
+    try {
+      const r = await fetch('log?ts=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      const text = await r.text();
+      if (text !== last) {
+        last = text;
+        log.innerHTML = au.ansi_to_html(text);
+        window.scrollTo(0, document.body.scrollHeight);
+      }
+      const m = text.match(/== EXIT (\d+) ==\s*$/);
+      if (m) {
+        const ok = m[1] === '0';
+        state.textContent = ok ? 'PASS' : 'FAIL (exit ' + m[1] + ')';
+        state.className = ok ? 'pass' : 'fail';
+      } else if (text.length) {
+        state.textContent = 'running…';
+        state.className = 'running';
+      }
+    } catch { /* no log yet — keep idling */ }
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+</body>
+</html>
