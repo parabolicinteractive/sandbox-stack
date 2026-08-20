@@ -24,7 +24,7 @@ pnpm run exercise -- N=01        # or: bin/exercise.sh 01
 That runs two commands, and **both must fail** before you fix anything:
 
 - `phpstan analyse -c phpstan.training.neon` (in docker) over this directory
-- `npx vue-tsc -p src/training/01-static-analysis --noEmit` (in `spa/`)
+- `npx vue-tsc -p src/training/01-static-analysis --noEmit` (in `ui/`)
 
 ## What the failure looks like
 

@@ -2,7 +2,7 @@
 #
 # bin/exercise.sh — run ONE training exercise's own quality gate.
 #
-# The main gates (`pnpm run check`) exclude app/Training and spa/src/training on
+# The main gates (`pnpm run check`) exclude app/Training and ui/src/training on
 # purpose: the exercises contain planted defects that would otherwise block
 # every commit. Each exercise instead gets a targeted command, and this
 # script is the one place those commands live. Usage:
@@ -21,7 +21,7 @@ set -u
 # and `./bin/exercise.sh` alike.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 API="$ROOT/api"
-SPA="$ROOT/spa"
+UI="$ROOT/ui"
 
 # One definition of "run PHP for this repo". composer:2 ships a modern PHP
 # CLI; the api tree (vendor included) is bind-mounted read-write.
@@ -80,14 +80,14 @@ case "${1:-}" in
       php_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
 
-    banner "Exercise 01b: vue-tsc on spa/src/training/01-static-analysis"
-    ts_out=$(cd "$SPA" && pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
+    banner "Exercise 01b: vue-tsc on ui/src/training/01-static-analysis"
+    ts_out=$(cd "$UI" && pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
     printf '%s\n' "$ts_out"
     ts_designed=$(printf '%s' "$ts_out" | grep -c 'TS7006\|TS2345')
     if [ "$ts_rc" -eq 0 ]; then
       ts_verdict="GREEN — both TS bugs fixed."
     elif [ "$ts_designed" -gt 0 ]; then
-      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in spa/src/training/01-static-analysis/priceReport.ts)."
+      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in ui/src/training/01-static-analysis/priceReport.ts)."
     else
       ts_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
@@ -132,13 +132,13 @@ case "${1:-}" in
     vue_left=0
     for b in SubmitOrderButton CancelOrderButton ReorderWidgetButton; do
       # lone opening tag only — the @FIXME comment mentions '<button> element'
-      grep -qE '^\s*<button\s*$' "$SPA/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
+      grep -qE '^\s*<button\s*$' "$UI/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
     done
 
     if [ "$php_left" -gt 0 ] || [ "$vue_left" -gt 0 ]; then
       banner "Exercise 03a: the clone report (jscpd over the pasted state)"
-      (cd "$SPA" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
-          "$php_file" "$SPA"/src/training/03-non-dry/*.vue 2>&1) | green
+      (cd "$UI" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
+          "$php_file" "$UI"/src/training/03-non-dry/*.vue 2>&1) | green
     else
       banner "Exercise 03a: clone report skipped"
       echo "Nothing left to compare — every pasted block is gone. (Check out the"
@@ -188,7 +188,7 @@ case "${1:-}" in
     # Verdict from the file state AND the scanner, like 01/03: markers gone
     # means the dangerous calls are gone; opengrep confirms independently.
     php_file="$API/app/Training/05Security/ReportExporter.php"
-    ts_file="$SPA/src/training/05-security/pluginRunner.ts"
+    ts_file="$UI/src/training/05-security/pluginRunner.ts"
     left=$(( $(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true) + $(grep -c -- '// --- DELETE FROM HERE' "$ts_file" || true) ))
 
     banner "Exercise 05a: Opengrep on the two planted files (expect 2 findings)"

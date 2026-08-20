@@ -105,7 +105,7 @@ its own README.
 
 ```
 api/     Laravel API — Domain / Application / Http layering, enforced by a Pest arch test
-spa/     Vue 3 + TypeScript SPA — Vite, Tailwind v4, TanStack Table + Query
+ui/     Vue 3 + TypeScript SPA — Vite, Tailwind v4, TanStack Table + Query
 docker/  Images and nginx config for the 7-service compose bundle
 bin/     Helper scripts (exercise runner, etc.)
 ```

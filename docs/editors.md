@@ -33,7 +33,7 @@ container via the pre-commit hook and `pnpm run fix`.
    OFF — the house style keeps every explicit import, and Pint owns the
    final sort anyway.
 2. **Prettier**: Settings → Languages & Frameworks → JavaScript → Prettier →
-   automatic, `spa/node_modules/prettier`, run on save.
+   automatic, `ui/node_modules/prettier`, run on save.
 3. **Pint**: Settings → PHP → Quality Tools → Laravel Pint — point the PHP
    interpreter at the `lb-starter` Docker Compose `app` service (PhpStorm
    supports compose interpreters natively); config `api/pint.json`.
@@ -42,7 +42,7 @@ container via the pre-commit hook and `pnpm run fix`.
 ## Sublime Text
 
 1. Packages: `EditorConfig`, `LSP`, `LSP-intelephense`, `LSP-eslint`,
-   `JsPrettier` (point it at `spa/node_modules/prettier`, format on save).
+   `JsPrettier` (point it at `ui/node_modules/prettier`, format on save).
 2. PHP formatting: no good Pint-on-save story on PHP 8.2 hosts — bind a
    build system to `pnpm run fix` instead:
    `{ "shell_cmd": "cd $folder && pnpm run fix" }`

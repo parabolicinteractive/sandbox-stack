@@ -3,7 +3,7 @@
   "atDirectives": [
     {
       "name": "@theme",
-      "description": "Tailwind CSS v4: define design tokens (colors, spacing, fonts) that generate utility classes. This project's tokens live in spa/src/style.css."
+      "description": "Tailwind CSS v4: define design tokens (colors, spacing, fonts) that generate utility classes. This project's tokens live in ui/src/style.css."
     },
     {
       "name": "@plugin",

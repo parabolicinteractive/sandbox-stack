@@ -10,7 +10,7 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 printf '\n\033[1m═══ FRONTEND — fallow health ═══\033[0m\n'
-(cd "$ROOT/spa" && pnpm exec fallow health 2>/dev/null) \
+(cd "$ROOT/ui" && pnpm exec fallow health 2>/dev/null) \
   | grep -E "Health score|Metrics:|Function size|complexity findings|Large functions" -A1 \
   | head -14
 

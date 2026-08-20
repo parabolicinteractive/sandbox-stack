@@ -9,7 +9,7 @@
    `forApi`), because pasting was always five minutes while extracting felt
    risky. The third copy has drifted in shape. The frontend version of the
    same smell: the twelve-class Tailwind button (and its busy spinner)
-   pasted into three Vue components in `spa/src/training/03-non-dry/`.
+   pasted into three Vue components in `ui/src/training/03-non-dry/`.
 2. **Green tests are what turn rewriting into refactoring.** The suite in
    `tests/` pins all three PHP copies with one table of business cases. It
    is green before you start and must stay green after every edit.

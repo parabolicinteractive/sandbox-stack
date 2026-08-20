@@ -10,7 +10,7 @@ Two dangerous calls, one per stack:
 
 - `api/app/Training/05Security/ReportExporter.php` — builds a shell command by
   string concatenation. A customer named `; rm -rf /` owns your container.
-- `spa/src/training/05-security/pluginRunner.ts` — `eval()` on a string. Whoever
+- `ui/src/training/05-security/pluginRunner.ts` — `eval()` on a string. Whoever
   produced that string now runs with your app's privileges: tokens, DOM, fetch.
 
 Both are correctly typed. Both would pass Larastan, vue-tsc, Pint, Prettier,

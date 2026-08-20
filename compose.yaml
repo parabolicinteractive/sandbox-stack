@@ -18,7 +18,7 @@ services:
       - ./.gates:/var/www/gates-logs:ro
     depends_on:
       - app
-      - spa
+      - ui
 
   # Laravel API. The only writer to Postgres.
   app:
@@ -37,22 +37,22 @@ services:
         condition: service_started
 
   # Vite dev server. HMR for the Vue 3 + TS SPA.
-  spa:
+  ui:
     image: node:22-alpine
     volumes:
-      - ./spa:/srv/spa
+      - ./ui:/srv/ui
       # The container keeps its OWN node_modules: the host's holds macOS
       # platform binaries (esbuild et al) that a Linux container cannot run.
       # npm used to paper over this by clobbering in place; pnpm refuses.
-      - spa-node-modules:/srv/spa/node_modules
-    working_dir: /srv/spa
+      - ui-node-modules:/srv/ui/node_modules
+    working_dir: /srv/ui
     environment:
       # pnpm/corepack must never wait on an interactive prompt in here.
       CI: "true"
       # Keep pnpm's content store inside the node_modules volume — its
       # default landed in the bind mount and leaked thousands of store
       # files into the host working tree.
-      npm_config_store_dir: /srv/spa/node_modules/.pnpm-store
+      npm_config_store_dir: /srv/ui/node_modules/.pnpm-store
     command: sh -c "corepack enable && corepack prepare --activate && pnpm install && pnpm run dev --host"
     ports:
       - "5173:5173"
@@ -101,4 +101,4 @@ services:
 
 volumes:
   lb-pgdata:
-  spa-node-modules:
+  ui-node-modules:

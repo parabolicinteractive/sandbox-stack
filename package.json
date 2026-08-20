@@ -1,7 +1,7 @@
 {
   "name": "lb-starter-tooling",
   "private": true,
-  "description": "Repo-level tooling only \u2014 the SPA has its own package.json in spa/",
+  "description": "Repo-level tooling only \u2014 the SPA has its own package.json in ui/",
   "devDependencies": {
     "lefthook": "^1.13.6",
     "jscpd": "^5.0.0"
@@ -12,7 +12,7 @@
     "down": "make down",
     "check": "make check",
     "check:php": "make check-php",
-    "check:spa": "make check-spa",
+    "check:ui": "make check-ui",
     "check:e2e": "make check-e2e",
     "page": "make page",
     "exercise": "make exercise",
@@ -20,7 +20,7 @@
     "reset": "make reset",
     "help": "make help",
     "fix": "make fix",
-    "format": "pnpm --dir spa exec prettier --write src",
+    "format": "pnpm --dir ui exec prettier --write src",
     "score": "make score"
   },
   "packageManager": "pnpm@10.26.2",

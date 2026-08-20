@@ -38,7 +38,7 @@ final class SlowOrdersController
         //   Order::query()->with('lines.widget')...
         // 40+ queries collapse to 3. Then un-todo the second test in
         // tests/ and rerun `pnpm run exercise -- N=04`: both tests green.
-        $orders = Order::query()->with('lines.widget')->latest('id')->paginate(10);
+        $orders = Order::query()->latest('id')->paginate(10);
 
         $data = $orders->getCollection()->map(fn (Order $order): array => [
             'id' => $order->id,

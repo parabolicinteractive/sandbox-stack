@@ -9,11 +9,11 @@ pre-commit:
       glob: "*.php"
       run: docker compose exec -T app ./vendor/bin/pint --test {staged_files}
     prettier:
-      root: "spa/"
+      root: "ui/"
       glob: "*.{ts,vue,css,json}"
       run: pnpm exec prettier --check {staged_files}
     eslint:
-      root: "spa/"
+      root: "ui/"
       glob: "src/**/*.{ts,vue}"
       run: pnpm exec eslint {staged_files}
     secrets:

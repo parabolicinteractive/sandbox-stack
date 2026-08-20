@@ -1,5 +1,5 @@
 {
-    "name": "spa",
+    "name": "ui",
     "private": true,
     "version": "0.0.0",
     "type": "module",
@@ -12,7 +12,7 @@
         "down": "make -C .. down",
         "check": "make -C .. check",
         "check:php": "make -C .. check-php",
-        "check:spa": "make -C .. check-spa",
+        "check:ui": "make -C .. check-ui",
         "check:e2e": "make -C .. check-e2e",
         "fix": "make -C .. fix",
         "page": "make -C .. page",

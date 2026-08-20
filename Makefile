@@ -3,7 +3,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 APP  = docker compose exec app
-SPA  = cd spa &&
+SPA  = cd ui &&
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -28,8 +28,8 @@ seed-big: ## Seed ~500k order lines for the pagination exercise
 
 fix: ## Apply every auto-fix: Pint (write), ESLint --fix, Prettier --write
 	$(APP) ./vendor/bin/pint
-	$(SPA) pnpm exec eslint --fix src || true
-	$(SPA) pnpm exec prettier --write src
+	$(UI) pnpm exec eslint --fix src || true
+	$(UI) pnpm exec prettier --write src
 .PHONY: fix
 
 score: ## Report the quality scores both stacks track (advisory — never fails)
@@ -39,7 +39,7 @@ score: ## Report the quality scores both stacks track (advisory — never fails)
 check: ## Everything below, full tree — runs ALL gates and aggregates (red-first: see the whole damage report, not just the first wall)
 	@fail=0; \
 	$(MAKE) check-php || fail=1; \
-	$(MAKE) check-spa || fail=1; \
+	$(MAKE) check-ui || fail=1; \
 	$(MAKE) check-shared || fail=1; \
 	if [ $$fail -eq 0 ]; then echo; echo "✓ ALL GATES GREEN — this is the definition of done."; \
 	else echo; echo "✗ Gates are red. That is the starting state of this workshop: run 'pnpm run exercise -- N=01' and start turning them."; fi; \
@@ -54,32 +54,32 @@ check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest — runs all,
 	$(APP) ./vendor/bin/pest || fail=1; \
 	exit $$fail
 
-check-spa: ## Prettier, ESLint, vue-tsc, Fallow, Vitest — runs all, aggregates
+check-ui: ## Prettier, ESLint, vue-tsc, Fallow, Vitest — runs all, aggregates
 	@fail=0; \
-	(cd spa && pnpm exec prettier --check src) || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
-	(cd spa && pnpm exec eslint src) || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
-	(cd spa && pnpm exec vue-tsc -b tsconfig.app.json) || fail=1; \
-	(cd spa && pnpm exec fallow dead-code) || fail=1; \
-	(cd spa && pnpm exec vitest run) || fail=1; \
+	(cd ui && pnpm exec prettier --check src) || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
+	(cd ui && pnpm exec eslint src) || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
+	(cd ui && pnpm exec vue-tsc -b tsconfig.app.json) || fail=1; \
+	(cd ui && pnpm exec fallow dead-code) || fail=1; \
+	(cd ui && pnpm exec vitest run) || fail=1; \
 	exit $$fail
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
-	@out=$$(pnpm exec jscpd api/app spa/src 2>&1); rc=$$?; \
+	@out=$$(pnpm exec jscpd api/app ui/src 2>&1); rc=$$?; \
 	if [ $$rc -eq 0 ]; then \
 	  printf '%s\n' "$$out" | grep 'Total:' | sed $$'s/\x1b\[31m/\x1b\[32m/g'; \
 	  echo "✓ jscpd PASS — duplication under the 2% threshold (the small baseline is documented in the README)"; \
 	else printf '%s\n' "$$out"; fi; exit $$rc
 	$(MAKE) bin/opengrep
 	./bin/opengrep scan --config auto --error \
-	  --exclude=Training --exclude=training api/app spa/src
+	  --exclude=Training --exclude=training api/app ui/src
 	betterleaks git --no-banner
 	$(APP) composer audit
-	$(SPA) pnpm audit --audit-level=high
+	$(UI) pnpm audit --audit-level=high
 
 check-e2e: ## Pest browser tests (Playwright)
 	$(APP) ./vendor/bin/pest --group=browser
 
-.PHONY: help up down reset seed-big check check-php check-spa check-shared check-e2e
+.PHONY: help up down reset seed-big check check-php check-ui check-shared check-e2e
 
 RUN ?= check
 page: ## Mirror a make run to http://localhost:8080/gates (default RUN=check; e.g. `make page RUN="exercise N=02"`)

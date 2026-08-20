@@ -47,7 +47,7 @@ function makePage(page: number): Paginated<Order> {
 /** jsdom has no fetch; a bare object with the members apiGet uses is enough. */
 function stubFetch() {
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
-        const url = new URL(String(input), 'http://spa.test')
+        const url = new URL(String(input), 'http://ui.test')
         const page = Number(url.searchParams.get('page') ?? '1')
         return Promise.resolve({
             ok: true,
