@@ -3,7 +3,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 APP  = docker compose exec app
-SPA  = cd ui &&
+SPA  = cd web &&
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -28,8 +28,8 @@ seed-big: ## Seed ~500k order lines for the pagination exercise
 
 fix: ## Apply every auto-fix: Pint (write), ESLint --fix, Prettier --write
 	$(APP) ./vendor/bin/pint
-	$(UI) pnpm exec eslint --fix src || true
-	$(UI) pnpm exec prettier --write src
+	$(WEB) pnpm exec eslint --fix src || true
+	$(WEB) pnpm exec prettier --write src
 .PHONY: fix
 
 score: ## Report the quality scores both stacks track (advisory — never fails)
@@ -56,25 +56,25 @@ check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest — runs all,
 
 check-ui: ## Prettier, ESLint, vue-tsc, Fallow, Vitest — runs all, aggregates
 	@fail=0; \
-	(cd ui && pnpm exec prettier --check src) || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
-	(cd ui && pnpm exec eslint src) || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
-	(cd ui && pnpm exec vue-tsc -b tsconfig.app.json) || fail=1; \
-	(cd ui && pnpm exec fallow dead-code) || fail=1; \
-	(cd ui && pnpm exec vitest run) || fail=1; \
+	(cd web && pnpm exec prettier --check src) || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
+	(cd web && pnpm exec eslint src) || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
+	(cd web && pnpm exec vue-tsc -b tsconfig.app.json) || fail=1; \
+	(cd web && pnpm exec fallow dead-code) || fail=1; \
+	(cd web && pnpm exec vitest run) || fail=1; \
 	exit $$fail
 
 check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
-	@out=$$(pnpm exec jscpd api/app ui/src 2>&1); rc=$$?; \
+	@out=$$(pnpm exec jscpd server/app web/src 2>&1); rc=$$?; \
 	if [ $$rc -eq 0 ]; then \
 	  printf '%s\n' "$$out" | grep 'Total:' | sed $$'s/\x1b\[31m/\x1b\[32m/g'; \
 	  echo "✓ jscpd PASS — duplication under the 2% threshold (the small baseline is documented in the README)"; \
 	else printf '%s\n' "$$out"; fi; exit $$rc
 	$(MAKE) bin/opengrep
 	./bin/opengrep scan --config auto --error \
-	  --exclude=Training --exclude=training api/app ui/src
+	  --exclude=Training --exclude=training server/app web/src
 	betterleaks git --no-banner
 	$(APP) composer audit
-	$(UI) pnpm audit --audit-level=high
+	$(WEB) pnpm audit --audit-level=high
 
 check-e2e: ## Pest browser tests (Playwright)
 	$(APP) ./vendor/bin/pest --group=browser

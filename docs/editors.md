@@ -1,7 +1,7 @@
 # Editor setup
 
 House style: **every file explicitly imports everything it uses** (yes, even
-same-namespace PHP classes — `api/pint.json` disables `no_unused_imports` so
+same-namespace PHP classes — `server/pint.json` disables `no_unused_imports` so
 Pint never strips them). The flip side: pruning dead imports is your editor's
 job, or `pnpm run fix`.
 
@@ -33,16 +33,16 @@ container via the pre-commit hook and `pnpm run fix`.
    OFF — the house style keeps every explicit import, and Pint owns the
    final sort anyway.
 2. **Prettier**: Settings → Languages & Frameworks → JavaScript → Prettier →
-   automatic, `ui/node_modules/prettier`, run on save.
+   automatic, `web/node_modules/prettier`, run on save.
 3. **Pint**: Settings → PHP → Quality Tools → Laravel Pint — point the PHP
    interpreter at the `lb-starter` Docker Compose `app` service (PhpStorm
-   supports compose interpreters natively); config `api/pint.json`.
+   supports compose interpreters natively); config `server/pint.json`.
 4. **EditorConfig** support is built in; nothing to do.
 
 ## Sublime Text
 
 1. Packages: `EditorConfig`, `LSP`, `LSP-intelephense`, `LSP-eslint`,
-   `JsPrettier` (point it at `ui/node_modules/prettier`, format on save).
+   `JsPrettier` (point it at `web/node_modules/prettier`, format on save).
 2. PHP formatting: no good Pint-on-save story on PHP 8.2 hosts — bind a
    build system to `pnpm run fix` instead:
    `{ "shell_cmd": "cd $folder && pnpm run fix" }`

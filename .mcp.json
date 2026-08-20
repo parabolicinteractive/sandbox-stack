@@ -3,7 +3,7 @@
     "fallow": {
       "command": "npx",
       "args": ["-y", "fallow-mcp"],
-      "cwd": "ui"
+      "cwd": "web"
     },
     "chrome-devtools": {
       "command": "npx",

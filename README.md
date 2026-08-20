@@ -48,7 +48,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | Pest browser (Playwright) | Drives a real browser through the app — `pnpm run check:e2e` | The bug that only exists where Laravel meets Vue | not yet wired — first team task? |
 
 \* The design doc specifies PHP Insights here; PhpMetrics is standing in (see
-`api/composer.json`). Same job — swap back when Insights supports this Laravel major.
+`server/composer.json`). Same job — swap back when Insights supports this Laravel major.
 
 **About jscpd's report:** it will always list a few small clones — Laravel's Resource and
 ServiceProvider skeletons are idioms every such class opens with, and a token scanner
@@ -81,7 +81,7 @@ pnpm run seed:big           # 500k rows for exercise 04
   a bypass you hide is a lie to your reviewers.
 - **Import everything a file uses, explicitly — even same-namespace classes.** Editors
   across the team (PhpStorm, Sublime LSP, VS Code extensions) all resolve and flag by
-  imports; `api/pint.json` turns off `no_unused_imports` so Pint never strips them. The
+  imports; `server/pint.json` turns off `no_unused_imports` so Pint never strips them. The
   trade: pruning imports you stop using is on you and your editor's organize-imports.
 - **`@apply` is banned.** Reaching for it turns Tailwind back into the CSS you were
   escaping. Repetition means extract a Vue component, not a stylesheet rule.
@@ -90,7 +90,7 @@ pnpm run seed:big           # 500k rows for exercise 04
 
 ## Exercises
 
-Run in order: `pnpm run exercise -- N=01` … `N=05`. Each lives in `api/app/Training/<NN>-*` with
+Run in order: `pnpm run exercise -- N=01` … `N=05`. Each lives in `server/app/Training/<NN>-*` with
 its own README.
 
 | # | One line |
@@ -104,8 +104,8 @@ its own README.
 ## Layout
 
 ```
-api/     Laravel API — Domain / Application / Http layering, enforced by a Pest arch test
-ui/     Vue 3 + TypeScript SPA — Vite, Tailwind v4, TanStack Table + Query
+server/     Laravel API — Domain / Application / Http layering, enforced by a Pest arch test
+web/     Vue 3 + TypeScript SPA — Vite, Tailwind v4, TanStack Table + Query
 docker/  Images and nginx config for the 7-service compose bundle
 bin/     Helper scripts (exercise runner, etc.)
 ```

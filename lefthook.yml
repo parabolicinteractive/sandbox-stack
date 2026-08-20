@@ -5,15 +5,15 @@ pre-commit:
   parallel: true
   commands:
     pint:
-      root: "api/"                       # staged paths arrive api-relative
+      root: "server/"                       # staged paths arrive server-relative
       glob: "*.php"
       run: docker compose exec -T app ./vendor/bin/pint --test {staged_files}
     prettier:
-      root: "ui/"
+      root: "web/"
       glob: "*.{ts,vue,css,json}"
       run: pnpm exec prettier --check {staged_files}
     eslint:
-      root: "ui/"
+      root: "web/"
       glob: "src/**/*.{ts,vue}"
       run: pnpm exec eslint {staged_files}
     secrets:

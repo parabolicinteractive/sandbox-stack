@@ -2,7 +2,7 @@
 #
 # bin/exercise.sh — run ONE training exercise's own quality gate.
 #
-# The main gates (`pnpm run check`) exclude app/Training and ui/src/training on
+# The main gates (`pnpm run check`) exclude app/Training and web/src/training on
 # purpose: the exercises contain planted defects that would otherwise block
 # every commit. Each exercise instead gets a targeted command, and this
 # script is the one place those commands live. Usage:
@@ -20,13 +20,13 @@ set -u
 # bin/exercise.sh 02` still works. BASH_SOURCE survives `bash bin/exercise.sh`
 # and `./bin/exercise.sh` alike.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-API="$ROOT/api"
-UI="$ROOT/ui"
+API="$ROOT/server"
+UI="$ROOT/web"
 
 # One definition of "run PHP for this repo". composer:2 ships a modern PHP
-# CLI; the api tree (vendor included) is bind-mounted read-write.
+# CLI; the server tree (vendor included) is bind-mounted read-write.
 php_in_docker() {
-  docker run --rm -v "$API:/var/www/api" -w /var/www/api composer:2 php "$@"
+  docker run --rm -v "$SERVER:/var/www/server" -w /var/www/server composer:2 php "$@"
 }
 
 banner() {
@@ -51,7 +51,7 @@ Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
                         ->with('lines.widget') makes the query count flat.
 
 Each exercise directory has a README.md with the full walkthrough:
-  api/app/Training/<NN...>/README.md
+  server/app/Training/<NN...>/README.md
 EOF
   exit 64
 }
@@ -75,19 +75,19 @@ case "${1:-}" in
     if [ "$php_rc" -eq 0 ]; then
       php_verdict="GREEN — both PHP bugs fixed."
     elif [ "$php_designed" -gt 0 ]; then
-      php_verdict="RED, as designed ($php_designed of 2 planted errors remain in api/app/Training/01StaticAnalysis/StockReport.php)."
+      php_verdict="RED, as designed ($php_designed of 2 planted errors remain in server/app/Training/01StaticAnalysis/StockReport.php)."
     else
       php_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
 
-    banner "Exercise 01b: vue-tsc on ui/src/training/01-static-analysis"
-    ts_out=$(cd "$UI" && pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
+    banner "Exercise 01b: vue-tsc on web/src/training/01-static-analysis"
+    ts_out=$(cd "$WEB" && pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
     printf '%s\n' "$ts_out"
     ts_designed=$(printf '%s' "$ts_out" | grep -c 'TS7006\|TS2345')
     if [ "$ts_rc" -eq 0 ]; then
       ts_verdict="GREEN — both TS bugs fixed."
     elif [ "$ts_designed" -gt 0 ]; then
-      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in ui/src/training/01-static-analysis/priceReport.ts)."
+      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in web/src/training/01-static-analysis/priceReport.ts)."
     else
       ts_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
@@ -127,18 +127,18 @@ case "${1:-}" in
     # it prints the clone report while the pasted state still exists.
     green() { sed $'s/\x1b\[31m/\x1b\[32m/g'; }
 
-    php_file="$API/app/Training/03NonDry/Availability.php"
+    php_file="$SERVER/app/Training/03NonDry/Availability.php"
     php_left=$(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true)
     vue_left=0
     for b in SubmitOrderButton CancelOrderButton ReorderWidgetButton; do
       # lone opening tag only — the @FIXME comment mentions '<button> element'
-      grep -qE '^\s*<button\s*$' "$UI/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
+      grep -qE '^\s*<button\s*$' "$WEB/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
     done
 
     if [ "$php_left" -gt 0 ] || [ "$vue_left" -gt 0 ]; then
       banner "Exercise 03a: the clone report (jscpd over the pasted state)"
-      (cd "$UI" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
-          "$php_file" "$UI"/src/training/03-non-dry/*.vue 2>&1) | green
+      (cd "$WEB" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
+          "$php_file" "$WEB"/src/training/03-non-dry/*.vue 2>&1) | green
     else
       banner "Exercise 03a: clone report skipped"
       echo "Nothing left to compare — every pasted block is gone. (Check out the"
@@ -187,8 +187,8 @@ case "${1:-}" in
   05)
     # Verdict from the file state AND the scanner, like 01/03: markers gone
     # means the dangerous calls are gone; opengrep confirms independently.
-    php_file="$API/app/Training/05Security/ReportExporter.php"
-    ts_file="$UI/src/training/05-security/pluginRunner.ts"
+    php_file="$SERVER/app/Training/05Security/ReportExporter.php"
+    ts_file="$WEB/src/training/05-security/pluginRunner.ts"
     left=$(( $(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true) + $(grep -c -- '// --- DELETE FROM HERE' "$ts_file" || true) ))
 
     banner "Exercise 05a: Opengrep on the two planted files (expect 2 findings)"

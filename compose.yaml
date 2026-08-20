@@ -7,27 +7,27 @@ name: lb-starter
 services:
   # Reverse proxy: /api/* and first-party Laravel routes go to php-fpm via
   # nginx fastcgi; everything else goes to the Vite dev server.
-  web:
+  proxy:
     image: nginx:alpine
     ports:
       - "8080:80"
     volumes:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./api/public:/var/www/api/public:ro
+      - ./server/public:/var/www/server/public:ro
       - ./docker/gates:/var/www/gates:ro
       - ./.gates:/var/www/gates-logs:ro
     depends_on:
       - app
-      - ui
+      - web
 
   # Laravel API. The only writer to Postgres.
   app:
     build:
       context: ./docker/php
     volumes:
-      - ./api:/var/www/api
-    working_dir: /var/www/api
-    # App config lives in api/.env (Laravel convention), NOT here: real env
+      - ./server:/var/www/server
+    working_dir: /var/www/server
+    # App config lives in server/.env (Laravel convention), NOT here: real env
     # vars would override phpunit.xml's test env, so `make check` inside the
     # container would hit the dev database instead of sqlite :memory:.
     depends_on:
@@ -37,22 +37,22 @@ services:
         condition: service_started
 
   # Vite dev server. HMR for the Vue 3 + TS SPA.
-  ui:
+  web:
     image: node:22-alpine
     volumes:
-      - ./ui:/srv/ui
+      - ./web:/srv/web
       # The container keeps its OWN node_modules: the host's holds macOS
       # platform binaries (esbuild et al) that a Linux container cannot run.
       # npm used to paper over this by clobbering in place; pnpm refuses.
-      - ui-node-modules:/srv/ui/node_modules
-    working_dir: /srv/ui
+      - web-node-modules:/srv/web/node_modules
+    working_dir: /srv/web
     environment:
       # pnpm/corepack must never wait on an interactive prompt in here.
       CI: "true"
       # Keep pnpm's content store inside the node_modules volume — its
       # default landed in the bind mount and leaked thousands of store
       # files into the host working tree.
-      npm_config_store_dir: /srv/ui/node_modules/.pnpm-store
+      npm_config_store_dir: /srv/web/node_modules/.pnpm-store
     command: sh -c "corepack enable && corepack prepare --activate && pnpm install && pnpm run dev --host"
     ports:
       - "5173:5173"
@@ -84,8 +84,8 @@ services:
     build:
       context: ./docker/php
     volumes:
-      - ./api:/var/www/api
-    working_dir: /var/www/api
+      - ./server:/var/www/server
+    working_dir: /var/www/server
     command: php artisan horizon
     depends_on:
       db:
@@ -101,4 +101,4 @@ services:
 
 volumes:
   lb-pgdata:
-  ui-node-modules:
+  web-node-modules:

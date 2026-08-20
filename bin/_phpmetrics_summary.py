@@ -9,4 +9,4 @@ print(f"  Cyclomatic complexity/class: {cx['avgCyclomaticComplexityByClass']}   
 print(f"  Coupling: afferent {cpl['avgAfferentCoupling']} / efferent {cpl['avgEfferentCoupling']}   instability: {cpl['avgInstability']}")
 print(f"  Predicted bugs/class: {bugs['avgBugsByClass']}   defects/class: {bugs['avgDefectsByClass']}")
 print(f"  Violations: {vio['critical']} critical · {vio['error']} error · {vio['warning']} warning · {vio['information']} info")
-print("  Full interactive report: api/.phpmetrics/index.html")
+print("  Full interactive report: server/.phpmetrics/index.html")

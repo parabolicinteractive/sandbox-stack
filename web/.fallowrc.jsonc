@@ -1,0 +1,17 @@
+{
+  // Teaching trees are deliberately unreachable from any entry point —
+  // exercises and TS-vs-JS example pairs are read by humans, not imported
+  // by the app. Without this, every fallow run lists them as dead files
+  // and someone reasonably asks whether they're supposed to fix that.
+  "ignorePatterns": ["src/training/**", "src/examples/**"],
+
+  // tailwindcss is consumed at BUILD time (@import in style.css via the
+  // Vite plugin) — devDependency is correct for a Vite app; fallow reads
+  // the CSS import as production usage.
+  "ignoreDependencies": ["tailwindcss"],
+
+  // The server client's public surface, exported on purpose before consumers
+  // exist: ApiError so callers can catch-and-branch (its JSDoc says so),
+  // apiGet as the extension point for new endpoints.
+  "ignoreExports": [{ "file": "src/api/client.ts", "exports": ["ApiError", "apiGet"] }]
+}

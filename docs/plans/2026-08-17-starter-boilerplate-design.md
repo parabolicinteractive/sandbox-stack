@@ -80,9 +80,9 @@ line is what makes Docker Desktop render the services as one collapsible group.
 
 | Service | Image | Job |
 |---|---|---|
-| `web` | nginx:alpine | Routes `/api/*` to `app`, everything else to `ui` |
+| `web` | nginx:alpine | Routes `/api/*` to `app`, everything else to `web` |
 | `app` | custom PHP 8.4-fpm | Laravel API. The only writer to Postgres |
-| `ui` | node:22-alpine | Vite dev server, Vue 3 + TS |
+| `web` | node:22-alpine | Vite dev server, Vue 3 + TS |
 | `db` | postgres:17-alpine | Named volume `lb-pgdata` |
 | `redis` | redis:7-alpine | Queue and cache |
 | `horizon` | same image as `app` | Queue worker, deliberately separate |
@@ -125,7 +125,7 @@ which is what actually buys the five-second budget this template depends on.
 | JS/TS format, lint | Prettier + `prettier-plugin-tailwindcss`, ESLint + `eslint-plugin-vue` + `eslint-plugin-tailwindcss` |
 | TS types | `vue-tsc --noEmit` |
 | Dead code, circular deps, complexity, boundaries | Fallow |
-| Quality score, both stacks | PhpMetrics (`api/`), `fallow health` (`ui/`) |
+| Quality score, both stacks | PhpMetrics (`server/`), `fallow health` (`web/`) |
 | Duplication, both stacks | jscpd |
 | Security SAST, both stacks | Opengrep |
 | Committed secrets | Betterleaks |
@@ -405,7 +405,7 @@ Found during implementation, recorded so the doc stays the source of truth:
   password needs a `.betterleaks.toml` allowlist (scoped to that exact line shape), and its
   entropy thresholds mean low-entropy test keys pass — verify gates with realistic secrets;
   compose must NOT inject app config as env vars (they override phpunit's test env and point
-  `make check` at the dev database) — config lives in `api/.env`; nginx `try_files` rewrites
+  `make check` at the dev database) — config lives in `server/.env`; nginx `try_files` rewrites
   re-run location matching and fall into the SPA proxy — Laravel locations use direct
   `fastcgi_pass`; TanStack Table shipped v9 (v8's `useVueTable` API is gone); the
   dependency-analyser correctly flagged `pest-plugin-arch` and `phpunit` as shadow deps —
@@ -456,7 +456,7 @@ than converted from this repo.
    JS dependencies structurally impossible — the filesystem-level twin of what
    composer-dependency-analyser detects on the PHP side, and squarely on this stack's
    thesis. Deferred anyway: the build is verified green under npm, the team already knows
-   npm, and a package-manager swap re-opens the compose ui command, lefthook npx calls,
+   npm, and a package-manager swap re-opens the compose web command, lefthook npx calls,
    lockfiles, aliases, and demo script at once. Flip when the starter graduates from demo
    to real template: one contained commit (lockfile conversion, corepack in the node
    image, docs), and the strictness pays rent forever after.
