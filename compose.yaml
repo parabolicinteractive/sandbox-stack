@@ -1,8 +1,8 @@
-# lb-starter — Chronicle Laravel/Vue starter.
+# boilerplate — Chronicle Laravel/Vue boilerplate.
 #
 # The top-level `name:` is what makes Docker Desktop render every service
 # below as one collapsible group. Keep it.
-name: lb-starter
+name: boilerplate
 
 services:
   # Reverse proxy: /api/* and first-party Laravel routes go to php-fpm via
@@ -60,16 +60,16 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: lb_starter
-      POSTGRES_USER: lb
+      POSTGRES_DB: boilerplate
+      POSTGRES_USER: boilerplate
       POSTGRES_PASSWORD: secret # betterleaks:allow — local-dev only, never leaves this file
     # Named volume: survives reboot, restart, and `docker compose down`.
     # Only `docker compose down -v` destroys it — use `make reset` instead
     # of typing that by hand.
     volumes:
-      - lb-pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lb -d lb_starter"]
+      test: ["CMD-SHELL", "pg_isready -U boilerplate -d boilerplate"]
       interval: 2s
       timeout: 2s
       retries: 15
@@ -109,5 +109,5 @@ services:
       - "8025:8025"
 
 volumes:
-  lb-pgdata:
+  pgdata:
   web-node-modules:

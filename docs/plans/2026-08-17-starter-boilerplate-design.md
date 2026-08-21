@@ -13,13 +13,13 @@ in priority order:
    Docker and Vue. They have never had a linter block a commit, and they write tests after
    the code, if at all. Everything else in this template is plumbing that should be
    invisible.
-2. **Become a reusable Chronicle starter.** Build it to be kept, but accept it may be
-   thrown away. That means no Pulse domain code — a generic sample domain only, so the
-   template does not rot when Pulse's model changes.
+2. **Become a reusable Chronicle boilerplate.** Build it to be kept, but accept it may be
+   thrown away. That means no client domain code — a generic sample domain only, so the
+   boilerplate does not rot when any one project's model changes.
 
 ## Non-goals
 
-Not a Pulse skeleton. Not a production deployment artifact. Not an exhaustive tour of the
+Not a client-project skeleton. Not a production deployment artifact. Not an exhaustive tour of the
 Laravel ecosystem.
 
 ## Decisions
@@ -48,7 +48,7 @@ Laravel ecosystem.
   PL/pgSQL where PHPStan, Pest, and the pre-commit hook cannot see them. Defensible someday
   for read-only reporting over projection views; never for writes.
 - **Laravel Orion.** Adoption evidence is thin, and its magic resists customization exactly
-  where Pulse's requirements will get strange.
+  where real project requirements get strange.
 - **Event sourcing / CQRS.** A 6–12 month team learning curve for a boilerplate the team
   needs to extend next week.
 - **Biome.** Partial `.vue` SFC support; will not lint `<template>` properly. Revisit in a year.
@@ -59,7 +59,7 @@ Laravel ecosystem.
   Developer Edition is ~$2,500/year for 100K LOC. It is also a slow dashboard loop rather
   than a gate, a fourth static analyzer overlapping three you already have, and a 2–4GB Java
   server plus its own database. Its real value is trend aggregation across a portfolio;
-  revisit when several Pulse modules exist and want one dashboard.
+  revisit when several projects exist and want one dashboard.
 - **phpcpd-next.** Considered and rejected on adoption: 34 stars, 0 forks, 4 commits.
   jscpd covers PHP and is two orders of magnitude more used.
 - **Deptrac and PHPat.** Pest ships architecture testing natively; neither earns a place in
@@ -75,7 +75,7 @@ Laravel ecosystem.
 
 ## Container architecture
 
-Compose project name `lb-starter`, set via top-level `name:` in `compose.yaml`. That single
+Compose project name `boilerplate`, set via top-level `name:` in `compose.yaml`. That single
 line is what makes Docker Desktop render the services as one collapsible group.
 
 | Service | Image | Job |
@@ -83,12 +83,12 @@ line is what makes Docker Desktop render the services as one collapsible group.
 | `web` | nginx:alpine | Routes `/api/*` to `app`, everything else to `web` |
 | `app` | custom PHP 8.4-fpm | Laravel API. The only writer to Postgres |
 | `web` | node:22-alpine | Vite dev server, Vue 3 + TS |
-| `db` | postgres:17-alpine | Named volume `lb-pgdata` |
+| `db` | postgres:17-alpine | Named volume `pgdata` |
 | `redis` | redis:8-alpine | Queue and cache |
 | `horizon` | same image as `app` | Queue worker, deliberately separate |
 | `mailpit` | axllent/mailpit | Catches mail from queued jobs |
 
-**Persistence.** `lb-pgdata` is a named volume. It survives reboots, `restart`, and
+**Persistence.** `pgdata` is a named volume. It survives reboots, `restart`, and
 `docker compose down`. Only `docker compose down -v` destroys it. Ship a `make reset`
 target so nobody types the raw command by accident.
 
@@ -201,8 +201,8 @@ bypassed is a hook that gets deleted.
     and 4 clean-code rules total (nesting depth, forbidden `else`, argument limits) that are
     plausible ratchets later.
 
-    Note the fit with Pulse specifically: the rule is module-oriented, and Pulse is being
-    built as independent modules. `App\Domain\Orders → App\Domain\Inventory →
+    Worth noting where this earns its place: the rule is module-oriented, so it pays off
+    on any project built as independent modules. `App\Domain\Orders → App\Domain\Inventory →
     App\Domain\Orders` is exactly what it catches.
 
 - **Pest arch tests** — Fallow's PHP counterpart, and not a separate tool. Pest ships
@@ -264,7 +264,7 @@ bypassed is a hook that gets deleted.
 - **Betterleaks** — committed-secret detection. MIT, 1.7k stars, 125 forks. Built by Zachary
   Rice, the original author of Gitleaks, launched February 2026, sponsored by Aikido
   Security with Rice retaining ownership. Puts a machine behind the credential rule
-  `AGENTS.md` currently states only in prose.
+  the README states only in prose.
 
   Chosen over **gitleaks** because it is a **drop-in replacement** — backwards-compatible
   config files and CLI flags — so switching and un-switching both cost nothing. At six
@@ -310,12 +310,13 @@ arch('domain never reaches upward')
 
 House rule: **Actions decide, events announce facts (past tense), jobs do work.** Decision
 logic stays synchronous and pure, so it stays deterministic — the concern
-[ADR-0020](../../../docs/adr/0020-scope-of-the-determinism-guarantee.md) is still working
-through for Pulse.
+a determinism guarantee is still being worked through — a real concern on any
+project where async ordering meets a promise about reproducible results.
 
-Note for the team: [ADR-0005](../../../docs/adr/0005-polled-sap-integration-over-event-driven.md)
-chose polling over event-driven at the **SAP integration boundary**. That is not a decision
-against internal events, and should not be misread as one.
+Note for the team: a project may separately choose polling over events at an EXTERNAL
+integration boundary
+a project may separately choose polling over events at an EXTERNAL integration boundary.
+That is not a decision against internal events, and should not be misread as one.
 
 ## Exercises
 
@@ -472,11 +473,14 @@ than converted from this repo.
    under their proprietary rules license or stick to Opengrep-native and third-party packs.
 3. Trivy (container CVEs) and Renovate or Dependabot deferred — Trivy is too noisy for a
    local gate and belongs in CI; Renovate needs a GitHub remote that does not exist yet.
-4. Whether this template's stack choices should be recorded as a Pulse ADR. Building it
-   effectively decides the provisional Laravel/Vue stack that `AGENTS.md` flags as undecided.
-5. Repository name and home. Currently `chronicle-starter/` in the logo-brands workspace;
-   it is a Chronicle-wide asset and probably belongs elsewhere eventually. Not yet a git
-   repo, and workspace rules require it to become one before real work lands.
+4. Whether a consuming project records this stack as its own ADR. Adopting the boilerplate
+   effectively decides that project's stack, and that decision deserves to be written down
+   on the project side.
+5. **Resolved 2026-08-21:** this is a Chronicle-wide asset, so it lives at
+   `~/Sites/chronicle/boilerplate` as its own repo — deliberately NOT inside any client
+   workspace. Every client-specific name, reference and cross-link has been stripped:
+   compose project, database, package names and this document. Bring it together with a
+   client project only at adoption time, never by nesting.
 6. Auth for the SPA + API split — Sanctum SPA cookie mode is the default assumption, not
    yet confirmed.
 7. Starting thresholds for the two scoring tools. Record scores without failing the build

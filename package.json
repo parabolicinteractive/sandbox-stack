@@ -1,5 +1,5 @@
 {
-  "name": "lb-starter-tooling",
+  "name": "boilerplate-tooling",
   "private": true,
   "description": "Repo-level tooling only \u2014 the SPA has its own package.json in web/",
   "devDependencies": {

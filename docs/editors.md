@@ -35,7 +35,7 @@ container via the pre-commit hook and `pnpm run fix`.
 2. **Prettier**: Settings → Languages & Frameworks → JavaScript → Prettier →
    automatic, `web/node_modules/prettier`, run on save.
 3. **Pint**: Settings → PHP → Quality Tools → Laravel Pint — point the PHP
-   interpreter at the `lb-starter` Docker Compose `app` service (PhpStorm
+   interpreter at the `boilerplate` Docker Compose `app` service (PhpStorm
    supports compose interpreters natively); config `server/pint.json`.
 4. **EditorConfig** support is built in; nothing to do.
 

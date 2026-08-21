@@ -1,4 +1,4 @@
-# lb-starter — one command per intention. `make help` lists them.
+# boilerplate — one command per intention. `make help` lists them.
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
@@ -17,7 +17,7 @@ down: ## Stop containers (data survives)
 	docker compose down
 
 reset: ## DESTROY the database volume and start fresh — asks first
-	@printf "This deletes lb-pgdata (all local data). Type yes to continue: " && read a && [ "$$a" = yes ]
+	@printf "This deletes pgdata (all local data). Type yes to continue: " && read a && [ "$$a" = yes ]
 	docker compose down -v
 	$(MAKE) up
 

@@ -1,4 +1,4 @@
-# lb-starter
+# boilerplate
 
 A containerized Laravel 13 + Vue 3 starter whose real product is the quality gates: every
 commit is linted, scanned, and tested before it lands, and the exercises teach you why.
