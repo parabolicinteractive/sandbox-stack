@@ -33,7 +33,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_started
 
   # Vite dev server. HMR for the Vue 3 + TS SPA.
@@ -74,8 +74,13 @@ services:
       timeout: 2s
       retries: 15
 
-  redis:
-    image: redis:7-alpine
+  # Valkey, not Redis: the BSD-3 fork under Linux Foundation governance
+  # created when Redis Ltd left the BSD license in 2024. Wire-compatible
+  # (same RESP protocol, same commands, ships redis-cli/redis-server
+  # symlinks), so Laravel, phpredis and Horizon cannot tell the difference
+  # — REDIS_* env names below are Laravel's, not a claim about the server.
+  valkey:
+    image: valkey/valkey:9-alpine
 
   # Queue worker — deliberately its own container, not supervisor'd into
   # `app`. The demo depends on watching a request return fast and THEN
@@ -90,7 +95,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      redis:
+      valkey:
         condition: service_started
 
   # Catches every mail the queued jobs send. UI on :8025.
