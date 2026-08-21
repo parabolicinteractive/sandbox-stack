@@ -32,7 +32,7 @@ Laravel ecosystem.
 | PHP tests | Pest 5 | Reads like English; lowers the barrier to writing tests first |
 | Static analysis | Larastan level 5 | Catches real bugs without demanding typed everything. Ratchet up later |
 | Backend architecture | Disciplined event-driven | Actions decide synchronously, events announce facts, jobs do side effects |
-| Queue | **Valkey** + Horizon | Horizon's dashboard is the best visual in the demo. Redis swapped for Valkey 2026-08-21 — see below |
+| Queue | Redis 8 + Horizon | Horizon's dashboard is the best visual in the demo. Valkey evaluated and reverted 2026-08-21 — see below |
 | REST tooling | `spatie/laravel-query-builder` + API Resources | 32.66M downloads, v7 shipped March 2026. Orion has no comparable 2026 adoption evidence |
 | Pagination | Both offset and cursor, documented in comments | Perf difference is a UX commitment, not just a knob |
 | Frontend table | TanStack Table (`manualPagination`) + TanStack Query | Headless, consumes the API rather than replacing it |
@@ -84,7 +84,7 @@ line is what makes Docker Desktop render the services as one collapsible group.
 | `app` | custom PHP 8.4-fpm | Laravel API. The only writer to Postgres |
 | `web` | node:22-alpine | Vite dev server, Vue 3 + TS |
 | `db` | postgres:17-alpine | Named volume `lb-pgdata` |
-| `valkey` | valkey/valkey:9-alpine | Queue and cache |
+| `redis` | redis:8-alpine | Queue and cache |
 | `horizon` | same image as `app` | Queue worker, deliberately separate |
 | `mailpit` | axllent/mailpit | Catches mail from queued jobs |
 
@@ -422,22 +422,36 @@ Found during implementation, recorded so the doc stays the source of truth:
   is ~25% (20ms→25ms at page 3000), not the literature's 40x — that needs millions of
   rows. The 500k lines table is where exercise 04's N+1 does its real damage.
 
-## Valkey instead of Redis — 2026-08-21
+## Redis vs Valkey — evaluated and settled 2026-08-21
 
-Tony's call, adopted. Valkey is the BSD-3-Clause fork of Redis created in 2024 under
+Tony proposed Valkey on the premise that Redis had gone closed-source. It was swapped in,
+verified working end to end, and then **reverted to Redis 8** once the premise was corrected.
+Both sides of that are recorded here so nobody re-runs the exercise.
+
+**Outcome: Redis 8 (`redis:8-alpine`, AGPLv3).**
+
+**The swap is proven, if it is ever needed.** Valkey ran here with Horizon, the queue and
+the cache untouched — `valkey-cli --scan` showed `laravel_horizon:completed_jobs`, a POST
+returned 201 in 270ms and the mail arrived. Cost: the compose image and `REDIS_HOST`.
+Nothing in Laravel, phpredis or Horizon changed. Reach for it if a client's legal review
+objects to AGPL on principle — some do, regardless of the actual obligation.
+
+Valkey is the BSD-3-Clause fork of Redis created in 2024 under
 Linux Foundation governance, now the default in Fedora 42, Ubuntu 26.04 LTS and Debian 13.
 Wire-compatible: same RESP protocol, same commands, ships `redis-cli`/`redis-server`
 symlinks, and advertises `redis_version:7.2.4` alongside `valkey_version:9.1.1` so clients
 cannot tell. Laravel, phpredis and Horizon needed zero code changes — only the compose
 image and `REDIS_HOST`.
 
-**Honest footnote on the premise:** "Redis went closed-source" is now half-true. Redis Ltd
-left BSD in March 2024 (RSALv2/SSPLv1), but Redis 8 added AGPLv3 in May 2025, so Redis is
-open source again — under copyleft rather than the old permissive terms. The case for
-Valkey today is therefore not "Redis is proprietary" but: BSD-3 (permissive, no AGPL
-obligations), multi-vendor Linux Foundation governance rather than a single company that
-has already relicensed once, and it is what the distros now ship by default. That is still
-a good case; it is just a different one, and worth stating accurately if the team asks.
+**Why the premise was wrong:** Redis Ltd left BSD in March 2024 (RSALv2/SSPLv1), but Redis
+8 added **AGPLv3 in May 2025** — Redis is open source again, under copyleft rather than the
+old permissive terms. Running an unmodified Redis server carries essentially no AGPL
+obligation: you are not distributing it.
+
+**The one live risk to remember:** AGPL is a line item in dependency audits, and some
+corporate legal departments ban it by policy without reading the analysis. Chronicle builds
+for clients, so that is a real (if occasional) cost — and the mitigation is the two-line
+swap above, already proven.
 
 ## Adoption path — clarified 2026-08-19
 
