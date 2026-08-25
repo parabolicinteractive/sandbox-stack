@@ -468,8 +468,8 @@ than converted from this repo.
 
 ## Open items
 
-1. Fallow boundary preset for a Vue SPA — `feature-sliced` is the likely fit; confirm
-   against the actual directory layout once the SPA exists.
+1. Fallow boundary preset for `web/` — `feature-sliced` is the likely fit; confirm against
+   the actual directory layout.
 2. Which Opengrep rule packs to enable, and whether to run the Semgrep community rules
    under their proprietary rules license or stick to Opengrep-native and third-party packs.
 3. Trivy (container CVEs) and Renovate or Dependabot deferred — Trivy is too noisy for a
@@ -487,15 +487,9 @@ than converted from this repo.
 7. Starting thresholds for the two scoring tools. Record scores without failing the build
    for the first weeks, then ratchet the minimum grade up once the baseline is stable. A
    scoring gate that fails on day one is a scoring gate the team deletes.
-8. **pnpm — ADOPTED 2026-08-19** (Carl reaffirmed over the deferral; the rationale below
-   was the argument for the swap, the churn was eaten the same night). Originally: Its non-flat node_modules makes phantom
-   JS dependencies structurally impossible — the filesystem-level twin of what
-   composer-dependency-analyser detects on the PHP side, and squarely on this stack's
-   thesis. Deferred anyway: the build is verified green under npm, the team already knows
-   npm, and a package-manager swap re-opens the compose web command, lefthook npx calls,
-   lockfiles, aliases, and demo script at once. Flip when the starter graduates from demo
-   to real template: one contained commit (lockfile conversion, corepack in the node
-   image, docs), and the strictness pays rent forever after.
+8. **pnpm — adopted 2026-08-19.** Its non-flat `node_modules` makes phantom JS
+   dependencies structurally impossible — the filesystem-level twin of what
+   composer-dependency-analyser catches on the PHP side.
 9. Re-audit cadence. This stack contains three tools under two years old (Fallow,
    Betterleaks, Opengrep) and one with a single maintainer (`Phauthentic/phpstan-rules`).
    Re-run the maintenance audit at each major template revision.
