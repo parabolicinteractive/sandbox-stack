@@ -4,7 +4,7 @@
    Add scale values under @theme; never inline arbitrary values like
    w-[13px] in components (Fallow's drift check will flag them). */
 @theme {
-    --color-brand: #e4002b;
+    --color-brand: #c2571a;
 }
 
 /* NOTE deliberately absent: no @apply-filled component classes here.
