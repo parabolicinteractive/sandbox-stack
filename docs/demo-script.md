@@ -2,7 +2,7 @@
 
 Presenter notes. Commands are exact and each one has been run against a live stack; run
 them from the repo root. Have three browser tabs open before you start —
-http://localhost:8080, http://localhost:8080/horizon, http://localhost:8025 — plus a
+http://localhost:8081, http://localhost:8081/horizon, http://localhost:8025 — plus a
 terminal big enough for the room to read.
 
 ## 0. Before the room fills (not part of the 20)
@@ -37,7 +37,7 @@ stable across machines:
 ```sh
 WIDGET_ID=$(docker compose exec -T db psql -U lb -d boilerplate -tAc 'SELECT min(id) FROM widgets')
 
-time curl -s -X POST http://localhost:8080/api/orders \
+time curl -s -X POST http://localhost:8081/api/orders \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   -d "{\"customer_email\": \"demo@example.com\", \"lines\": [{\"widget_id\": $WIDGET_ID, \"quantity\": 3}]}"
@@ -47,7 +47,7 @@ Optional aside — validation is the first gate a request meets. Send `sku` inst
 `widget_id`:
 
 ```sh
-curl -s -X POST http://localhost:8080/api/orders \
+curl -s -X POST http://localhost:8081/api/orders \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   -d '{"customer_email": "demo@example.com", "lines": [{"sku": "WID-0001", "quantity": 3}]}' | python3 -m json.tool

@@ -423,36 +423,37 @@ Found during implementation, recorded so the doc stays the source of truth:
   is ~25% (20ms→25ms at page 3000), not the literature's 40x — that needs millions of
   rows. The 500k lines table is where exercise 04's N+1 does its real damage.
 
-## Redis vs Valkey — evaluated and settled 2026-08-21
+## Redis vs Valkey — settled on Valkey, 2026-08-21
 
-Tony proposed Valkey on the premise that Redis had gone closed-source. It was swapped in,
-verified working end to end, and then **reverted to Redis 8** once the premise was corrected.
-Both sides of that are recorded here so nobody re-runs the exercise.
+**Outcome: Valkey** (`valkey/valkey:9-alpine`, BSD-3-Clause).
 
-**Outcome: Redis 8 (`redis:8-alpine`, AGPLv3).**
+The route there is worth recording, because the first argument for it was wrong and the
+right one is different.
 
-**The swap is proven, if it is ever needed.** Valkey ran here with Horizon, the queue and
-the cache untouched — `valkey-cli --scan` showed `laravel_horizon:completed_jobs`, a POST
-returned 201 in 270ms and the mail arrived. Cost: the compose image and `REDIS_HOST`.
-Nothing in Laravel, phpredis or Horizon changed. Reach for it if a client's legal review
-objects to AGPL on principle — some do, regardless of the actual obligation.
+Tony proposed Valkey on the premise that Redis had gone closed-source. Half true: Redis Ltd
+left BSD in March 2024 (RSALv2/SSPLv1), but **Redis 8 re-added AGPLv3 in May 2025**, so
+Redis is open source again — under copyleft rather than the old permissive terms. Running
+an unmodified Redis server carries essentially no AGPL obligation; you are not distributing
+it. On that correction the decision briefly flipped back to Redis 8.
 
-Valkey is the BSD-3-Clause fork of Redis created in 2024 under
-Linux Foundation governance, now the default in Fedora 42, Ubuntu 26.04 LTS and Debian 13.
-Wire-compatible: same RESP protocol, same commands, ships `redis-cli`/`redis-server`
-symlinks, and advertises `redis_version:7.2.4` alongside `valkey_version:9.1.1` so clients
-cannot tell. Laravel, phpredis and Horizon needed zero code changes — only the compose
-image and `REDIS_HOST`.
+**The argument that actually holds** is not about openness at all:
 
-**Why the premise was wrong:** Redis Ltd left BSD in March 2024 (RSALv2/SSPLv1), but Redis
-8 added **AGPLv3 in May 2025** — Redis is open source again, under copyleft rather than the
-old permissive terms. Running an unmodified Redis server carries essentially no AGPL
-obligation: you are not distributing it.
+- **BSD-3 vs AGPL in someone else's audit.** AGPL is a line item in client dependency
+  reviews, and some corporate legal teams ban it by policy without reading the analysis.
+  Chronicle builds for clients, so a permissive license avoids a meeting rather than a
+  lawsuit.
+- **Governance.** Linux Foundation multi-vendor stewardship cannot relicense on one
+  company's decision — and that is not hypothetical here; it already happened once.
+- **Distro defaults.** Fedora 42, Ubuntu 26.04 LTS and Debian 13 ship Valkey.
 
-**The one live risk to remember:** AGPL is a line item in dependency audits, and some
-corporate legal departments ban it by policy without reading the analysis. Chronicle builds
-for clients, so that is a real (if occasional) cost — and the mitigation is the two-line
-swap above, already proven.
+**Compatibility is a non-issue, verified rather than assumed.** Same RESP protocol and
+commands, ships `redis-cli`/`redis-server` symlinks, and reports `redis_version` alongside
+`valkey_version` so clients cannot tell. Laravel, phpredis and Horizon needed zero changes:
+only the compose image and `REDIS_HOST`. The `REDIS_*` env names stay because they are
+Laravel's config keys, not a claim about the server.
+
+**If a project ever needs to go back**, Redis 8 is the same two-line swap in reverse; it
+also ran here green.
 
 ## Adoption path — clarified 2026-08-19
 

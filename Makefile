@@ -82,10 +82,10 @@ check-e2e: ## Pest browser tests (Playwright)
 .PHONY: help up down reset seed-big check check-php check-ui check-shared check-e2e
 
 RUN ?= check
-page: ## Mirror a make run to http://localhost:8080/gates (default RUN=check; e.g. `make page RUN="exercise N=02"`)
+page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.g. `make page RUN="exercise N=02"`)
 	@mkdir -p .gates
 	@: > .gates/run.log
-	@echo "Watching at http://localhost:8080/gates"
+	@echo "Watching at http://localhost:8081/gates"
 	@script -q .gates/run.log sh -c '$(MAKE) $(RUN); s=$$?; echo; echo "== EXIT $$s =="; exit $$s'
 .PHONY: page
 

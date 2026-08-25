@@ -12,10 +12,10 @@ pnpm run up
 
 | URL | What |
 |---|---|
-| http://localhost:8080 | The app (nginx routes `/api/*` to Laravel, everything else to the Vue SPA) |
-| http://localhost:8080/horizon | Horizon — watch queued jobs get picked up |
+| http://localhost:8081 | The app (nginx routes `/api/*` to Laravel, everything else to the Vue SPA) |
+| http://localhost:8081/horizon | Horizon — watch queued jobs get picked up |
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
-| http://localhost:8080/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
+| http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
 `make help` lists everything else.
 
@@ -67,7 +67,7 @@ Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-se
 ```sh
 pnpm run up / down          # bundle lifecycle
 pnpm run check              # the full sweep
-pnpm run page               # the sweep, mirrored to localhost:8080/gates
+pnpm run page               # the sweep, mirrored to localhost:8081/gates
 pnpm run exercise -- N=02   # any training exercise
 pnpm run seed:big           # 500k rows for exercise 04
 ```
