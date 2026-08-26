@@ -44,9 +44,7 @@ export default defineConfig({
         },
         // Only consulted when a browser hits Vite DIRECTLY on :5173. Through the
         // bundle, nginx (the `proxy` service) routes /api to php-fpm itself and
-        // never uses this. Points at `proxy` because `web` is now this very
-        // service — it said 'http://web' until the api/ui rename made that a
-        // loopback into itself.
+        // never uses this.
         proxy: { '/api': 'http://proxy' },
     },
     test: {
