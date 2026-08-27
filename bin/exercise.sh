@@ -20,8 +20,8 @@ set -u
 # bin/exercise.sh 02` still works. BASH_SOURCE survives `bash bin/exercise.sh`
 # and `./bin/exercise.sh` alike.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-API="$ROOT/server"
-UI="$ROOT/web"
+SERVER="$ROOT/server"
+WEB="$ROOT/web"
 
 # One definition of "run PHP for this repo". composer:2 ships a modern PHP
 # CLI; the server tree (vendor included) is bind-mounted read-write.
