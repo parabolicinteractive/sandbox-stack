@@ -9,6 +9,7 @@
         "preview": "vite preview",
         "format": "prettier --write src",
         "up": "make -C .. up",
+        "up:proxy": "make -C .. up-proxy",
         "down": "make -C .. down",
         "check": "make -C .. check",
         "check:php": "make -C .. check-php",

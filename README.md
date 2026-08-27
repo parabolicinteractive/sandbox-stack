@@ -17,7 +17,22 @@ pnpm run up
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
 | http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
-`make help` lists everything else.
+`make help` lists everything else. The bundle is self-contained: it needs nothing
+installed beyond Docker, and it publishes its own port.
+
+### Optional: a hostname instead of a port
+
+Machines running the Chronicle reverse proxy can reach the same bundle at
+`http://boilerplate.test`, HMR included:
+
+```sh
+pnpm run up:proxy
+```
+
+That layers `compose.proxy.yaml` onto the base file, joining the shared
+`reverse-proxy` network and adding Traefik routing labels. The proxy stack must be
+running first, since it is what creates that network and answers DNS for `.test`.
+Port 8081 keeps working either way, so nothing above depends on this.
 
 ## The tools, one screen
 
@@ -66,6 +81,7 @@ Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-se
 
 ```sh
 pnpm run up / down          # bundle lifecycle
+pnpm run up:proxy           # same bundle, plus boilerplate.test through Traefik
 pnpm run check              # the full sweep
 pnpm run page               # the sweep, mirrored to localhost:8081/gates
 pnpm run exercise -- N=02   # any training exercise

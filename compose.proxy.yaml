@@ -1,0 +1,44 @@
+# boilerplate — Chronicle reverse proxy overlay. Opt in with `make up-proxy`.
+#
+# Layers a `boilerplate.test` hostname onto the base bundle. Everything here is
+# additive: compose.yaml alone boots a complete, reachable app on :8081 with no
+# Chronicle infrastructure present, and that remains the default.
+#
+# This lives in a separate file because `external: true` against a network that
+# does not exist is a hard failure, not a warning. Compose aborts the whole
+# `up` with "network reverse-proxy declared as external, but could not be
+# found". Putting the network in compose.yaml would therefore make a working
+# clone depend on the proxy stack being installed and running first.
+#
+# Requires the reverse-proxy stack to be up, since that is what creates the
+# shared network and answers DNS for *.test.
+
+services:
+  proxy:
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.boilerplate.rule: Host(`boilerplate.test`)
+      # nginx listens on 80 inside the container. Stated outright so the route
+      # does not rest on Traefik inferring a port.
+      traefik.http.services.boilerplate.loadbalancer.server.port: "80"
+    networks:
+      # `default` is repeated because a networks list in an override replaces
+      # the implicit one rather than adding to it. Without it nginx joins the
+      # proxy network and loses its route to app, web and the rest of the
+      # bundle, which reads as a 502 from a container that is plainly running.
+      - default
+      - reverse-proxy
+
+  web:
+    environment:
+      # The HMR websocket URL is built for the BROWSER, which now reaches Vite
+      # through Traefik on port 80 rather than 5173 directly. web/vite.config.ts
+      # documents what each of these does.
+      VITE_ALLOWED_HOSTS: boilerplate.test
+      VITE_HMR_HOST: boilerplate.test
+      VITE_HMR_PROTOCOL: ws
+      VITE_HMR_CLIENT_PORT: "80"
+
+networks:
+  reverse-proxy:
+    external: true

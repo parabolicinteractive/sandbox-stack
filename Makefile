@@ -10,6 +10,15 @@ help: ## List targets
 
 up: ## Start the whole bundle
 	docker compose up -d --build
+	$(MAKE) provision
+
+up-proxy: ## Start the bundle and route boilerplate.test through the Chronicle reverse proxy
+	docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
+	$(MAKE) provision
+
+# Post-boot steps, shared by both entry points above. No ## so `make help`
+# lists intentions rather than internals.
+provision:
 	$(APP) composer install
 	$(APP) php artisan migrate --force
 
@@ -79,7 +88,7 @@ check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
 check-e2e: ## Pest browser tests (Playwright)
 	$(APP) ./vendor/bin/pest --group=browser
 
-.PHONY: help up down reset seed-big check check-php check-ui check-shared check-e2e
+.PHONY: help up up-proxy provision down reset seed-big check check-php check-ui check-shared check-e2e
 
 RUN ?= check
 page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.g. `make page RUN="exercise N=02"`)
