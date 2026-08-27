@@ -78,6 +78,17 @@ services:
 
   db:
     image: postgres:17-alpine
+    # Published so a database client on the host can reach it on every Docker
+    # runtime, not only the ones that route container IPs. Reach it at:
+    #
+    #   postgres.sandbox-stack.test:5432   with the Chronicle reverse proxy's
+    #                                      DNS, which answers every *.test name
+    #   localhost:5432                     without it
+    #
+    # This claims the default Postgres port, so a Postgres running on the host
+    # has to be stopped first. The two cannot both hold 5432.
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: sandbox_stack
       POSTGRES_USER: sandbox_stack

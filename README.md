@@ -15,6 +15,7 @@ pnpm run up
 | http://localhost:8081 | The app (FrankenPHP routes `/api/*` to Laravel, everything else to the Vue SPA) |
 | http://localhost:8081/horizon | Horizon — watch queued jobs get picked up |
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
+| `localhost:5432` | Postgres, for a database client. User `sandbox_stack`, password `secret`, database `sandbox_stack`. Stop any Postgres running on the host first; both cannot hold 5432 |
 | http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
 `make help` lists everything else. The bundle is self-contained: it needs nothing
@@ -48,7 +49,11 @@ to the right path. The prefix is deliberately not rewritten away: Horizon builds
 its own asset and API URLs from `Horizon::path()`, and stripping `/horizon` here
 would make the dashboard request `/horizon/horizon/api` and 404.
 
-Ports 8081 and 8025 keep working either way, so nothing above depends on this.
+Ports 8081, 8025 and 5432 keep working either way, so nothing above depends on this.
+The database answers at `postgres.sandbox-stack.test:5432` once the proxy's DNS is
+running, since it resolves every `.test` name to 127.0.0.1. That is a convenience
+rather than routing: Postgres speaks its own protocol, so the published port carries
+the connection and the hostname is an alias for localhost.
 
 ## The tools, one screen
 
