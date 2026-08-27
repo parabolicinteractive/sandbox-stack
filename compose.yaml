@@ -139,6 +139,18 @@ services:
       valkey:
         condition: service_started
 
+  # Browse the database in a browser. Connects over the compose network, so it
+  # needs no host port on the database itself.
+  pgweb:
+    image: sosedoff/pgweb
+    ports:
+      - "8082:8081"
+    environment:
+      DATABASE_URL: postgres://sandbox_stack:secret@db:5432/sandbox_stack?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Catches every mail the queued jobs send. UI on :8025.
   mailpit:
     image: axllent/mailpit

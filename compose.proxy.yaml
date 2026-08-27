@@ -18,6 +18,7 @@
 #   horizon.sandbox-stack.test   the queue dashboard
 #   mailpit.sandbox-stack.test   the mail catcher
 #   gates.sandbox-stack.test     the gate-run viewer
+#   pgweb.sandbox-stack.test     the database browser
 #
 # The database is not an HTTP service and is not routed by Traefik. It joins
 # the shared network so the proxy stack's pgbouncer can reach it, and a client
@@ -82,6 +83,15 @@ services:
       traefik.enable: "true"
       traefik.http.routers.sandbox-stack-mailpit.rule: Host(`mailpit.sandbox-stack.test`)
       traefik.http.services.sandbox-stack-mailpit.loadbalancer.server.port: "8025"
+    networks:
+      - default
+      - reverse-proxy
+
+  pgweb:
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.sandbox-stack-pgweb.rule: Host(`pgweb.sandbox-stack.test`)
+      traefik.http.services.sandbox-stack-pgweb.loadbalancer.server.port: "8081"
     networks:
       - default
       - reverse-proxy

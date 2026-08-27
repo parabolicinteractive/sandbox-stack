@@ -9,6 +9,8 @@ description = "local-dev compose credentials, deliberate"
 regexTarget = "line"
 regexes = [
   '''(DB_PASSWORD|POSTGRES_PASSWORD)[:=] ?secret''',
+  # pgweb takes the same throwaway credentials as a connection string.
+  '''DATABASE_URL: postgres://sandbox_stack:secret@db:5432''',
   # The demo script carries a fake AWS pair inside a printf command so the
   # presenter can plant it live. Anchored on the printf wrapper on purpose:
   # the planted oops.txt line has no printf, so the demo beat still blocks.
