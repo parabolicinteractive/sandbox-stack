@@ -16,7 +16,7 @@ pnpm run up
 | http://localhost:8081/horizon | Horizon — watch queued jobs get picked up |
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
 | http://localhost:8082 | pgweb — browse the database in a browser, no client to install |
-| `localhost:5432` | Postgres, for a database client. User `sandbox_stack`, password `secret`, database `sandbox_stack`. Stop any Postgres running on the host first; both cannot hold 5432 |
+| `localhost:5432` | Postgres, for an external database client. See below |
 | http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
 `make help` lists everything else. The bundle is self-contained: it needs nothing
@@ -38,7 +38,7 @@ pnpm run up:proxy
 | http://mailpit.sandbox-stack.test | Mailpit |
 | http://gates.sandbox-stack.test | The gate-run viewer |
 | http://pgweb.sandbox-stack.test | pgweb |
-| `127.0.0.1:6432` | The database, via the proxy stack's pgbouncer. Select `sandbox-stack`; any username and password |
+| `127.0.0.1:6432` | Postgres, via the proxy stack. See below |
 
 That layers `compose.proxy.yaml` onto the base file, joining the shared
 `reverse-proxy` network and adding Traefik routing labels. The proxy stack must be
@@ -55,10 +55,49 @@ would make the dashboard request `/horizon/horizon/api` and 404.
 Ports 8081, 8025, 8082 and 5432 keep working either way, so nothing above depends
 on this.
 The database is not routed by Traefik, because Postgres carries no hostname a proxy
-could read. It registers with the proxy stack's pgbouncer instead, through one label
-on the `db` service, and answers on `127.0.0.1:6432` under the name `sandbox-stack`.
-That is what lets several projects each run Postgres on 5432 inside their own network
-at the same time, none of them publishing a port or agreeing on one.
+can read. It registers with the proxy stack's pgbouncer instead, through one label on
+the `db` service.
+
+## Connecting a database client
+
+TablePlus, DBeaver, DataGrip and psql all work. Two routes, both valid at the
+same time.
+
+**Without the reverse proxy.** The bundle publishes Postgres on the default
+port:
+
+| Field | Value |
+|---|---|
+| Host | `localhost` |
+| Port | `5432` |
+| User | `sandbox_stack` |
+| Password | `secret` |
+| Database | `sandbox_stack` |
+
+Stop any Postgres running on the host first. Both cannot hold 5432.
+
+**With the reverse proxy.** The proxy stack routes by database name, so one
+saved connection reaches every Chronicle project that is running:
+
+| Field | Value |
+|---|---|
+| Host | `127.0.0.1` |
+| Port | `6432` |
+| User | anything |
+| Password | anything |
+| Database | `sandbox-stack` |
+
+The username and password are ignored; the proxy holds the real credentials.
+To reach a different project, change the Database field to its compose project
+name. Nothing on the host has to be stopped, and several projects can be open
+in separate tabs at once.
+
+A client must always name a database. There is no connection that lists every
+project's databases in one sidebar, because each project runs its own Postgres
+cluster with its own catalogue.
+
+For browsing without installing anything, pgweb is at
+<http://localhost:8082>, or <http://pgweb.sandbox-stack.test> with the proxy.
 
 ## The tools, one screen
 
