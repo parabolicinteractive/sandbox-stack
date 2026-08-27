@@ -6,16 +6,16 @@
 
 ## Purpose
 
-A containerized Laravel + Vue boilerplate that the team can run and learn from. Two goals,
+A containerized Laravel + Vue sandbox-stack that the team can run and learn from. Two goals,
 in priority order:
 
 1. **Teach automated quality gates and test-driven development.** The team already knows
    Docker and Vue. They have never had a linter block a commit, and they write tests after
    the code, if at all. Everything else in this template is plumbing that should be
    invisible.
-2. **Become a reusable Chronicle boilerplate.** Build it to be kept, but accept it may be
+2. **Become a reusable Chronicle sandbox-stack.** Build it to be kept, but accept it may be
    thrown away. That means no client domain code — a generic sample domain only, so the
-   boilerplate does not rot when any one project's model changes.
+   sandbox-stack does not rot when any one project's model changes.
 
 ## Non-goals
 
@@ -49,7 +49,7 @@ Laravel ecosystem.
   for read-only reporting over projection views; never for writes.
 - **Laravel Orion.** Adoption evidence is thin, and its magic resists customization exactly
   where real project requirements get strange.
-- **Event sourcing / CQRS.** A 6–12 month team learning curve for a boilerplate the team
+- **Event sourcing / CQRS.** A 6–12 month team learning curve for a sandbox-stack the team
   needs to extend next week.
 - **Biome.** Partial `.vue` SFC support; will not lint `<template>` properly. Revisit in a year.
 - **Inertia.** Ruled out by the SPA + API decision.
@@ -75,7 +75,7 @@ Laravel ecosystem.
 
 ## Container architecture
 
-Compose project name `boilerplate`, set via top-level `name:` in `compose.yaml`. That single
+Compose project name `sandbox-stack`, set via top-level `name:` in `compose.yaml`. That single
 line is what makes Docker Desktop render the services as one collapsible group.
 
 | Service | Image | Job |
@@ -473,11 +473,11 @@ than converted from this repo.
    under their proprietary rules license or stick to Opengrep-native and third-party packs.
 3. Trivy (container CVEs) and Renovate or Dependabot deferred — Trivy is too noisy for a
    local gate and belongs in CI; Renovate needs a GitHub remote that does not exist yet.
-4. Whether a consuming project records this stack as its own ADR. Adopting the boilerplate
+4. Whether a consuming project records this stack as its own ADR. Adopting the sandbox-stack
    effectively decides that project's stack, and that decision deserves to be written down
    on the project side.
 5. **Resolved 2026-08-21:** this is a Chronicle-wide asset, so it lives at
-   `~/Sites/chronicle/boilerplate` as its own repo — deliberately NOT inside any client
+   `~/Sites/chronicle/sandbox-stack` as its own repo — deliberately NOT inside any client
    workspace. Every client-specific name, reference and cross-link has been stripped:
    compose project, database, package names and this document. Bring it together with a
    client project only at adoption time, never by nesting.

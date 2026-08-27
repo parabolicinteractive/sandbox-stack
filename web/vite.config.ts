@@ -8,10 +8,10 @@ import { defineConfig } from 'vitest/config'
 // Everything below is env-driven so a hostname can land WITHOUT editing this
 // file. Set these on the `web` service in compose.yaml once the domain exists:
 //
-//   VITE_ALLOWED_HOSTS=boilerplate.test        (comma-separated for several)
-//   VITE_HMR_HOST=boilerplate.test             (what the BROWSER connects to)
-//   VITE_HMR_PROTOCOL=ws                       (wss if the proxy serves TLS)
-//   VITE_HMR_CLIENT_PORT=80                    (443 for TLS — the PROXY's port)
+//   VITE_ALLOWED_HOSTS=sandbox-stack.test   (comma-separated for several)
+//   VITE_HMR_HOST=sandbox-stack.test        (what the BROWSER connects to)
+//   VITE_HMR_PROTOCOL=ws                    (wss if the proxy serves TLS)
+//   VITE_HMR_CLIENT_PORT=80                 (443 for TLS, the PROXY's port)
 //
 // Why each one matters:
 //

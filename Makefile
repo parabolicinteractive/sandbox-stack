@@ -1,4 +1,4 @@
-# boilerplate — one command per intention. `make help` lists them.
+# sandbox-stack — one command per intention. `make help` lists them.
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
@@ -12,7 +12,7 @@ up: ## Start the whole bundle
 	docker compose up -d --build
 	$(MAKE) provision
 
-up-proxy: ## Start the bundle and route boilerplate.test through the Chronicle reverse proxy
+up-proxy: ## Start the bundle and route sandbox-stack.test through the Chronicle reverse proxy
 	docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
 	$(MAKE) provision
 

@@ -1,8 +1,8 @@
-# boilerplate — Chronicle Laravel/Vue boilerplate.
+# sandbox-stack — Chronicle Laravel/Vue sandbox-stack.
 #
 # The top-level `name:` is what makes Docker Desktop render every service
 # below as one collapsible group. Keep it.
-name: boilerplate
+name: sandbox-stack
 
 services:
   # Laravel, served by FrankenPHP in Octane worker mode. FrankenPHP is the
@@ -79,8 +79,8 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: boilerplate
-      POSTGRES_USER: boilerplate
+      POSTGRES_DB: sandbox_stack
+      POSTGRES_USER: sandbox_stack
       POSTGRES_PASSWORD: secret # betterleaks:allow — local-dev only, never leaves this file
     # Named volume: survives reboot, restart, and `docker compose down`.
     # Only `docker compose down -v` destroys it — use `make reset` instead
@@ -88,7 +88,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U boilerplate -d boilerplate"]
+      test: ["CMD-SHELL", "pg_isready -U sandbox_stack -d sandbox_stack"]
       interval: 2s
       timeout: 2s
       retries: 15

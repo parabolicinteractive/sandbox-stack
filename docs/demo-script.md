@@ -1,4 +1,4 @@
-# boilerplate demo script — 20 minutes
+# sandbox-stack demo script — 20 minutes
 
 Presenter notes. Commands are exact and each one has been run against a live stack; run
 them from the repo root. Have three browser tabs open before you start —
@@ -35,7 +35,7 @@ The API takes a `widget_id` (database id), so grab a real one first — ids are 
 stable across machines:
 
 ```sh
-WIDGET_ID=$(docker compose exec -T db psql -U lb -d boilerplate -tAc 'SELECT min(id) FROM widgets')
+WIDGET_ID=$(docker compose exec -T db psql -U sandbox_stack -d sandbox_stack -tAc 'SELECT min(id) FROM widgets')
 
 time curl -s -X POST http://localhost:8081/api/orders \
   -H 'Content-Type: application/json' \

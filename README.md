@@ -1,4 +1,4 @@
-# boilerplate
+# sandbox-stack
 
 A containerized Laravel 13 + Vue 3 starter whose real product is the quality gates: every
 commit is linted, scanned, and tested before it lands, and the exercises teach you why.
@@ -23,7 +23,7 @@ installed beyond Docker, and it publishes its own port.
 ### Optional: a hostname instead of a port
 
 Machines running the Chronicle reverse proxy can reach the same bundle at
-`http://boilerplate.test`, HMR included:
+`http://sandbox-stack.test`, HMR included:
 
 ```sh
 pnpm run up:proxy
@@ -31,10 +31,10 @@ pnpm run up:proxy
 
 | URL | What |
 |---|---|
-| http://boilerplate.test | The app |
-| http://horizon.boilerplate.test | Horizon |
-| http://mailpit.boilerplate.test | Mailpit |
-| http://gates.boilerplate.test | The gate-run viewer |
+| http://sandbox-stack.test | The app |
+| http://horizon.sandbox-stack.test | Horizon |
+| http://mailpit.sandbox-stack.test | Mailpit |
+| http://gates.sandbox-stack.test | The gate-run viewer |
 
 That layers `compose.proxy.yaml` onto the base file, joining the shared
 `reverse-proxy` network and adding Traefik routing labels. The proxy stack must be
@@ -86,7 +86,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 ServiceProvider skeletons are idioms every such class opens with, and a token scanner
 cannot tell idiom from paste. That is fine and deliberate: the report is information; the
 verdict is the duplication *percentage* (`threshold: 2` in `.jscpd.json`). The gate barks
-when duplication grows, not because boilerplate exists. A repo with zero clone findings
+when duplication grows, not because sandbox-stack exists. A repo with zero clone findings
 usually means someone tuned the scanner into silence.
 
 Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-second) and
@@ -98,7 +98,7 @@ Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-se
 
 ```sh
 pnpm run up / down          # bundle lifecycle
-pnpm run up:proxy           # same bundle, plus boilerplate.test through Traefik
+pnpm run up:proxy           # same bundle, plus sandbox-stack.test through Traefik
 pnpm run check              # the full sweep
 pnpm run page               # the sweep, mirrored to localhost:8081/gates
 pnpm run exercise -- N=02   # any training exercise
