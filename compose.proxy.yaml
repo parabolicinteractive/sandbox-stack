@@ -19,6 +19,10 @@
 #   mailpit.sandbox-stack.test   the mail catcher
 #   gates.sandbox-stack.test     the gate-run viewer
 #
+# The database is not an HTTP service and is not routed by Traefik. It joins
+# the shared network so the proxy stack's pgbouncer can reach it, and a client
+# selects it by database name on 127.0.0.1:6432.
+#
 # The <service>.<project>.test shape is the convention the reverse proxy
 # documents, and the one Traefik derives by default from compose labels.
 
@@ -78,6 +82,17 @@ services:
       traefik.enable: "true"
       traefik.http.routers.sandbox-stack-mailpit.rule: Host(`mailpit.sandbox-stack.test`)
       traefik.http.services.sandbox-stack-mailpit.loadbalancer.server.port: "8025"
+    networks:
+      - default
+      - reverse-proxy
+
+  # One label is the whole registration. The proxy stack watches for it and
+  # routes Postgres connections here by the compose project name, reading the
+  # credentials off this container's own POSTGRES_* variables. Nothing in the
+  # proxy repository is edited to add a project.
+  db:
+    labels:
+      chronicle.postgres.expose: "true"
     networks:
       - default
       - reverse-proxy

@@ -36,6 +36,7 @@ pnpm run up:proxy
 | http://horizon.sandbox-stack.test | Horizon |
 | http://mailpit.sandbox-stack.test | Mailpit |
 | http://gates.sandbox-stack.test | The gate-run viewer |
+| `127.0.0.1:6432` | The database, via the proxy stack's pgbouncer. Select `sandbox-stack`; any username and password |
 
 That layers `compose.proxy.yaml` onto the base file, joining the shared
 `reverse-proxy` network and adding Traefik routing labels. The proxy stack must be
@@ -50,10 +51,11 @@ its own asset and API URLs from `Horizon::path()`, and stripping `/horizon` here
 would make the dashboard request `/horizon/horizon/api` and 404.
 
 Ports 8081, 8025 and 5432 keep working either way, so nothing above depends on this.
-The database answers at `postgres.sandbox-stack.test:5432` once the proxy's DNS is
-running, since it resolves every `.test` name to 127.0.0.1. That is a convenience
-rather than routing: Postgres speaks its own protocol, so the published port carries
-the connection and the hostname is an alias for localhost.
+The database is not routed by Traefik, because Postgres carries no hostname a proxy
+could read. It registers with the proxy stack's pgbouncer instead, through one label
+on the `db` service, and answers on `127.0.0.1:6432` under the name `sandbox-stack`.
+That is what lets several projects each run Postgres on 5432 inside their own network
+at the same time, none of them publishing a port or agreeing on one.
 
 ## The tools, one screen
 
