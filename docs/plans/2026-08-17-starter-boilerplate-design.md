@@ -494,6 +494,11 @@ than converted from this repo.
    `make up-proxy` boots it. It is a separate file because compose aborts an `up` when a
    network marked external is absent, which would make every clone depend on the Chronicle
    proxy stack. The base bundle still publishes 8081 and references no shared network.
+   The overlay also publishes `horizon.`, `mailpit.` and `gates.` subdomains, following the
+   `<service>.<project>.test` convention the reverse proxy documents. Horizon and the gate
+   viewer are paths on the app rather than services, so those hosts route to the same
+   container and redirect the root to the right path rather than rewriting the prefix away,
+   which would break the URLs Horizon builds from `Horizon::path()`.
 10. **FrankenPHP and Octane worker mode — adopted 2026-08-26.** Replaces nginx and php-fpm
    with one process that is both the Caddy web server and the PHP runtime, booting Laravel
    once and keeping it resident. Routing that nginx performed now lives in

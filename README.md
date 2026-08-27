@@ -29,10 +29,26 @@ Machines running the Chronicle reverse proxy can reach the same bundle at
 pnpm run up:proxy
 ```
 
+| URL | What |
+|---|---|
+| http://boilerplate.test | The app |
+| http://horizon.boilerplate.test | Horizon |
+| http://mailpit.boilerplate.test | Mailpit |
+| http://gates.boilerplate.test | The gate-run viewer |
+
 That layers `compose.proxy.yaml` onto the base file, joining the shared
 `reverse-proxy` network and adding Traefik routing labels. The proxy stack must be
 running first, since it is what creates that network and answers DNS for `.test`.
-Port 8081 keeps working either way, so nothing above depends on this.
+One dnsmasq rule answers every name under `.test` at any depth, so the subdomains
+need no DNS entry of their own.
+
+Horizon and the gate viewer are paths on the Laravel app rather than servers of
+their own, so their subdomains route to the same container and redirect the root
+to the right path. The prefix is deliberately not rewritten away: Horizon builds
+its own asset and API URLs from `Horizon::path()`, and stripping `/horizon` here
+would make the dashboard request `/horizon/horizon/api` and 404.
+
+Ports 8081 and 8025 keep working either way, so nothing above depends on this.
 
 ## The tools, one screen
 

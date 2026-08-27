@@ -1,8 +1,8 @@
 # boilerplate — Chronicle reverse proxy overlay. Opt in with `make up-proxy`.
 #
-# Layers a `boilerplate.test` hostname onto the base bundle. Everything here is
-# additive: compose.yaml alone boots a complete, reachable app on :8081 with no
-# Chronicle infrastructure present, and that remains the default.
+# Layers hostnames onto the base bundle. Everything here is additive:
+# compose.yaml alone boots a complete, reachable app on :8081 with no Chronicle
+# infrastructure present, and that remains the default.
 #
 # This lives in a separate file because `external: true` against a network that
 # does not exist is a hard failure, not a warning. Compose aborts the whole
@@ -11,21 +11,74 @@
 # clone depend on the proxy stack being installed and running first.
 #
 # Requires the reverse-proxy stack to be up, since that is what creates the
-# shared network and answers DNS for *.test.
+# shared network and answers DNS for *.test. dnsmasq answers every name under
+# .test at any depth, so the subdomains below need no DNS entry of their own.
+#
+#   boilerplate.test           the app
+#   horizon.boilerplate.test   the queue dashboard
+#   mailpit.boilerplate.test   the mail catcher
+#   gates.boilerplate.test     the gate-run viewer
+#
+# The <service>.<project>.test shape is the convention the reverse proxy
+# documents, and the one Traefik derives by default from compose labels.
 
 services:
   app:
     labels:
       traefik.enable: "true"
+
+      # ── boilerplate.test ─────────────────────────────────────────────
       traefik.http.routers.boilerplate.rule: Host(`boilerplate.test`)
       # Caddy listens on 80 inside the container. Stated outright so the route
-      # does not rest on Traefik inferring a port.
+      # does not rest on Traefik inferring a port. Every router below reuses
+      # this one service definition.
       traefik.http.services.boilerplate.loadbalancer.server.port: "80"
+
+      # ── horizon.boilerplate.test ─────────────────────────────────────
+      # Horizon is a path on the Laravel app, not a server of its own, so the
+      # host routes to the same container and the path stays /horizon. The
+      # prefix is NOT rewritten away: Horizon builds its own asset and API
+      # URLs from Horizon::path(), and stripping the prefix here would make
+      # the dashboard request /horizon/horizon/api and 404.
+      traefik.http.routers.boilerplate-horizon.rule: Host(`horizon.boilerplate.test`) && PathPrefix(`/horizon`)
+      traefik.http.routers.boilerplate-horizon.service: boilerplate
+      traefik.http.routers.boilerplate-horizon.priority: "20"
+
+      # Anything else on that host lands on the dashboard rather than falling
+      # through to the SPA.
+      traefik.http.routers.boilerplate-horizon-root.rule: Host(`horizon.boilerplate.test`)
+      traefik.http.routers.boilerplate-horizon-root.service: boilerplate
+      traefik.http.routers.boilerplate-horizon-root.priority: "10"
+      traefik.http.routers.boilerplate-horizon-root.middlewares: boilerplate-to-horizon
+      traefik.http.middlewares.boilerplate-to-horizon.redirectregex.regex: .*
+      traefik.http.middlewares.boilerplate-to-horizon.redirectregex.replacement: http://horizon.boilerplate.test/horizon
+
+      # ── gates.boilerplate.test ───────────────────────────────────────
+      traefik.http.routers.boilerplate-gates.rule: Host(`gates.boilerplate.test`) && PathPrefix(`/gates`)
+      traefik.http.routers.boilerplate-gates.service: boilerplate
+      traefik.http.routers.boilerplate-gates.priority: "20"
+
+      traefik.http.routers.boilerplate-gates-root.rule: Host(`gates.boilerplate.test`)
+      traefik.http.routers.boilerplate-gates-root.service: boilerplate
+      traefik.http.routers.boilerplate-gates-root.priority: "10"
+      traefik.http.routers.boilerplate-gates-root.middlewares: boilerplate-to-gates
+      traefik.http.middlewares.boilerplate-to-gates.redirectregex.regex: .*
+      traefik.http.middlewares.boilerplate-to-gates.redirectregex.replacement: http://gates.boilerplate.test/gates/
     networks:
       # `default` is repeated because a networks list in an override replaces
       # the implicit one rather than adding to it. Without it the app joins the
       # proxy network and loses its route to web, db and the rest of the
       # bundle, which reads as a 502 from a container that is plainly running.
+      - default
+      - reverse-proxy
+
+  # Mailpit serves its own HTTP UI, so unlike Horizon it is a plain route.
+  mailpit:
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.boilerplate-mailpit.rule: Host(`mailpit.boilerplate.test`)
+      traefik.http.services.boilerplate-mailpit.loadbalancer.server.port: "8025"
+    networks:
       - default
       - reverse-proxy
 
