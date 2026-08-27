@@ -54,3 +54,12 @@ it('ships exercise 04 without the eager load', function (): void {
 it('ships exercise 05 with the dangerous shell call planted', function (): void {
     expect(trainingFile('app/Training/05Security/ReportExporter.php'))->toContain('shell_exec(');
 });
+
+it('ships exercise 06 with the state leak planted', function (): void {
+    $php = trainingFile('app/Training/06StateLeak/CustomerContext.php');
+
+    // BUG 1: request-derived state on a static, which outlives the request.
+    expect($php)->toContain('private static ?string $email = null;');
+    // BUG 2: written through self:: and memoized, so the first caller wins.
+    expect($php)->toContain('self::$email ??= $email;');
+});

@@ -506,10 +506,11 @@ than converted from this repo.
    is a Horizon replacement rather than a web-server choice, and queues here are processed
    by the separate `horizon` container regardless of what serves HTTP. Rationale, the cost
    case and the state-isolation rules are in `docs/frankenphp.md`.
-11. Exercise 06, covering state leakage under worker mode. A singleton holding
-   request-derived data serves it to the next caller, passes every single-request test, and
-   no analyzer in `make check` detects it. The test that catches it issues two sequential
-   requests as different callers.
+11. **Exercise 06 — landed 2026-08-26.** State leakage under worker mode: a static holding
+   request-derived data serves it to the next caller. It passes Pint, Larastan and any
+   single-request test, and no analyzer in `make check` detects it. The test issues two
+   sequential requests as different callers inside one test method, because separate
+   methods rebuild the application and rebuilding is what worker mode stops doing.
 12. Re-audit cadence. This stack contains three tools under two years old (Fallow,
    Betterleaks, Opengrep) and one with a single maintainer (`Phauthentic/phpstan-rules`).
    Re-run the maintenance audit at each major template revision.

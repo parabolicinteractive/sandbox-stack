@@ -1,6 +1,7 @@
 <?php
 
 use App\Training\NPlusOne04\SlowOrdersController;
+use App\Training\StateLeak06\WhoAmIController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,7 +23,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 require_once __DIR__.'/../app/Training/04NPlusOne/SlowOrdersController.php';
+require_once __DIR__.'/../app/Training/06StateLeak/CustomerContext.php';
+require_once __DIR__.'/../app/Training/06StateLeak/WhoAmIController.php';
 
 // Exercise 04: a correct, well-shaped, slow endpoint. Open Debugbar's
 // query panel on it, or run `make exercise N=04` to see the count.
 Route::get('/training/slow-orders', SlowOrdersController::class);
+
+// Exercise 06: echoes the caller's identity back. Correct once, wrong the
+// second time a different caller hits the same worker.
+Route::get('/training/whoami', WhoAmIController::class);

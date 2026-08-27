@@ -72,7 +72,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | Pest 5 | The PHP test framework everything above serves | The `>` vs `>=` boundary bug no analyzer can see (exercise 02) | **Ex 02** — its star witness |
 | Vitest | Frontend unit/component tests | OrdersTable not refetching when you click Next | `make check` |
 | PhpMetrics * | Backend maintainability report — complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `make score` — complexity, coupling, violations |
-| FrankenPHP + Octane | Serves the app in worker mode: Laravel boots once and stays resident, instead of rebuilding per request | The singleton holding one caller's user that serves it to the next | `docs/frankenphp.md` |
+| FrankenPHP + Octane | Serves the app in worker mode: Laravel boots once and stays resident, instead of rebuilding per request | The static holding one caller's identity that serves it to the next | **Ex 06**; `docs/frankenphp.md` |
 | Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore | `make score` (health 90 A) + `make check` |
 | jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) | **Ex 03** — including its LIMITS (drift evades it) |
 | Opengrep | Security scanning across both stacks — 1074 community rules | An injectable `shell_exec`, an `eval()`. NOT deep taint: tested, see Ex 05's limits | **Ex 05** — and its honest limits |
@@ -123,7 +123,7 @@ pnpm run seed:big           # 500k rows for exercise 04
 
 ## Exercises
 
-Run in order: `pnpm run exercise -- N=01` … `N=05`. Each lives in `server/app/Training/<NN>-*` with
+Run in order: `pnpm run exercise -- N=01` … `N=06`. Each lives in `server/app/Training/<NN>-*` with
 its own README.
 
 | # | One line |
@@ -133,6 +133,7 @@ its own README.
 | 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components — jscpd flags it, tests make the refactor safe |
 | 04 | An N+1 and deep `OFFSET` pagination against 500k rows — correct is not fast; cursor vs offset |
 | 05 | An injectable shell call and an `eval()` — every other gate passes them; only the security scanner objects |
+| 06 | A static that outlives the request under Octane: request one is correct, request two answers with request one's caller |
 
 ## Layout
 

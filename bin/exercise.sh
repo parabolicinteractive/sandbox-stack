@@ -49,6 +49,10 @@ Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
                         both dangerous calls are gone.
   04  N+1 queries       The endpoint is correct and slow. RED until one
                         ->with('lines.widget') makes the query count flat.
+  06  state leak        Passes on the first request, fails on the second.
+                        Worker mode keeps the process alive, so a static
+                        outlives the request that set it. RED until the
+                        state moves off the class and onto the instance.
 
 Each exercise directory has a README.md with the full walkthrough:
   server/app/Training/<NN...>/README.md
@@ -221,6 +225,25 @@ TXT
     echo "  $findings dangerous call(s) still detected; $left marked block(s) remain."
     echo
     echo "Both @FIXME comments spell out the safe replacement. Fix and rerun."
+    exit 1
+    ;;
+
+  06)
+    banner "Exercise 06: Pest on app/Training/06StateLeak (expect the SECOND request RED)"
+    if php_in_docker vendor/bin/pest app/Training/06StateLeak/tests; then
+      banner "GREEN — each caller gets their own identity. Exercise 06 complete."
+      echo "Nothing about request two ever mentioned Alice. The only reason it"
+      echo "could answer 'alice@example.com' was a value left behind by request"
+      echo "one, on a process that no longer dies between them."
+      exit 0
+    fi
+    banner "RED, as shipped"
+    echo "Read the failure: request one passed. Every gate in this repo passes"
+    echo "this class too: the types are right, the style is clean, the"
+    echo "controller builds a fresh object every time. Under php-fpm it was"
+    echo "genuinely harmless, because the process died and took the static"
+    echo "with it. Both @FIXME comments in CustomerContext.php spell out the"
+    echo "two edits. README.md walks it."
     exit 1
     ;;
 
