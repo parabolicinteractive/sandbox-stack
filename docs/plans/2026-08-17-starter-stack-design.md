@@ -30,7 +30,7 @@ Laravel ecosystem.
 | Vue style | SFCs, `<script setup>`, Composition API | Current standard |
 | TypeScript | Yes, with paired vanilla-JS samples | One dev is new to TS; show the high-value differences side by side |
 | PHP tests | Pest 5 | Reads like English; lowers the barrier to writing tests first |
-| Static analysis | Larastan level 5 | Catches real bugs without demanding typed everything. Ratchet up later |
+| Static analysis | Larastan level 8 | Ratcheted from 5 on 2026-08-27: levels 6 and 7 were already clean, and 8 needed one nullable guard |
 | Backend architecture | Disciplined event-driven | Actions decide synchronously, events announce facts, jobs do side effects |
 | Queue | Redis 8 + Horizon | Horizon's dashboard is the best visual in the demo. Valkey evaluated and reverted 2026-08-21 — see below |
 | REST tooling | `spatie/laravel-query-builder` + API Resources | 32.66M downloads, v7 shipped March 2026. Orion has no comparable 2026 adoption evidence |
@@ -114,7 +114,7 @@ which is what actually buys the five-second budget this template depends on.
 | Gate | Tool |
 |---|---|
 | PHP format | Laravel Pint |
-| PHP static analysis | Larastan level 5 |
+| PHP static analysis | Larastan level 8 |
 | PHP dead code | `shipmonk-rnd/dead-code-detector` *(PHPStan ext)* |
 | PHP complexity + quality score | PhpMetrics 3 *(see build deviation below)* |
 | PHP unused/shadow Composer deps | `shipmonk/composer-dependency-analyser` *(PHPStan ext)* |
@@ -386,7 +386,14 @@ unified dashboard remains possible later without adopting Qlty now.
 
 Found during implementation, recorded so the doc stays the source of truth:
 
-- **PHP Insights → PhpMetrics 3 (3.0.0rc8).** Insights does not resolve against Laravel 13:
+- **PHP Insights → PhpMetrics 3 (3.0.0rc8), settled 2026-08-27.** Insights is not
+  installable and the aspiration is dropped. Its dependencies pin it to an older PHPUnit
+  than Pest 5 requires: v2.14.2 needs `sebastian/diff ^6|^7` against 9.0.0 here, and
+  forcing resolution fails on `cmgmyr/phploc` needing `phpunit/php-file-iterator ^3|^6`.
+  Its Style, Code and Architecture scores duplicate Pint, Larastan and the Pest arch
+  tests; only its headline number was unique. PhpMetrics is kept for complexity, coupling
+  and maintainability, which nothing else here measures, and it stays advisory.
+  Original note follows: Insights does not resolve against Laravel 13:
   every release caps at `symfony/console ^6`, and its phploc dependency caps at
   `phpunit/php-file-iterator ^6` against the ^7 that Pest 5/PHPUnit 13 bring. This is the
   "Insights lags majors" risk the tooling section named, realized. PhpMetrics is

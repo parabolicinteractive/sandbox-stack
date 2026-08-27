@@ -112,7 +112,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | **Prettier** (+ Tailwind plugin) | Formats TS/Vue/CSS and sorts Tailwind classes into one canonical order | Two devs' diffs fighting over class order | every commit; on save |
 | **ESLint** (+ Vue, Tailwind plugins) | Flags suspicious JS/TS/Vue patterns before they run | An `any` leaking through a component prop; `px-2 px-4` contradicting itself | every commit; **Ex 01** |
 | **Betterleaks** | Scans staged changes and history for committed credentials | A real AWS key pair in `oops.txt` — commit refused in 0.1s | **Ex 05b** + demo beat 3 |
-| Larastan (level 5) | Reads your PHP without running it; type-checks Eloquent-heavy code | Calling `->unitPriceCents` on a Widget that can be `null` | **Ex 01** |
+| Larastan (level 8) | Reads your PHP without running it; type-checks Eloquent-heavy code | Calling `->unitPriceCents` on a Widget that can be `null` | **Ex 01** |
 | `vue-tsc` | The same job for the frontend: type-checks TS across `.vue` SFCs | Passing a formatted string where integer cents are required | **Ex 01** |
 | dead-code-detector | Finds PHP nobody calls — and it knows Laravel, so route-referenced controllers don't false-flag | A method whose only caller was deleted last sprint | `make check` |
 | composer-dependency-analyser | Ensures composer.json tells the truth | Using `pest-plugin-arch` without declaring it (found in THIS repo's build) | `make check` |
@@ -128,8 +128,11 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | `composer audit` / `pnpm audit` | Checks dependencies against published CVEs | The transitive package that got a CVE last Tuesday | `make check` |
 | Pest browser (Playwright) | Drives a real browser through the app — `pnpm run check:e2e` | The bug that only exists where Laravel meets Vue | not yet wired — first team task? |
 
-\* The design doc specifies PHP Insights here; PhpMetrics is standing in (see
-`server/composer.json`). Same job — swap back when Insights supports this Laravel major.
+\* PhpMetrics reports complexity, coupling and maintainability. Nothing else here
+measures those, and it is advisory: `make score` never fails a build. PHP Insights was
+the original pick and is not installable, because its dependencies pin it to an older
+PHPUnit than Pest 5 requires. Its style and architecture scores duplicate Pint, Larastan
+and the arch tests in any case.
 
 **About jscpd's report:** it will always list a few small clones — Laravel's Resource and
 ServiceProvider skeletons are idioms every such class opens with, and a token scanner

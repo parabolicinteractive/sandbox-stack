@@ -53,9 +53,14 @@ class PlaceOrder
             // through a fix-retry-fix loop, one shortage per attempt.
             $shortages = [];
 
+            /** @var array<int, Widget> $resolved */
+            $resolved = [];
+
             foreach ($data->lines as $line) {
                 $widget = $widgets->get($line->widgetId)
                     ?? throw (new ModelNotFoundException)->setModel(Widget::class, [$line->widgetId]);
+
+                $resolved[$line->widgetId] = $widget;
 
                 if ($widget->stock < $line->quantity) {
                     $shortages[] = ['widget' => $widget, 'requested' => $line->quantity];
@@ -73,7 +78,8 @@ class PlaceOrder
             ]);
 
             foreach ($data->lines as $line) {
-                $widget = $widgets[$line->widgetId];
+                // Resolved above, where a missing id already threw.
+                $widget = $resolved[$line->widgetId];
 
                 $order->lines()->create([
                     'widget_id' => $widget->id,

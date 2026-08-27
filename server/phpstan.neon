@@ -3,7 +3,7 @@
 # providers find controller/factory/seeder usages there — analyse app/ alone and
 # every route-referenced method false-flags as dead.
 parameters:
-    level: 5
+    level: 8
     paths:
         - app
         - bootstrap/app.php
