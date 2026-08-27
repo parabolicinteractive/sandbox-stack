@@ -5,35 +5,46 @@
 name: boilerplate
 
 services:
-  # Reverse proxy: /api/* and first-party Laravel routes go to php-fpm via
-  # nginx fastcgi; everything else goes to the Vite dev server.
-  proxy:
-    image: nginx:alpine
-    ports:
-      - "8081:80"
-    volumes:
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./server/public:/var/www/server/public:ro
-      - ./docker/gates:/var/www/gates:ro
-      - ./.gates:/var/www/gates-logs:ro
-    depends_on:
-      - app
-      - web
-
-  # Laravel API. The only writer to Postgres.
+  # Laravel, served by FrankenPHP in Octane worker mode. FrankenPHP is the
+  # Caddy web server and the PHP runtime in one process, so this container is
+  # also the bundle's front door: Caddy routes /api and /horizon to the PHP
+  # worker, /gates to the static gate viewer, and everything else to the Vite
+  # dev server. docker/frankenphp/Caddyfile holds that split.
   app:
     build:
       context: ./docker/php
+    ports:
+      - "8081:80"
     volumes:
       - ./server:/var/www/server
+      - ./docker/frankenphp/Caddyfile:/etc/frankenphp/octane.Caddyfile:ro
+      - ./docker/gates:/var/www/gates:ro
+      - ./.gates:/var/www/gates-logs:ro
     working_dir: /var/www/server
     # App config lives in server/.env (Laravel convention), NOT here: real env
     # vars would override phpunit.xml's test env, so `make check` inside the
     # container would hit the dev database instead of sqlite :memory:.
+    #
+    # --admin-port is explicit because Octane derives it as 2019 + (port -
+    # 8000), which is negative for port 80 and aborts the boot.
+    #
+    # --watch is not optional. Worker mode holds the booted application in
+    # memory, so without it an edited PHP file changes nothing until the
+    # container restarts.
+    command: >
+      php artisan octane:start
+      --server=frankenphp
+      --host=0.0.0.0
+      --port=80
+      --admin-port=2019
+      --caddyfile=/etc/frankenphp/octane.Caddyfile
+      --watch
     depends_on:
       db:
         condition: service_healthy
       valkey:
+        condition: service_started
+      web:
         condition: service_started
 
   # Vite dev server. HMR for the Vue 3 + TS SPA.

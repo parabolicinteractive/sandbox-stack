@@ -14,17 +14,17 @@
 # shared network and answers DNS for *.test.
 
 services:
-  proxy:
+  app:
     labels:
       traefik.enable: "true"
       traefik.http.routers.boilerplate.rule: Host(`boilerplate.test`)
-      # nginx listens on 80 inside the container. Stated outright so the route
+      # Caddy listens on 80 inside the container. Stated outright so the route
       # does not rest on Traefik inferring a port.
       traefik.http.services.boilerplate.loadbalancer.server.port: "80"
     networks:
       # `default` is repeated because a networks list in an override replaces
-      # the implicit one rather than adding to it. Without it nginx joins the
-      # proxy network and loses its route to app, web and the rest of the
+      # the implicit one rather than adding to it. Without it the app joins the
+      # proxy network and loses its route to web, db and the rest of the
       # bundle, which reads as a 502 from a container that is plainly running.
       - default
       - reverse-proxy

@@ -80,11 +80,10 @@ line is what makes Docker Desktop render the services as one collapsible group.
 
 | Service | Image | Job |
 |---|---|---|
-| `web` | nginx:alpine | Routes `/api/*` to `app`, everything else to `web` |
-| `app` | custom PHP 8.4-fpm | Laravel API. The only writer to Postgres |
+| `app` | custom FrankenPHP php8.4 | Laravel in Octane worker mode. Also the bundle's front door: routes `/api` and `/horizon` to the PHP worker, `/gates` to the gate viewer, the rest to `web`. The only writer to Postgres |
 | `web` | node:22-alpine | Vite dev server, Vue 3 + TS |
 | `db` | postgres:17-alpine | Named volume `pgdata` |
-| `redis` | redis:8-alpine | Queue and cache |
+| `valkey` | valkey/valkey:9-alpine | Queue and cache |
 | `horizon` | same image as `app` | Queue worker, deliberately separate |
 | `mailpit` | axllent/mailpit | Catches mail from queued jobs |
 
@@ -490,6 +489,22 @@ than converted from this repo.
 8. **pnpm — adopted 2026-08-19.** Its non-flat `node_modules` makes phantom JS
    dependencies structurally impossible — the filesystem-level twin of what
    composer-dependency-analyser catches on the PHP side.
-9. Re-audit cadence. This stack contains three tools under two years old (Fallow,
+9. **Hostname routing through Traefik — landed 2026-08-26.** `compose.proxy.yaml` is an
+   opt-in overlay carrying the Traefik labels and the shared `reverse-proxy` network;
+   `make up-proxy` boots it. It is a separate file because compose aborts an `up` when a
+   network marked external is absent, which would make every clone depend on the Chronicle
+   proxy stack. The base bundle still publishes 8081 and references no shared network.
+10. **FrankenPHP and Octane worker mode — adopted 2026-08-26.** Replaces nginx and php-fpm
+   with one process that is both the Caddy web server and the PHP runtime, booting Laravel
+   once and keeping it resident. Routing that nginx performed now lives in
+   `docker/frankenphp/Caddyfile`. RoadRunner was considered and rejected: its jobs plugin
+   is a Horizon replacement rather than a web-server choice, and queues here are processed
+   by the separate `horizon` container regardless of what serves HTTP. Rationale, the cost
+   case and the state-isolation rules are in `docs/frankenphp.md`.
+11. Exercise 06, covering state leakage under worker mode. A singleton holding
+   request-derived data serves it to the next caller, passes every single-request test, and
+   no analyzer in `make check` detects it. The test that catches it issues two sequential
+   requests as different callers.
+12. Re-audit cadence. This stack contains three tools under two years old (Fallow,
    Betterleaks, Opengrep) and one with a single maintainer (`Phauthentic/phpstan-rules`).
    Re-run the maintenance audit at each major template revision.

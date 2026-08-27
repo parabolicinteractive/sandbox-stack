@@ -1,0 +1,94 @@
+# FrankenPHP + Laravel Octane, in worker mode.
+#
+# Derived from Octane's own stub (vendor/laravel/octane/src/Commands/stubs/
+# Caddyfile) so the {$PLACEHOLDER} names stay the ones `octane:start` fills in.
+# The additions are the three handle blocks in the route: the gate viewer, the
+# paths Laravel owns, and a catch-all that forwards the rest to Vite. That
+# split is the job nginx used to do.
+{
+	{$CADDY_GLOBAL_OPTIONS}
+
+	admin {$CADDY_SERVER_ADMIN_HOST}:{$CADDY_SERVER_ADMIN_PORT}
+
+	frankenphp {
+		worker {
+			# Booted once, then reused. Every request after the first skips
+			# framework bootstrap entirely, which is the whole point of worker
+			# mode and also why stale state between requests is a real bug
+			# class here. See docs/ for the rules.
+			file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+			{$CADDY_SERVER_WORKER_DIRECTIVE}
+			# `--watch` expands to watch directives here. Without it, editing a
+			# PHP file changes nothing until the worker restarts, because the
+			# booted application is already in memory.
+			{$CADDY_SERVER_WATCH_DIRECTIVES}
+		}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$CADDY_SERVER_SERVER_NAME} {
+	log {
+		level {$CADDY_SERVER_LOG_LEVEL}
+
+		format filter {
+			wrap {$CADDY_SERVER_LOGGER}
+			fields {
+				uri query {
+					replace authorization REDACTED
+				}
+			}
+		}
+	}
+
+	# `route` pins evaluation to the order written here. Without it Caddy sorts
+	# directives by its own precedence table and the catch-all below can win
+	# over the specific matchers above it.
+	route {
+		root * "{$APP_PUBLIC_PATH}"
+		encode zstd br gzip
+
+		{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+		# ── Gate viewer ──────────────────────────────────────────────────
+		# Without the redirect, /gates has no trailing slash, misses the
+		# prefix below, and falls through to the SPA.
+		redir /gates /gates/ 301
+
+		# The log `make page` tees. Matched before the directory below,
+		# because handle blocks resolve in written order.
+		handle /gates/log {
+			root * /var/www/gates-logs
+			rewrite * /run.log
+			header Content-Type text/plain
+			header Cache-Control no-store
+			file_server
+		}
+
+		handle_path /gates/* {
+			root * /var/www/gates
+			header Cache-Control no-store
+			file_server
+		}
+
+		# ── Laravel ──────────────────────────────────────────────────────
+		# Horizon's published assets are real files under public/, and
+		# php_server serves those directly rather than calling into PHP.
+		@laravel path /api /api/* /horizon /horizon/* /vendor/horizon/*
+		handle @laravel {
+			php_server {
+				index frankenphp-worker.php
+				try_files {path} frankenphp-worker.php
+				resolve_root_symlink
+			}
+		}
+
+		# ── Everything else: the Vite dev server ─────────────────────────
+		# reverse_proxy upgrades websockets on its own, so HMR needs no
+		# extra configuration here.
+		handle {
+			reverse_proxy web:5173
+		}
+	}
+}

@@ -12,7 +12,7 @@ pnpm run up
 
 | URL | What |
 |---|---|
-| http://localhost:8081 | The app (nginx routes `/api/*` to Laravel, everything else to the Vue SPA) |
+| http://localhost:8081 | The app (FrankenPHP routes `/api/*` to Laravel, everything else to the Vue SPA) |
 | http://localhost:8081/horizon | Horizon — watch queued jobs get picked up |
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
 | http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
@@ -56,6 +56,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | Pest 5 | The PHP test framework everything above serves | The `>` vs `>=` boundary bug no analyzer can see (exercise 02) | **Ex 02** — its star witness |
 | Vitest | Frontend unit/component tests | OrdersTable not refetching when you click Next | `make check` |
 | PhpMetrics * | Backend maintainability report — complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `make score` — complexity, coupling, violations |
+| FrankenPHP + Octane | Serves the app in worker mode: Laravel boots once and stays resident, instead of rebuilding per request | The singleton holding one caller's user that serves it to the next | `docs/frankenphp.md` |
 | Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore | `make score` (health 90 A) + `make check` |
 | jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) | **Ex 03** — including its LIMITS (drift evades it) |
 | Opengrep | Security scanning across both stacks — 1074 community rules | An injectable `shell_exec`, an `eval()`. NOT deep taint: tested, see Ex 05's limits | **Ex 05** — and its honest limits |
@@ -122,6 +123,6 @@ its own README.
 ```
 server/     Laravel API — Domain / Application / Http layering, enforced by a Pest arch test
 web/     Vue 3 + TypeScript SPA — Vite, Tailwind v4, TanStack Table + Query
-docker/  Images and nginx config for the 7-service compose bundle
+docker/  Images and Caddyfile for the 6-service compose bundle
 bin/     Helper scripts (exercise runner, etc.)
 ```
