@@ -1,0 +1,9 @@
+# pnpm asks, once, whether each dependency may run its install scripts, and
+# writes the question here unanswered. Answer it in the repo so nobody has to
+# answer it again: lefthook's postinstall is how its binary gets linked, and
+# without it `pnpm install` exits 1 and every `pnpm exec` fails with it.
+#
+# This lives here rather than in package.json because pnpm 11 stopped reading
+# the `pnpm` field there.
+allowBuilds:
+  lefthook: true

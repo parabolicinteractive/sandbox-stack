@@ -3,8 +3,8 @@
   "private": true,
   "description": "Repo-level tooling only \u2014 the SPA has its own package.json in web/",
   "devDependencies": {
-    "lefthook": "^1.13.6",
-    "jscpd": "^5.0.0"
+    "jscpd": "^5.0.0",
+    "lefthook": "^1.13.6"
   },
   "scripts": {
     "prepare": "lefthook install",
@@ -24,10 +24,5 @@
     "format": "pnpm --dir web exec prettier --write src",
     "score": "make score"
   },
-  "packageManager": "pnpm@10.26.2",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "lefthook"
-    ]
-  }
+  "packageManager": "pnpm@11.24.0"
 }
