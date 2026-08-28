@@ -101,6 +101,26 @@ export interface Paginated<T> {
 }
 
 /**
+ * The envelope keys the SPA actually reads, named once at runtime so a test can
+ * pin them. Twin of `server/tests/Feature/PaginationContractTest.php`, which
+ * asserts Laravel's real response carries every key listed here.
+ *
+ * Without this pair, `meta.per_page` could be renamed on the API and every
+ * suite would stay green: the backend tests assert Laravel against Laravel, and
+ * the frontend tests feed the table a fixture written by hand in the test file.
+ * Both green, table empty in a browser. This is the seam, pinned from both
+ * sides — the same trick `ORDER_STATUSES` plays for the status list.
+ *
+ * Laravel sends more than this (`meta.links`, `meta.path`). Extra keys are
+ * harmless; these are the ones whose absence breaks the table.
+ */
+export const PAGINATION_LINK_KEYS: readonly (keyof Paginated<unknown>['links'])[] =
+    ['first', 'last', 'prev', 'next']
+
+export const PAGINATION_META_KEYS: readonly (keyof Paginated<unknown>['meta'])[] =
+    ['current_page', 'from', 'last_page', 'per_page', 'to', 'total']
+
+/**
  * **Cursor pagination** — the shape Laravel's `cursorPaginate()` produces.
  *
  * Note what is *missing* compared to `Paginated`: no `total`, no `last_page`,
