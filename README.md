@@ -25,7 +25,7 @@ terminal and your editor.
 | 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components: jscpd flags it, tests make the refactor safe |
 | 04 | An N+1 and deep `OFFSET` pagination against 500k rows: correct is not fast; cursor vs offset |
 | 05 | An injectable shell call and an `eval()`: every other gate passes them; only the security scanner objects |
-| 06 | A static that outlives the request under Octane: request one is correct, request two answers with request one's caller |
+| 06 | A static that outlives the request: request one is correct, request two answers with request one's caller. **Only if FrankenPHP worker mode is chosen**, which is still open |
 
 01 through 06 live in `server/app/Trials/<NN>-*`, each with its own README,
 and each hands off to the next when you finish it. 00 is a read rather than a

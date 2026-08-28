@@ -22,7 +22,7 @@ EXERCISES="\
 03|server/app/Trials/03NonDry/README.md|Copy-paste on both stacks, refactored under green tests
 04|server/app/Trials/04NPlusOne/README.md|Correct is not fast: the N+1, and OFFSET at depth
 05|server/app/Trials/05Security/README.md|Every other gate waves these two calls through
-06|server/app/Trials/06StateLeak/README.md|Request two answers with request one's caller"
+06|server/app/Trials/06StateLeak/README.md|Request two answers with request one's caller. Worker mode only"
 
 done_with() { [ -f "$PROGRESS" ] && grep -qx "$1" "$PROGRESS"; }
 
