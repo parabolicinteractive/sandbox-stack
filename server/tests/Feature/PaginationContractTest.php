@@ -24,6 +24,18 @@ it('keeps the pagination envelope the SPA relies on', function (): void {
     // Laravel also sends meta.links and meta.path. Extra keys are harmless, so
     // this asserts presence rather than an exact list: the contract is what the
     // SPA needs, not everything the framework happens to include.
+    // The row, not just the envelope. The SPA reads every one of these off
+    // each order, and it went a long time reading three the API never sent.
+    expect($body['data'][0])->toHaveKeys([
+        'id',
+        'reference',
+        'status',
+        'customer_email',
+        'total',
+        'created_at',
+        'updated_at',
+    ]);
+
     expect($body['meta'])->toHaveKeys([
         'current_page',
         'from',

@@ -20,6 +20,7 @@ function makeOrder(id: number): Order {
     return {
         id,
         reference: `ORD-${String(id).padStart(4, '0')}`,
+        customer_email: `customer${id}@example.com`,
         status: 'placed',
         total: '19.99',
         created_at: '2026-08-18T12:00:00.000000Z',

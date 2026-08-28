@@ -66,6 +66,7 @@ export interface Order {
     id: number
     reference: string
     status: OrderStatus
+    customer_email: string
     total: string
     lines?: OrderLine[]
     created_at: string
@@ -119,6 +120,27 @@ export interface Paginated<T> {
  * Laravel sends more than this (`meta.links`, `meta.path`). Extra keys are
  * harmless; these are the ones whose absence breaks the table.
  */
+/**
+ * The fields the table reads off each order. Twin of the assertion in
+ * server/tests/Feature/PaginationContractTest.php.
+ *
+ * This list exists because the envelope was pinned and the row was not. The
+ * SPA declared `reference`, `total` and `updated_at`, the API sent none of
+ * them, both suites stayed green, and the table rendered a blank column and
+ * the string "$undefined" to anyone who opened it. Pinning the envelope alone
+ * proves the page arrives, not that the rows inside it are the rows this code
+ * was written against.
+ */
+export const ORDER_KEYS: readonly (keyof Order)[] = [
+    'id',
+    'reference',
+    'status',
+    'customer_email',
+    'total',
+    'created_at',
+    'updated_at',
+]
+
 export const PAGINATION_LINK_KEYS: readonly (keyof Paginated<unknown>['links'])[] =
     ['first', 'last', 'prev', 'next']
 

@@ -35,7 +35,7 @@ const activeTab = ref<TabId>('table')
                     ></span>
                     Widget Orders
                     <span class="font-normal text-neutral-400"
-                        >Widget Orders</span
+                        >sandbox-stack</span
                     >
                 </h1>
                 <nav

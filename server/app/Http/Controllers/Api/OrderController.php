@@ -9,6 +9,7 @@ use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
@@ -33,7 +34,14 @@ class OrderController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        $orders = QueryBuilder::for(Order::class)
+        $orders = QueryBuilder::for(
+            // One SUM in the page query rather than a query per row: the total
+            // the table footer needs, at the cost exercise 04 argues for. It
+            // goes on the query handed to QueryBuilder rather than into the
+            // chain below, because withSum returns an Eloquent builder and
+            // ends the Spatie one.
+            Order::query()->withSum('lines as total_cents', DB::raw('quantity * unit_price_cents'))
+        )
             // Allow-lists, not pass-through: a client asking for an
             // unlisted filter/sort/include gets a 400, so the API surface
             // (and its index needs) stays deliberate.
@@ -67,7 +75,14 @@ class OrderController extends Controller
      */
     public function cursor(): AnonymousResourceCollection
     {
-        $orders = QueryBuilder::for(Order::class)
+        $orders = QueryBuilder::for(
+            // One SUM in the page query rather than a query per row: the total
+            // the table footer needs, at the cost exercise 04 argues for. It
+            // goes on the query handed to QueryBuilder rather than into the
+            // chain below, because withSum returns an Eloquent builder and
+            // ends the Spatie one.
+            Order::query()->withSum('lines as total_cents', DB::raw('quantity * unit_price_cents'))
+        )
             ->allowedFilters(AllowedFilter::exact('status'))
             ->allowedIncludes('lines.widget')
             ->defaultSort('id')
