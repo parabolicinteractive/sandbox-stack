@@ -174,6 +174,25 @@ usually means someone tuned the scanner into silence.
 Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-second) and
 **`pnpm run check`** (everything, full tree, run it before a PR).
 
+## If you drive this with a coding agent
+
+Nothing here requires one, and nothing changes for you if you do not use one.
+
+If you do, `pnpm run check` prints structured JSON instead of the usual report:
+
+```
+{"tool":"phpstan","result":"failed","errors":2,"error_details":{...}}
+```
+
+That is `laravel/pao`, which detects the agent from your environment and hands
+it machine-readable results with file, line, and error identifier, rather than
+making it parse console output. `PAO_DISABLE=1` turns it off for one command.
+
+The training exercises always render for a human, whoever is running them.
+Their verdicts are read out of tool output, and the JSON form both collapses to
+a single line and quotes error identifiers inside its own instructions text, so
+counting anything in it gives the wrong answer.
+
 ## Daily commands
 
 `make help` lists everything; every target also has a pnpm alias:

@@ -30,8 +30,16 @@ COMPOSE=(docker compose -f "$ROOT/compose.yaml")
 
 # One definition of "run PHP for this repo": the app container, which is the
 # PHP that actually serves the app, with vendor already installed.
+#
+# PAO_DISABLE is not optional here. laravel/pao rewrites PHPStan and Pest
+# output as JSON whenever it detects an agent, and every verdict below is read
+# out of that output: the JSON collapses to a single line, and its own
+# `instructions` field quotes 'argument.type' as an example, so counting
+# markers by line under-counts and counting by occurrence over-counts. An
+# exercise also has a human reading it. Teaching material renders the same way
+# for everyone, whoever is driving.
 php_in_docker() {
-  "${COMPOSE[@]}" exec -T app php "$@"
+  "${COMPOSE[@]}" exec -T -e PAO_DISABLE=1 app php "$@"
 }
 
 # The SPA's toolchain, in the container that owns its node_modules.
