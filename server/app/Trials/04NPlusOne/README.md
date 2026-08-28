@@ -1,5 +1,10 @@
 # Exercise 04: Correct is not fast: N+1 queries, and OFFSET at depth
 
+> Part one needs nothing but this terminal. **Part two, at the bottom, is the
+> only place in the six that wants a browser** (Debugbar, at
+> <http://localhost:8081>). Skip it if you are working through these in one
+> sitting and come back.
+
 **Tools on trial:** Debugbar (watch the query count live) and Pest's expectsDatabaseQueryCount: plus offset-vs-cursor pagination as an API design decision.
 
 ## The lesson
@@ -35,7 +40,7 @@ FAIL  App\Trials\NPlusOne04\Tests\SlowOrdersTest
  … the query count does not grow with the page contents → TODO Exercise 04…
 
 Expected 4 database queries on the [sqlite] connection. 22 occurred.
-Tests:  1 failed, 1 incomplete
+Tests:  2 failed
 ```
 
 That 22 *is* the N+1 arithmetic: 2 (COUNT + page SELECT) + 5 (lines, one
@@ -54,12 +59,10 @@ it climb: that is what production traffic does to this endpoint.
 
    Nothing else changes; the `map()` code below is already fine, it was
    only ever the *loading* that was wrong.
-3. Rerun: the first test goes green at exactly 4 queries
+3. Rerun. Both tests go green at exactly 4 queries
    (COUNT, page, `lines WHERE order_id IN (...)`, `widgets WHERE id IN (...)`).
-4. Un-todo the second test: delete its `markTestIncomplete(...)` line in
-   `tests/SlowOrdersTest.php`. It seeds **twice** the orders and demands
-   the **same** four queries: eager loading batches per page, not per
-   row. That test is the spec that keeps this fixed forever.
+   The second one doubles the orders and expects the same four, which is the
+   whole point: eager loading batches per PAGE, not per row.
 
 ## What green looks like
 

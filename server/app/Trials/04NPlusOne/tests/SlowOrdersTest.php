@@ -74,23 +74,14 @@ final class SlowOrdersTest extends TestCase
     }
 
     /**
-     * THE SPEC FOR THE FIXED VERSION: the class-style spelling of Pest's
-     * ->todo(): parked as incomplete until the fix lands. Twice the
-     * orders, same four queries; eager loading batches per PAGE, not per
-     * row, so the count must not move. Exercise step 4 deletes the
-     * markTestIncomplete() line, and this test holds the line forever.
-     *
-     * (Fun footnote: point PHPStan at this file and it reports the body
-     * below as unreachable: markTestIncomplete() always throws, so until
-     * you delete that line the analyser is right. The gates exclude
-     * Trials precisely so deliberate imperfections like this can exist.)
+     * THE SPEC FOR THE FIXED VERSION. Twice the orders, the same four
+     * queries: eager loading batches per PAGE, not per row, so the count
+     * must not move. This is the test that holds the line forever once the
+     * fix lands, and it fails alongside the first one until then.
      */
     #[Test]
     public function the_query_count_does_not_grow_with_the_page_contents(): void
     {
-        // @FIXME (step 4, the last one): once SlowOrdersController eager-loads
-        // with('lines.widget'), delete the single line below: nothing else.
-
         $this->seedOrders(10);
 
         $this->expectsDatabaseQueryCount(4);

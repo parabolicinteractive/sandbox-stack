@@ -42,6 +42,12 @@ echo
 if [ -z "$next" ]; then
     printf '  %sAll six are green.%s The gates that graded them are the same ones\n' "$green" "$off"
     printf '  `pnpm run check` runs on every commit from here on.\n\n'
+    printf '  One thing to expect: `pnpm run check` is RED right now, and should be.\n'
+    printf '  Two tests pin the trials in their broken shipped state, because a\n'
+    printf '  solved exercise committed by accident hands the next person nothing\n'
+    printf '  to do. You did the work correctly; the pins are doing their job.\n\n'
+    printf '  Put them back with:\n\n'
+    printf '    git checkout -- server/app/Trials web/src/trials\n\n'
     exit 0
 fi
 

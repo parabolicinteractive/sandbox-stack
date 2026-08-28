@@ -27,13 +27,19 @@ a report is not a verdict), then the Pest net runs.
 
 **PHP** (`Availability.php`): the shared private method already exists at
 the bottom of the class. In each of the three public methods: uncomment
-the delegation line, delete the marked block. Rerun between edits.
+the delegation line, then delete everything from the
+`// --- DELETE FROM HERE ...` line through the `// --- TO HERE ---` line
+that closes it. Rerun between edits.
 
 **Vue**: `BaseButton.vue` already exists. In each of the three buttons:
 add the import, swap the `<button>` element for the one-line `<BaseButton>`
 usage printed in its `@FIXME` comment. Rerun.
 
 Done = jscpd finds nothing on either stack and the tests never blinked.
+
+Then run `pnpm run fix`. You just hand-wrote Vue, and Prettier has opinions
+about it that `pnpm run check` enforces. Letting the formatter settle them is
+the point of having one.
 
 ## Fine print worth saying out loud
 

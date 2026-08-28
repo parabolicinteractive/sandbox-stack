@@ -23,6 +23,21 @@ The stack has to be up. Every exercise is graded by the containers that serve
 and check the app: the same PHP, the same TypeScript, the same scanner, so a
 green verdict here means the same thing a green `make check` does.
 
+## Solving these turns `pnpm run check` red, on purpose
+
+Two tests, `server/tests/Feature/ShippedExercisesTest.php` and
+`web/tests/shippedExercises.spec.ts`, assert that every planted defect is
+still planted. They exist because solved exercises reached a commit twice, and
+nothing caught it: the gates exclude this tree by design, so these pins are the
+only thing watching.
+
+The consequence is that a finished trial fails them. That is the pins working,
+not your fix being wrong. Revert the tree when you are done:
+
+```sh
+git checkout -- server/app/Trials web/src/trials
+```
+
 ## House rules for this tree
 
 - **The main gates skip it on purpose.** `phpstan.neon`, `.jscpd.json`, and

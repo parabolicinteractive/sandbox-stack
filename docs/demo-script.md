@@ -170,5 +170,9 @@ pnpm run check
 green: format, static analysis, dead code, duplication, architecture boundaries, SAST,
 secrets, CVEs, and both test suites.
 
+> Presenter note: this beat needs the trials unsolved. If you rehearsed the
+> exercises on this clone, run `git checkout -- server/app/Trials web/src/trials`
+> before the room arrives, or the shipped-state pins fail and the finale is red.
+
 **Say:** this exact command is the definition of done. Nothing you watched today was a
 special demo mode: it's what runs on every commit and every check, starting now.
