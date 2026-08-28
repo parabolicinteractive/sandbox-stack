@@ -118,11 +118,27 @@ check-e2e: ## Pest browser tests (Playwright)
 .PHONY: help up down reset seed-big check check-php check-ui check-shared check-e2e
 
 RUN ?= check
+
+# `script` hands the run a pseudo-tty, which is the only reason the mirrored
+# output keeps its colors: every tool here turns color off when stdout is a
+# pipe. Its arguments are not portable, and the difference is not a warning.
+# BSD (macOS) takes `script -q FILE CMD...`; util-linux (Linux) takes
+# `script -q -e -c CMD FILE` and rejects the BSD form with "unexpected number
+# of arguments". -e is what makes util-linux return the command's exit code,
+# which BSD does by default.
+PAGE_CMD = $(MAKE) $(RUN); s=$$?; echo; echo "== EXIT $$s =="; exit $$s
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Darwin)
+  PAGE_RUN = script -q .gates/run.log sh -c '$(PAGE_CMD)'
+else
+  PAGE_RUN = script -q -e -c '$(PAGE_CMD)' .gates/run.log
+endif
+
 page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.g. `make page RUN="exercise N=02"`)
 	@mkdir -p .gates
 	@: > .gates/run.log
 	@echo "Watching at http://localhost:8081/gates"
-	@script -q .gates/run.log sh -c '$(MAKE) $(RUN); s=$$?; echo; echo "== EXIT $$s =="; exit $$s'
+	@$(PAGE_RUN)
 .PHONY: page
 
 exercise: ## Run one training exercise's gate, e.g. `make exercise N=01`

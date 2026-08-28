@@ -1,4 +1,6 @@
-# sandbox-stack — Chronicle reverse proxy overlay. Opt in with `make up-proxy`.
+# sandbox-stack — Chronicle reverse proxy overlay. Layered on automatically by
+# `make up` when the shared reverse-proxy network exists, and skipped when it
+# does not. Nothing opts in by hand.
 #
 # Layers hostnames onto the base bundle. Everything here is additive:
 # compose.yaml alone boots a complete, reachable app on :8081 with no Chronicle
