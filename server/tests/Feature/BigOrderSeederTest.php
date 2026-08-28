@@ -3,8 +3,8 @@
 use Database\Seeders\BigOrderSeeder;
 use Illuminate\Support\Facades\DB;
 
-// The seeder's real workload (500k rows) only runs against Postgres in the
-// containers. Exercise 04 territory. What the suite CAN pin down is the
+// The seeder's real workload only runs against Postgres in the containers.
+// What the suite CAN pin down is the
 // guard: on sqlite it must decline politely instead of grinding for
 // minutes inside someone's test run or, worse, half-seeding :memory:.
 

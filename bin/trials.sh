@@ -20,14 +20,13 @@ EXERCISES="\
 01|server/app/Trials/01StaticAnalysis/README.md|The tool finds the bug before you run anything
 02|server/app/Trials/02LogicBug/README.md|No gate catches a wrong '>'. Only a test does
 03|server/app/Trials/03NonDry/README.md|Copy-paste on both stacks, refactored under green tests
-04|server/app/Trials/04NPlusOne/README.md|Correct is not fast: the N+1, and OFFSET at depth
-05|server/app/Trials/05Security/README.md|Every other gate waves these two calls through
-06|server/app/Trials/06StateLeak/README.md|Request two answers with request one's caller. Worker mode only"
+04|server/app/Trials/04Security/README.md|Every other gate waves these two calls through
+05|server/app/Trials/05StateLeak/README.md|Request two answers with request one's caller. Worker mode only"
 
 done_with() { [ -f "$PROGRESS" ] && grep -qx "$1" "$PROGRESS"; }
 
 printf '\n  %ssandbox-stack: the tools on trial%s\n\n' "$bold" "$off"
-printf '  One read, then six exercises, in order. Each puts a tool on the\n'
+printf '  One read, then five exercises, in order. Each puts a tool on the\n'
 printf '  stand: a real gate, a real failure, and a small fix. Two surfaces,\n'
 printf '  this terminal and your editor. The verdict on each tool is yours.\n\n'
 

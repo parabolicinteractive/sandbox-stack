@@ -34,7 +34,7 @@ describe('shipped exercise state', () => {
     })
 
     it('ships exercise 05 with the eval planted', () => {
-        expect(read('trials/05-security/pluginRunner.ts')).toContain(
+        expect(read('trials/04-security/pluginRunner.ts')).toContain(
             'eval(source)',
         )
     })

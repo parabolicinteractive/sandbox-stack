@@ -16,7 +16,7 @@
  *     return PLUGINS[name]?.() ?? 'unknown plugin'
  *   }
  *
- * Then rerun `pnpm run exercise -- N=05`.
+ * Then rerun `pnpm run exercise -- N=04`.
  */
 export function runPlugin(source: string): string {
     // --- DELETE FROM HERE (arbitrary code execution) ---

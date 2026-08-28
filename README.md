@@ -23,7 +23,6 @@ terminal and your editor.
 | 01 | A nullable deref (PHP) and a leaking `any` (TS): the tools find both before anything runs |
 | 02 | `>` where the business rule says `>=`: no gate catches it; only a test does. The case for TDD |
 | 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components: jscpd flags it, tests make the refactor safe |
-| 04 | An N+1 and deep `OFFSET` pagination against 500k rows: correct is not fast; cursor vs offset |
 | 05 | An injectable shell call and an `eval()`: every other gate passes them; only the security scanner objects |
 | 06 | A static that outlives the request: request one is correct, request two answers with request one's caller. **Only if FrankenPHP worker mode is chosen**, which is still open |
 
@@ -56,7 +55,7 @@ or interpreter is ever read from your host.
 
 ## What the bundle serves
 
-First boot installs dependencies and seeds ~500,000 rows inside the `init`
+First boot installs dependencies and seeds the sample data inside the `init`
 container. It takes a few minutes and prints nothing while it works;
 `docker compose logs -f init` shows the detail. Later boots are quick, because
 every step of it is idempotent.
@@ -229,10 +228,10 @@ pnpm run check              # the full sweep
 pnpm run page               # the sweep, mirrored to localhost:8081/gates
 pnpm run trials             # the six, and which are done
 pnpm run exercise -- N=02   # any one of them directly
-pnpm run seed:big           # rebuild exercise 04's 500k rows from scratch
+pnpm run seed:big           # rebuild the sample order data from scratch
 ```
 
-Booting already seeds those 500k rows, so `seed:big` is for putting the dataset
+Booting already seeds this data, so `seed:big` is for putting the dataset
 back the way it started after an exercise has churned it.
 
 ## The rules

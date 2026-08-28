@@ -1,7 +1,7 @@
 # Exercise 06: the bug that only exists on the second request
 
 ```sh
-pnpm run exercise -- N=06
+pnpm run exercise -- N=05
 ```
 
 > **This exercise only applies if the team chooses FrankenPHP in Octane worker

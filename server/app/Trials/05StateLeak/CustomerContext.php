@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Trials\StateLeak06;
+namespace App\Trials\StateLeak05;
 
 /**
  * EXERCISE 06: the bug that only exists on the SECOND request.

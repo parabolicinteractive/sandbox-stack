@@ -134,24 +134,13 @@ not an `@apply` rule.
 pnpm run exercise -- N=04
 ```
 
-**Talking point:** correct is not fast. The N+1 fires dozens of queries for one page,
-that is the vivid half at this seed size. Be honest about the other half: on 50k orders
-the `OFFSET` penalty here measures ~25% (roughly 20ms → 25ms by page 3000); the
-5ms-to-800ms horror stories are real but need millions of rows. The mechanism is what
-matters. Postgres scans and discards every prior row, so the cost *grows with depth*
-while cursor pagination stays flat at the price of page numbers. Tradeoff, not a fix.
-
-```sh
-pnpm run exercise -- N=05
-```
-
 **Talking point:** an injectable `shell_exec` and an `eval()`. Pint formats them, Larastan
 types them, the tests pass: every other gate in this repo waves both through. Only the
 security scanner objects. Beat 3 already showed the other half of this exercise, so if the
 room saw the credential get blocked, this is the thirty-second version.
 
 ```sh
-pnpm run exercise -- N=06
+pnpm run exercise -- N=05
 ```
 
 **Talking point:** the one that only exists because of how we serve the app. A static

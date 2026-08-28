@@ -85,12 +85,10 @@ Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
   03  non-DRY           jscpd lists the planted clones (PHP and Vue); the
                         tests are GREEN and must STAY green while you
                         extract the duplication. Done when jscpd is quiet.
-  04  N+1 queries       The endpoint is correct and slow. RED until one
-                        ->with('lines.widget') makes the query count flat.
-  05  security          Opengrep finds an injectable shell call and an eval();
+  04  security          Opengrep finds an injectable shell call and an eval();
                         Betterleaks refuses a planted credential. RED until
                         both dangerous calls are gone.
-  06  state leak        Passes on the first request, fails on the second.
+  05  state leak        Passes on the first request, fails on the second.
                         Worker mode keeps the process alive, so a static
                         outlives the request that set it. RED until the
                         state moves off the class and onto the instance.
@@ -105,7 +103,7 @@ EOF
 # A separate `case` rather than a fallthrough arm: `;;&` is bash 4, and macOS
 # still ships bash 3.2.
 case "${1:-}" in
-  0[0-6]) EXERCISE="$1" ;;
+  0[0-5]) EXERCISE="$1" ;;
 esac
 
 case "${1:-}" in
@@ -257,31 +255,16 @@ TXT
     ;;
 
   04)
-    banner "Exercise 04: Pest on app/Trials/04NPlusOne (expect 1 RED + 1 todo)"
-    if php_in_docker vendor/bin/pest app/Trials/04NPlusOne/tests; then
-      banner "GREEN: flat query count. Exercise 04 complete."
-      echo "Now see it at production scale: pnpm run seed:big, then compare"
-      echo "/api/trials/slow-orders?page=1 with a deep page in Debugbar."
-    else
-      banner "RED, as shipped"
-      echo "The JSON is correct; the query count is the defect. The failure above"
-      echo "IS the N+1 arithmetic: 2 + N lines-queries + N*M widget-queries."
-      echo "Fix is one ->with(). README.md walks it, then un-todo the second test."
-      exit 1
-    fi
-    ;;
-
-  05)
     # Verdict from the file state AND the scanner, like 01/03: markers gone
     # means the dangerous calls are gone; opengrep confirms independently.
-    php_file="$SERVER/app/Trials/05Security/ReportExporter.php"
-    ts_file="$WEB/src/trials/05-security/pluginRunner.ts"
+    php_file="$SERVER/app/Trials/04Security/ReportExporter.php"
+    ts_file="$WEB/src/trials/04-security/pluginRunner.ts"
     left=$(( $(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true) + $(grep -c -- '// --- DELETE FROM HERE' "$ts_file" || true) ))
 
     banner "Exercise 05a: Opengrep on the two planted files (expect 2 findings)"
     sec_out=$("${COMPOSE[@]}" exec -T tools opengrep scan --config auto \
-      server/app/Trials/05Security/ReportExporter.php \
-      web/src/trials/05-security/pluginRunner.ts 2>&1); sec_rc=$?
+      server/app/Trials/04Security/ReportExporter.php \
+      web/src/trials/04-security/pluginRunner.ts 2>&1); sec_rc=$?
     printf '%s\n' "$sec_out" | grep -E "❯❯❱|❯❱|Code Finding|findings|^ +[0-9]+┆" | head -20
     findings=$(printf '%s' "$sec_out" | grep -oE "[0-9]+ findings" | grep -oE "^[0-9]+" || echo 0)
 
@@ -313,9 +296,9 @@ TXT
     exit 1
     ;;
 
-  06)
-    banner "Exercise 06: Pest on app/Trials/06StateLeak (expect the SECOND request RED)"
-    if php_in_docker vendor/bin/pest app/Trials/06StateLeak/tests; then
+  05)
+    banner "Exercise 06: Pest on app/Trials/05StateLeak (expect the SECOND request RED)"
+    if php_in_docker vendor/bin/pest app/Trials/05StateLeak/tests; then
       banner "GREEN: each caller gets their own identity. Exercise 06 complete."
       echo "Nothing about request two ever mentioned Alice. The only reason it"
       echo "could answer 'alice@example.com' was a value left behind by request"

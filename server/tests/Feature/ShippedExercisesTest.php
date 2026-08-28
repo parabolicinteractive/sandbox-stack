@@ -43,20 +43,12 @@ it('ships exercise 03 with three pasted copies', function (): void {
         ->toBe(3);
 });
 
-it('ships exercise 04 without the eager load', function (): void {
-    $php = trialsFile('app/Trials/04NPlusOne/SlowOrdersController.php');
-
-    // The live query must NOT eager-load: that IS the exercise.
-    expect($php)->toContain('$orders = Order::query()->latest');
-    expect($php)->not->toContain("\$orders = Order::query()->with('lines.widget')");
-});
-
 it('ships exercise 05 with the dangerous shell call planted', function (): void {
-    expect(trialsFile('app/Trials/05Security/ReportExporter.php'))->toContain('shell_exec(');
+    expect(trialsFile('app/Trials/04Security/ReportExporter.php'))->toContain('shell_exec(');
 });
 
 it('ships exercise 06 with the state leak planted', function (): void {
-    $php = trialsFile('app/Trials/06StateLeak/CustomerContext.php');
+    $php = trialsFile('app/Trials/05StateLeak/CustomerContext.php');
 
     // BUG 1: request-derived state on a static, which outlives the request.
     expect($php)->toContain('private static ?string $email = null;');

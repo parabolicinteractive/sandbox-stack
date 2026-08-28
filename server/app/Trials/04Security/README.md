@@ -8,9 +8,9 @@ bugs without complaint.
 
 Two dangerous calls, one per stack:
 
-- `server/app/Trials/05Security/ReportExporter.php`: builds a shell command by
+- `server/app/Trials/04Security/ReportExporter.php`: builds a shell command by
   string concatenation. A customer named `; rm -rf /` owns your container.
-- `web/src/trials/05-security/pluginRunner.ts`: `eval()` on a string. Whoever
+- `web/src/trials/04-security/pluginRunner.ts`: `eval()` on a string. Whoever
   produced that string now runs with your app's privileges: tokens, DOM, fetch.
 
 Both are correctly typed. Both would pass Larastan, vue-tsc, Pint, Prettier,
@@ -19,7 +19,7 @@ ESLint, and any test you'd think to write. **Only the security scanner objects.*
 ## Run it
 
 ```sh
-pnpm run exercise -- N=05
+pnpm run exercise -- N=04
 ```
 
 Part (a) scans the two files. Part (b) has you plant a real-shaped AWS key pair
@@ -39,12 +39,18 @@ We tested Opengrep against bugs it did **not** catch at this version and ruleset
 - XSS via `el.innerHTML = userInput`
 - The same, with the tainted value passed through a second method first
 
-The community ruleset catches _dangerous function usage_ reliably; deep
+The community ruleset catches *dangerous function usage* reliably; deep
 **cross-function taint tracking**: following a request parameter into a sink two
 calls away: is where scanner marketing outruns free-tier reality. Opengrep exists
 precisely because Semgrep moved that capability behind a paywall, and Opengrep's
 interfile analysis was still alpha at the version pinned here.
 
-So the honest pitch for keeping it: it is a cheap, fast net for the _classic_
+So the honest pitch for keeping it: it is a cheap, fast net for the *classic*
 dangerous calls, and it costs one line in `make check`. It is not a substitute for
 review, and it will not catch a clever injection. Vote accordingly.
+
+---
+
+**Next:** `pnpm run exercise -- N=05`, a bug that only exists because the app is fast.
+
+`pnpm run trials` shows all six and which are green.

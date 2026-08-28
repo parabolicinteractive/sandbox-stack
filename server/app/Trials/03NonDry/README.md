@@ -51,6 +51,6 @@ the point of having one.
 
 ---
 
-**Next:** `pnpm run exercise -- N=04`, code that is correct and still too slow.
+**Next:** `pnpm run exercise -- N=04`, two calls every other gate waves through.
 
 `pnpm run trials` shows all six and which are green.

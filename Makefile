@@ -47,7 +47,7 @@ up: ## Start the whole bundle (adds .test hostnames when the Chronicle proxy is 
 # First boot installs dependencies and seeds half a million rows inside the
 # init container, which is detached, so the terminal sits still for a few
 # minutes with nothing to show. Say so rather than letting it read as a hang.
-FIRST_BOOT_NOTICE = echo "Booting. First run installs dependencies and seeds ~500k rows: several minutes, and quiet. Watch it with: docker compose logs -f init"
+FIRST_BOOT_NOTICE = echo "Booting. First run installs dependencies and seeds the sample data: several minutes on a cold cache, and quiet. Watch it with: docker compose logs -f init"
 
 down: ## Stop containers (data survives)
 	docker compose $(COMPOSE_FILES) down
@@ -57,7 +57,7 @@ reset: ## DESTROY the database volume and start fresh: asks first
 	docker compose down -v
 	$(MAKE) up
 
-seed-big: ## Rebuild the ~500k-row exercise-04 dataset from scratch (truncates orders first)
+seed-big: ## Rebuild the sample order data from scratch (truncates orders first)
 	docker compose exec -e BIG_SEED_FRESH=1 app php artisan db:seed --class=BigOrderSeeder --force
 
 # ---------- quality gates ----------

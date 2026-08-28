@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Trials\Security05;
+namespace App\Trials\Security04;
 
 /**
  * EXERCISE 05 (backend half): the security scanner's audition.
@@ -21,7 +21,7 @@ namespace App\Trials\Security05;
  * Symfony\Component\Process\Process with an ARRAY of arguments: it never
  * builds a shell string, so injection has nowhere to live.)
  *
- * Then rerun `pnpm run exercise -- N=05`.
+ * Then rerun `pnpm run exercise -- N=04`.
  */
 final class ReportExporter
 {

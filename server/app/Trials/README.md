@@ -9,9 +9,8 @@ command, the exact failure you should see, and the fix.
 | 01 | `01StaticAnalysis/` (+ `web/src/trials/01-static-analysis/`) | The tool finds the bug before you run anything |
 | 02 | `02LogicBug/` | No tool catches a wrong `>`: only a test does. The case for TDD |
 | 03 | `03NonDry/` (+ `web/src/trials/03-non-dry/`) | Copy-paste debt on both stacks; refactor safely under green tests |
-| 04 | `04NPlusOne/` | Correct is not fast: the N+1 query explosion, and offset vs cursor |
-| 05 | `05Security/` (+ `web/src/trials/05-security/`) | An injectable shell call and an `eval()`: every other gate passes them |
-| 06 | `06StateLeak/` | State that outlives the request under Octane worker mode |
+| 05 | `04Security/` (+ `web/src/trials/04-security/`) | An injectable shell call and an `eval()`: every other gate passes them |
+| 06 | `05StateLeak/` | State that outlives the request under Octane worker mode |
 
 Run an exercise's own gate with:
 

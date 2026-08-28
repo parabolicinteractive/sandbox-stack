@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Trials\StateLeak06;
+namespace App\Trials\StateLeak05;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

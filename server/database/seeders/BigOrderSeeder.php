@@ -6,14 +6,19 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Volume for Exercise 04: ~200 widgets, ~50,000 orders, ~500,000 order
- * lines. Enough rows that `OFFSET 490000` visibly hurts and an N+1 on
- * order lines becomes a wall of queries in Debugbar.
+ * Enough data for the app to look like a system rather than a fixture:
+ * ~200 widgets, ~2,000 orders, ~20,000 order lines. The orders table then has
+ * real depth to page through, and the footer has a total worth showing.
+ *
+ * It was originally sized at 50,000 orders for an N+1 and deep-OFFSET
+ * exercise. That exercise is gone, and half a million rows is a lot to carry,
+ * and to wait for on every fresh clone, for a table nobody pages to the end
+ * of.
  *
  * `make up` runs this as part of provisioning, so a fresh clone has the
- * exercise-04 dataset without a second command. That makes re-run behaviour
+ * dataset without a second command. That makes re-run behaviour
  * load-bearing: the orders insert appends from max(id), so an unguarded rerun
- * would add another 50,000 orders on every boot. Two behaviours, split by
+ * would add another 2,000 orders on every boot. Two behaviours, split by
  * intent:
  *
  *     php artisan db:seed --class=BigOrderSeeder     # skips if already seeded
@@ -36,9 +41,9 @@ class BigOrderSeeder extends Seeder
 {
     private const int WIDGET_COUNT = 200;
 
-    private const int ORDER_COUNT = 50_000;
+    private const int ORDER_COUNT = 2_000;
 
-    /** Lines per order cycle through 5..15 (average 10) => ~500k lines. */
+    /** Lines per order cycle through 5..15 (average 10) => ~20k lines. */
     private const int CHUNK_SIZE = 1_000;
 
     public function run(): void
@@ -50,7 +55,7 @@ class BigOrderSeeder extends Seeder
         if (DB::connection()->getDriverName() === 'sqlite') {
             $this->command->warn(
                 'BigOrderSeeder skipped: the sqlite driver is for tests. '
-                .'Run it against Postgres (the db container) to do Exercise 04.',
+                .'Run it against Postgres (the db container) for the populated app.',
             );
 
             return;
@@ -71,7 +76,7 @@ class BigOrderSeeder extends Seeder
             return;
         }
 
-        // One transaction: either the full catalog + 500k rows land, or
+        // One transaction: either the full catalog and all its rows land, or
         // nothing does. A crashed run must not strand partial state that
         // makes the next run die on a unique constraint.
         DB::transaction(function (): void {
@@ -170,7 +175,7 @@ class BigOrderSeeder extends Seeder
 
             // Flush in fixed chunks: one multi-row INSERT per 1,000 rows
             // keeps statements comfortably under packet/parameter limits
-            // and keeps PHP memory flat instead of holding 500k arrays.
+            // and keeps PHP memory flat instead of holding every row at once.
             //
             // ORDER MATTERS: lines fill ~10x faster than orders, so the
             // pending parent orders must flush BEFORE any line chunk goes
@@ -185,7 +190,7 @@ class BigOrderSeeder extends Seeder
                 }
             }
 
-            if (($i + 1) % 5_000 === 0) {
+            if (($i + 1) % 500 === 0) {
                 $this->command->info(sprintf(
                     'Orders: %s / %s (lines so far: %s)',
                     number_format($i + 1),

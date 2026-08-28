@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Trials\StateLeak06\Tests;
+namespace App\Trials\StateLeak05\Tests;
 
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
