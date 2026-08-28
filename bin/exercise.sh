@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# bin/exercise.sh — run ONE training exercise's own quality gate.
+# bin/exercise.sh — run ONE trial's own quality gate.
 #
-# The main gates (`pnpm run check`) exclude app/Training and web/src/training on
+# The main gates (`pnpm run check`) exclude app/Trials and web/src/trials on
 # purpose: the exercises contain planted defects that would otherwise block
 # every commit. Each exercise instead gets a targeted command, and this
 # script is the one place those commands live. Usage:
@@ -93,7 +93,7 @@ Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
                         state moves off the class and onto the instance.
 
 Each exercise directory has a README.md with the full walkthrough:
-  server/app/Training/<NN...>/README.md
+  server/app/Trials/<NN...>/README.md
 EOF
   exit 64
 }
@@ -117,26 +117,26 @@ case "${1:-}" in
     #                      happened (a tsconfig exclude once ate the whole
     #                      exercise) and a plain exit code cannot tell.
 
-    banner "Exercise 01a: Larastan on app/Training/01StaticAnalysis"
-    php_out=$(php_in_docker vendor/bin/phpstan analyse -c phpstan.training.neon --no-progress 2>&1); php_rc=$?
+    banner "Exercise 01a: Larastan on app/Trials/01StaticAnalysis"
+    php_out=$(php_in_docker vendor/bin/phpstan analyse -c phpstan.trials.neon --no-progress 2>&1); php_rc=$?
     printf '%s\n' "$php_out"
     php_designed=$(printf '%s' "$php_out" | grep -c 'property\.nonObject\|argument\.type')
     if [ "$php_rc" -eq 0 ]; then
       php_verdict="GREEN — both PHP bugs fixed."
     elif [ "$php_designed" -gt 0 ]; then
-      php_verdict="RED, as designed ($php_designed of 2 planted errors remain in server/app/Training/01StaticAnalysis/StockReport.php)."
+      php_verdict="RED, as designed ($php_designed of 2 planted errors remain in server/app/Trials/01StaticAnalysis/StockReport.php)."
     else
       php_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
 
-    banner "Exercise 01b: vue-tsc on web/src/training/01-static-analysis"
-    ts_out=$(web_exec pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
+    banner "Exercise 01b: vue-tsc on web/src/trials/01-static-analysis"
+    ts_out=$(web_exec pnpm exec vue-tsc -p src/trials/01-static-analysis --noEmit 2>&1); ts_rc=$?
     printf '%s\n' "$ts_out"
     ts_designed=$(printf '%s' "$ts_out" | grep -c 'TS7006\|TS2345')
     if [ "$ts_rc" -eq 0 ]; then
       ts_verdict="GREEN — both TS bugs fixed."
     elif [ "$ts_designed" -gt 0 ]; then
-      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in web/src/training/01-static-analysis/priceReport.ts)."
+      ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in web/src/trials/01-static-analysis/priceReport.ts)."
     else
       ts_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
@@ -157,8 +157,8 @@ case "${1:-}" in
     ;;
 
   02)
-    banner "Exercise 02: Pest on app/Training/02LogicBug (expect the boundary test RED)"
-    if php_in_docker vendor/bin/pest app/Training/02LogicBug/tests; then
+    banner "Exercise 02: Pest on app/Trials/02LogicBug (expect the boundary test RED)"
+    if php_in_docker vendor/bin/pest app/Trials/02LogicBug/tests; then
       banner "GREEN — the boundary case passes. Exercise 02 complete."
     else
       banner "RED, as shipped"
@@ -176,26 +176,26 @@ case "${1:-}" in
     # it prints the clone report while the pasted state still exists.
     green() { sed $'s/\x1b\[31m/\x1b\[32m/g'; }
 
-    php_file="$SERVER/app/Training/03NonDry/Availability.php"
+    php_file="$SERVER/app/Trials/03NonDry/Availability.php"
     php_left=$(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true)
     vue_left=0
     for b in SubmitOrderButton CancelOrderButton ReorderWidgetButton; do
       # lone opening tag only — the @FIXME comment mentions '<button> element'
-      grep -qE '^\s*<button\s*$' "$WEB/src/training/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
+      grep -qE '^\s*<button\s*$' "$WEB/src/trials/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
     done
 
     if [ "$php_left" -gt 0 ] || [ "$vue_left" -gt 0 ]; then
       banner "Exercise 03a: the clone report (jscpd over the pasted state)"
       (cd "$ROOT" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
-          "$php_file" "$WEB"/src/training/03-non-dry/*.vue 2>&1) | green
+          "$php_file" "$WEB"/src/trials/03-non-dry/*.vue 2>&1) | green
     else
       banner "Exercise 03a: clone report skipped"
       echo "Nothing left to compare — every pasted block is gone. (Check out the"
       echo "shipped state again to re-see the report: git checkout -- <the files>.)"
     fi
 
-    banner "Exercise 03b: Pest on app/Training/03NonDry (the net — must be GREEN)"
-    if ! php_in_docker vendor/bin/pest app/Training/03NonDry/tests; then
+    banner "Exercise 03b: Pest on app/Trials/03NonDry (the net — must be GREEN)"
+    if ! php_in_docker vendor/bin/pest app/Trials/03NonDry/tests; then
       banner "The safety net is RED — stop refactoring"
       echo "These tests were green when shipped. Whatever you just changed"
       echo "altered behaviour, not just structure. Revert or fix before going on."
@@ -219,11 +219,11 @@ case "${1:-}" in
     ;;
 
   04)
-    banner "Exercise 04: Pest on app/Training/04NPlusOne (expect 1 RED + 1 todo)"
-    if php_in_docker vendor/bin/pest app/Training/04NPlusOne/tests; then
+    banner "Exercise 04: Pest on app/Trials/04NPlusOne (expect 1 RED + 1 todo)"
+    if php_in_docker vendor/bin/pest app/Trials/04NPlusOne/tests; then
       banner "GREEN — flat query count. Exercise 04 complete."
       echo "Now see it at production scale: pnpm run seed:big, then compare"
-      echo "/api/training/slow-orders?page=1 with a deep page in Debugbar."
+      echo "/api/trials/slow-orders?page=1 with a deep page in Debugbar."
     else
       banner "RED, as shipped"
       echo "The JSON is correct; the query count is the defect. The failure above"
@@ -236,14 +236,14 @@ case "${1:-}" in
   05)
     # Verdict from the file state AND the scanner, like 01/03: markers gone
     # means the dangerous calls are gone; opengrep confirms independently.
-    php_file="$SERVER/app/Training/05Security/ReportExporter.php"
-    ts_file="$WEB/src/training/05-security/pluginRunner.ts"
+    php_file="$SERVER/app/Trials/05Security/ReportExporter.php"
+    ts_file="$WEB/src/trials/05-security/pluginRunner.ts"
     left=$(( $(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true) + $(grep -c -- '// --- DELETE FROM HERE' "$ts_file" || true) ))
 
     banner "Exercise 05a: Opengrep on the two planted files (expect 2 findings)"
     sec_out=$("${COMPOSE[@]}" exec -T tools opengrep scan --config auto \
-      server/app/Training/05Security/ReportExporter.php \
-      web/src/training/05-security/pluginRunner.ts 2>&1); sec_rc=$?
+      server/app/Trials/05Security/ReportExporter.php \
+      web/src/trials/05-security/pluginRunner.ts 2>&1); sec_rc=$?
     printf '%s\n' "$sec_out" | grep -E "❯❯❱|❯❱|Code Finding|findings|^ +[0-9]+┆" | head -20
     findings=$(printf '%s' "$sec_out" | grep -oE "[0-9]+ findings" | grep -oE "^[0-9]+" || echo 0)
 
@@ -276,8 +276,8 @@ TXT
     ;;
 
   06)
-    banner "Exercise 06: Pest on app/Training/06StateLeak (expect the SECOND request RED)"
-    if php_in_docker vendor/bin/pest app/Training/06StateLeak/tests; then
+    banner "Exercise 06: Pest on app/Trials/06StateLeak (expect the SECOND request RED)"
+    if php_in_docker vendor/bin/pest app/Trials/06StateLeak/tests; then
       banner "GREEN — each caller gets their own identity. Exercise 06 complete."
       echo "Nothing about request two ever mentioned Alice. The only reason it"
       echo "could answer 'alice@example.com' was a value left behind by request"

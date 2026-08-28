@@ -106,7 +106,7 @@ check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs — runs all, agg
 	  echo "✓ jscpd PASS — duplication under the 2% threshold (the small baseline is documented in the README)"; \
 	else printf '%s\n' "$$out"; fail=1; fi; \
 	$(TOOLS) opengrep scan --config auto --error \
-	  --exclude=Training --exclude=training server/app web/src || fail=1; \
+	  --exclude=Trials --exclude=trials server/app web/src || fail=1; \
 	$(TOOLS) betterleaks git --no-banner || fail=1; \
 	$(APP) composer audit --ignore-unreachable || fail=1; \
 	$(WEB) pnpm audit --audit-level=high || fail=1; \
@@ -150,10 +150,10 @@ page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.
 	@$(PAGE_RUN)
 .PHONY: page
 
-learn: ## Where you are in the training, and the next command to run
+learn: ## Where you are in the trials, and the next command to run
 	@./bin/learn.sh
 .PHONY: learn
 
-exercise: ## Run one training exercise's gate, e.g. `make exercise N=01`
+exercise: ## Run one trials exercise's gate, e.g. `make exercise N=01`
 	./bin/exercise.sh $(N)
 .PHONY: exercise

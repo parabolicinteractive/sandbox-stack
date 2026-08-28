@@ -4,10 +4,10 @@
         "console"
     ],
     "ignore": [
-        "**/Training/**",
+        "**/Trials/**",
         "**/examples/**",
         "**/node_modules/**",
-        "**/training/**",
+        "**/trials/**",
         "**/vendor/**"
     ],
     "absolute": true

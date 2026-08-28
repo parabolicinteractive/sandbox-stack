@@ -10,7 +10,7 @@ everything else. The root [README](../README.md) is the way in.
 src/api/         The HTTP client and the types the API promises
 src/components/  The table and feed
 src/examples/    TypeScript's argument for itself, in three file pairs
-src/training/    Exercise material. Throwaway
+src/trials/    Exercise material. Throwaway
 ```
 
 ## About the TypeScript

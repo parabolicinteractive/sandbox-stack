@@ -56,8 +56,8 @@ purpose: real environment variables override `phpunit.xml`'s test settings, and
 the suite would then run against the development database instead of sqlite in
 memory.
 
-## The training tree
+## The trials
 
-`app/Training/` holds the six exercises and is throwaway. Its own
-[README](app/Training/README.md) covers the house rules, including why the main
+`app/Trials/` holds the six exercises and is throwaway. Its own
+[README](app/Trials/README.md) covers the house rules, including why the main
 gates deliberately exclude it and what to delete when real work begins.

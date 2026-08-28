@@ -11,11 +11,11 @@ return (new Configuration)
     // laravel/octane is the application server: the `octane:start` command runs
     // it and config/octane.php configures it. Application code never imports it.
     ->ignoreErrorsOnPackage('laravel/octane', [ErrorType::UNUSED_DEPENDENCY])
-    // The training exercises live under app/ so each is self-contained, but
+    // The trials live under app/ so each is self-contained, but
     // they are teaching material with their own tests — dev territory, so
     // their PHPUnit/Pest usage is not "dev dependency in production code".
-    ->addPathToScan(__DIR__.'/app/Training', isDev: true)
+    ->addPathToScan(__DIR__.'/app/Trials', isDev: true)
     // Exercise dirs are numbered (02LogicBug) but PHP identifiers cannot start
     // with a digit, so their classes (LogicBug02) sit outside PSR-4 and load
     // via explicit requires in each exercise. Unknowable to the analyser.
-    ->ignoreUnknownClassesRegex('~^App\\\\Training\\\\~');
+    ->ignoreUnknownClassesRegex('~^App\\\\Trials\\\\~');

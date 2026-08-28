@@ -319,7 +319,7 @@ That is not a decision against internal events, and should not be misread as one
 
 ## Exercises
 
-Numbered directories under `app/Training/`, all present on `main`, each with a README
+Numbered directories under `app/Trials/`, all present on `main`, each with a README
 stating what to change and what to expect. Deleted wholesale before real work begins.
 
 | # | Defect | Caught by | Lesson |
@@ -339,7 +339,7 @@ instead. The cost is that cursor pagination cannot show page numbers or a total 
 None. This stack ships no agent tooling, and that is a decision rather than an omission.
 
 The subject here is quality gates and the exercises that argue for them. Agent tooling is
-a separate question with its own disagreements, and bundling it into the training stack
+a separate question with its own disagreements, and bundling it into the trials stack
 puts an unrelated argument in front of the one being made. A team that has not agreed on
 agents yet should not have to litigate that to evaluate Pint.
 
@@ -474,10 +474,10 @@ also ran here green.
 
 Lee: if this build architecture is chosen, the real project gets **re-rolled fresh in a new
 container**, cherry-picking pieces — this repo is the demo and the catalog, not the seed.
-Consequences: effort here optimizes for the training session, not for template polish; this
+Consequences: effort here optimizes for the trials session, not for template polish; this
 document is the shopping list for the re-roll (tools with evidence, rejections with
 reasons, configs with commented whys). A "red-first" workshop variant — repo clones with
-every gate failing, the session is turning it green, finale deletes the training wheels —
+every gate failing, the session is turning it green, finale deletes the trials wheels —
 was considered and parked as the v2 workshop format, to be built fresh from this doc rather
 than converted from this repo.
 

@@ -11,7 +11,7 @@ parameters:
         - routes
     excludePaths:
         # Deliberately imperfect teaching code; gated per-exercise via bin/exercise.sh
-        - app/Training
+        - app/Trials
 
 services:
     # Fails the build on Module A -> Module B -> Module A cycles between domain

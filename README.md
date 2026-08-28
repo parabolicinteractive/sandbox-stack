@@ -198,7 +198,7 @@ pnpm install                # host-side tools: lefthook (git hook) + jscpd
 pnpm run up / down          # bundle lifecycle (adds .test hostnames if the proxy is up)
 pnpm run check              # the full sweep
 pnpm run page               # the sweep, mirrored to localhost:8081/gates
-pnpm run exercise -- N=02   # any training exercise
+pnpm run exercise -- N=02   # any one of the six
 pnpm run seed:big           # rebuild exercise 04's 500k rows from scratch
 ```
 
@@ -228,7 +228,7 @@ pnpm run learn
 ```
 
 That prints the six, marks the ones you have finished, and gives you the exact
-next command. Each exercise lives in `server/app/Training/<NN>-*` with its own
+next command. Each exercise lives in `server/app/Trials/<NN>-*` with its own
 README, and hands off to the next when you finish it.
 
 | # | One line |

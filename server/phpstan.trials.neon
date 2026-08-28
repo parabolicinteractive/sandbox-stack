@@ -1,0 +1,33 @@
+# Exercise 01 only. The main phpstan.neon excludes app/Trials so the
+# trials defects never block real work; this config points the same
+# analyser AT the trials directory instead. Run it via:
+#
+#   make exercise N=01        (or bin/exercise.sh 01)
+#
+parameters:
+    level: 5
+    paths:
+        - app/Trials/01StaticAnalysis
+
+    # WHY these two extra knobs at level 5: PHPStan's numbered levels are
+    # just bundles of individual checks, and "you dereferenced something
+    # that can be null" is normally switched on at level 8 (checkNullables,
+    # which needs checkUnionTypes from level 7 to see through `Widget|null`).
+    # Null is the single most common production crash, so this exercise
+    # turns that one check on early instead of waiting until the whole
+    # codebase is ready to ratchet to level 8. Lesson inside the lesson:
+    # a level is a starting point, not a ceiling.
+    checkNullables: true
+    checkUnionTypes: true
+
+    # The dead-code detector (auto-registered by phpstan/extension-installer)
+    # would drown the lesson: analysed alone, every trials class is
+    # "unused". Switch its detectors off for this run.
+    shipmonkDeadCode:
+        detect:
+            deadMethods: false
+            deadConstants: false
+            deadEnumCases: false
+            deadProperties:
+                neverRead: false
+                neverWritten: false

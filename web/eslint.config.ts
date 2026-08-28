@@ -29,8 +29,8 @@ export default defineConfigWithVueTs(
         },
     },
     {
-        // src/training is deliberately imperfect teaching code — exercise 01's
+        // src/trials is deliberately imperfect teaching code — exercise 01's
         // own command lints it; the main gate must not trip over it.
-        ignores: ['dist/**', 'node_modules/**', 'src/training/**'],
+        ignores: ['dist/**', 'node_modules/**', 'src/trials/**'],
     },
 )

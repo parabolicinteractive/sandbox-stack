@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bin/learn.sh — where you are in the training, and the exact next command.
+# bin/learn.sh — where you are in the trials, and the exact next command.
 #
 # Reads .gates/progress, which bin/exercise.sh writes when an exercise's own
 # gate turns green. Nothing is recomputed here: the runner owns the verdict, so
@@ -23,10 +23,10 @@ EXERCISES="\
 
 done_with() { [ -f "$PROGRESS" ] && grep -qx "$1" "$PROGRESS"; }
 
-printf '\n  %ssandbox-stack — training%s\n\n' "$bold" "$off"
-printf '  Six exercises, in order. Each runs a real gate, shows you a real\n'
-printf '  failure, and asks for a small fix. Two surfaces: this terminal and\n'
-printf '  your editor.\n\n'
+printf '\n  %ssandbox-stack — the tools on trial%s\n\n' "$bold" "$off"
+printf '  Six exercises, in order. Each one puts a tool on the stand: a real\n'
+printf '  gate, a real failure, and a small fix. Two surfaces, this terminal\n'
+printf '  and your editor. The verdict on each tool is yours.\n\n'
 
 next=""
 while IFS='|' read -r num dir line; do
@@ -47,6 +47,6 @@ fi
 
 num="${next%%|*}"; dir="${next##*|}"
 printf '  %sNext%s   pnpm run exercise -- N=%s\n' "$bold" "$off" "$num"
-printf '  %sRead%s   server/app/Training/%s/README.md\n\n' "$bold" "$off" "$dir"
+printf '  %sRead%s   server/app/Trials/%s/README.md\n\n' "$bold" "$off" "$dir"
 printf '  %sProgress is recorded when an exercise turns green. Re-run any of them\n' "$dim"
 printf '  at any time, in any order; nothing here is locked.%s\n\n' "$off"

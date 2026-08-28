@@ -35,9 +35,9 @@ Route::get('/orders', [OrderController::class, 'index']);
 Route::get('/orders/cursor', [OrderController::class, 'cursor']);
 Route::post('/orders', [OrderController::class, 'store']);
 
-// Training exercises (app/Training) register their routes here when
+// Trials exercises (app/Trials) register their routes here when
 // present. The file is deleted wholesale with the exercises before real
 // work begins, and this include disappears silently with it.
-if (file_exists(__DIR__.'/training.php')) {
-    require __DIR__.'/training.php';
+if (file_exists(__DIR__.'/trials.php')) {
+    require __DIR__.'/trials.php';
 }

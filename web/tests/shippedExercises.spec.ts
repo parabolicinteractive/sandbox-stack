@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
  *
  * Twin of server/tests/Feature/ShippedExercisesTest.php; see the long note
  * there for why this exists (routine `git add -A` twice swept in-progress
- * exercise fixes into commits, and no gate noticed, because the training
+ * exercise fixes into commits, and no gate noticed, because the trials
  * trees are excluded from every analyzer by design).
  */
 const read = (rel: string) =>
@@ -16,7 +16,7 @@ const read = (rel: string) =>
 
 describe('shipped exercise state', () => {
     it('ships exercise 01 with both TypeScript defects planted', () => {
-        const ts = read('training/01-static-analysis/priceReport.ts')
+        const ts = read('trials/01-static-analysis/priceReport.ts')
         expect(ts).toContain('export function totalCents(rows) {') // implicit any
         expect(ts).toContain("formatCents('19.99')") // wrong argument type
     })
@@ -27,14 +27,14 @@ describe('shipped exercise state', () => {
             'CancelOrderButton',
             'ReorderWidgetButton',
         ]) {
-            expect(read(`training/03-non-dry/${button}.vue`)).toMatch(
+            expect(read(`trials/03-non-dry/${button}.vue`)).toMatch(
                 /^\s*<button\s*$/m,
             )
         }
     })
 
     it('ships exercise 05 with the eval planted', () => {
-        expect(read('training/05-security/pluginRunner.ts')).toContain(
+        expect(read('trials/05-security/pluginRunner.ts')).toContain(
             'eval(source)',
         )
     })
