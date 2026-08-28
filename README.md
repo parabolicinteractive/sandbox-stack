@@ -82,6 +82,12 @@ would make the dashboard request `/horizon/horizon/api` and 404.
 
 Nothing above depends on the proxy: without it, `pnpm run up` boots the same
 bundle on the ports listed earlier and simply adds no hostnames.
+
+Start the proxy *after* the stack and the hostnames stay dark until the next
+`pnpm run up`. A container's network membership is fixed when it is created,
+not when it starts, so the GUI start button in OrbStack or Docker Desktop
+restores whichever of the two arrangements the containers were built with. It
+cannot move them between the two; only `up` can.
 The database is not routed by Traefik, because Postgres carries no hostname a proxy
 can read. It registers with the proxy stack's pgbouncer instead, through one label on
 the `db` service.
@@ -163,6 +169,15 @@ measures those, and it is advisory: `make score` never fails a build. PHP Insigh
 the original pick and is not installable, because its dependencies pin it to an older
 PHPUnit than Pest 5 requires. Its style and architecture scores duplicate Pint, Larastan
 and the arch tests in any case.
+
+**About the CVE gates:** `composer audit` reads its advisories from packagist over
+the network, so it fails when packagist does rather than when your dependencies are
+bad. That happened once while this repo was being built, and a gate that goes red
+because someone else had a bad afternoon is a gate people learn to ignore. It runs
+with `--ignore-unreachable`: a genuine advisory still fails the build, an outage no
+longer does. The tradeoff is real and worth naming out loud, because it means a green
+sweep during an outage has not actually checked anything. Pin that down in CI, where
+the network is a controlled input, rather than on a laptop.
 
 **About jscpd's report:** it will always list a few small clones — Laravel's Resource and
 ServiceProvider skeletons are idioms every such class opens with, and a token scanner

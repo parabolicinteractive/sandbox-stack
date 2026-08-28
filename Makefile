@@ -108,11 +108,20 @@ check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs — runs all, agg
 	$(TOOLS) opengrep scan --config auto --error \
 	  --exclude=Training --exclude=training server/app web/src || fail=1; \
 	$(TOOLS) betterleaks git --no-banner || fail=1; \
-	$(APP) composer audit || fail=1; \
+	$(APP) composer audit --ignore-unreachable || fail=1; \
 	$(WEB) pnpm audit --audit-level=high || fail=1; \
 	exit $$fail
 
-check-e2e: ## Pest browser tests (Playwright)
+check-e2e: ## Pest browser tests — a placeholder until the first one is written
+	@if [ ! -d server/tests/Browser ]; then \
+	  echo "No browser tests yet, so there is nothing to run."; \
+	  echo; \
+	  echo "This target is deliberately a placeholder. Wiring it up means adding"; \
+	  echo "a browser plugin and a Playwright runtime the app container can reach,"; \
+	  echo "then a first test under server/tests/Browser. The README lists it as a"; \
+	  echo "candidate first task for the team."; \
+	  exit 0; \
+	fi; \
 	$(APP) ./vendor/bin/pest --group=browser
 
 .PHONY: help up down reset seed-big check check-php check-ui check-shared check-e2e
