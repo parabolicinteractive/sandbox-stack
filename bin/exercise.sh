@@ -75,6 +75,9 @@ usage() {
   cat <<'EOF'
 Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
 
+  00  TypeScript        A read, not a fix. Three pairs of the same function,
+                        written once in JS and once in TS, where the JS half
+                        ships a bug the TS half cannot express. Ten minutes.
   01  static analysis   Larastan + vue-tsc catch bugs without running code.
                         RED until you fix StockReport.php and priceReport.ts.
   02  logic bug         Types perfect, style clean, code wrong. Only the
@@ -102,10 +105,45 @@ EOF
 # A separate `case` rather than a fallthrough arm: `;;&` is bash 4, and macOS
 # still ships bash 3.2.
 case "${1:-}" in
-  0[1-6]) EXERCISE="$1" ;;
+  0[0-6]) EXERCISE="$1" ;;
 esac
 
 case "${1:-}" in
+
+  00)
+    # A read rather than a gate. Three of the six exercises touch TypeScript
+    # and the first one touches it immediately, so the argument for the tool
+    # belongs in front of them rather than as an aside inside 01.
+    banner "Trial 00: TypeScript, on trial"
+    cat <<'TXT'
+  Three pairs of files. Each pair is the SAME function written twice, once in
+  JavaScript and once in TypeScript, and in every pair the JavaScript version
+  ships a real bug the TypeScript version cannot express.
+
+  Open each .js and .ts side by side, in this order. Each adds one idea to the
+  one before it. Ten minutes for all three.
+
+    1  web/src/examples/reorder-threshold/
+       A typo makes the math NaN, and a purchase order goes out for
+       "NaN widgets". What TS adds: labels on parameters.
+
+    2  web/src/examples/api-response/
+       Reads meta.lastPage, gets undefined, and the Next button silently
+       never appears. What TS adds: one shape, declared once, reused.
+
+    3  web/src/examples/order-status/
+       A case reads 'canceled', the API says 'cancelled', and cancelled
+       orders quietly do nothing. What TS adds: a fixed set of values.
+
+  Every directory has a README naming the exact compiler error, and
+  web/src/examples/README.md states the counter-argument fairly. The verdict
+  on the tool is yours; the exercises that follow assume only that you have
+  seen it argue.
+TXT
+    banner "Trial 00: complete"
+    echo "Nothing to fix here. Next: pnpm run exercise -- N=01"
+    exit 0
+    ;;
 
   01)
     # Outcome-aware on purpose: each half is classified from its actual

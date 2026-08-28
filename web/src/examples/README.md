@@ -1,4 +1,4 @@
-# TypeScript, on trial
+# Trial 00: TypeScript, on trial
 
 Like every tool in this stack, TypeScript has to argue for itself. Here is its
 case, in three pairs of files.

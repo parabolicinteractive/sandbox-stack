@@ -19,6 +19,7 @@ terminal and your editor.
 
 | # | One line |
 |---|---|
+| 00 | TypeScript, on trial: three pairs of the same function, one JS and one TS, where the JS half ships a bug the TS half cannot express. A read, ten minutes |
 | 01 | A nullable deref (PHP) and a leaking `any` (TS): the tools find both before anything runs |
 | 02 | `>` where the business rule says `>=`: no gate catches it; only a test does. The case for TDD |
 | 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components: jscpd flags it, tests make the refactor safe |
@@ -26,8 +27,10 @@ terminal and your editor.
 | 05 | An injectable shell call and an `eval()`: every other gate passes them; only the security scanner objects |
 | 06 | A static that outlives the request under Octane: request one is correct, request two answers with request one's caller |
 
-Each lives in `server/app/Trials/<NN>-*` with its own README, and hands off to
-the next when you finish it.
+01 through 06 live in `server/app/Trials/<NN>-*`, each with its own README,
+and each hands off to the next when you finish it. 00 is a read rather than a
+fix, and it comes first because three of the six touch TypeScript and the very
+first one touches it immediately.
 
 ---
 
