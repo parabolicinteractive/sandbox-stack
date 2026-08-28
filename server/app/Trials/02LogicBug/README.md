@@ -1,6 +1,6 @@
 # Exercise 02: The bug no tool can see
 
-**Tools on trial:** Pest, and the deliberate absence of every other tool: Pint and Larastan pass this bug. This exercise is why the test framework is non-negotiable.
+**Tools on trial:** Pest, and the deliberate absence of every other tool: Pint and Larastan pass this bug. This exercise is the case for keeping the test framework, and it is the strongest one in the set.
 
 ## The lesson
 

@@ -22,6 +22,18 @@ pre-commit:
       root: "web/"
       glob: "src/**/*.{ts,vue}"
       run: docker compose exec -T web pnpm exec eslint {staged_files}
+    shipped:
+      # The trials have to reach a commit still broken. `make check` pins that
+      # too, but a sweep run afterwards cannot stop a commit that already
+      # happened, and committing a solved exercise is the exact accident these
+      # pins were written for. Only fires when a trial file is staged, so it
+      # costs nothing on an ordinary commit.
+      #
+      # Working through the trials and want to save your own progress? That is
+      # what `git commit --no-verify` is for, and saying so in the PR is the
+      # deal.
+      glob: "{server/app/Trials,web/src/trials}/**/*"
+      run: make check-shipped
     secrets:
       # Async validation stays OFF here (network calls kill the 5s budget).
       # `make check` runs the full history scan.

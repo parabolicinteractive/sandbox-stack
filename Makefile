@@ -40,6 +40,7 @@ COMPOSE_FILES = $(shell docker network inspect $(PROXY_NETWORK) >/dev/null 2>&1 
 # compose up` and `make up` on the same boot path instead of leaving the
 # former subtly broken.
 up: ## Start the whole bundle (adds .test hostnames when the Chronicle proxy is running)
+	@mkdir -p .gates
 	@$(FIRST_BOOT_NOTICE)
 	docker compose $(COMPOSE_FILES) up -d --build --wait
 
@@ -112,6 +113,12 @@ check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs: runs all, aggreg
 	$(WEB) pnpm audit --audit-level=high || fail=1; \
 	exit $$fail
 
+check-shipped: ## Assert the trials still ship broken (the pre-commit hook runs this)
+	@fail=0; \
+	$(APP) ./vendor/bin/pest tests/Feature/ShippedExercisesTest.php || fail=1; \
+	$(WEB) pnpm exec vitest run tests/shippedExercises.spec.ts || fail=1; \
+	exit $$fail
+
 check-e2e: ## Pest browser tests: a placeholder until the first one is written
 	@if [ ! -d server/tests/Browser ]; then \
 	  echo "No browser tests yet, so there is nothing to run."; \
@@ -124,7 +131,7 @@ check-e2e: ## Pest browser tests: a placeholder until the first one is written
 	fi; \
 	$(APP) ./vendor/bin/pest --group=browser
 
-.PHONY: help up down reset seed-big check check-php check-ui check-shared check-e2e
+.PHONY: help up down reset seed-big check check-php check-ui check-shared check-shipped check-e2e
 
 RUN ?= check
 
@@ -153,6 +160,13 @@ page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.
 trials: ## Where you are in the trials, and the next command to run
 	@./bin/trials.sh
 .PHONY: trials
+
+# `make excercise N=01` should not answer with "No rule to make target". A
+# mistyped target is the most likely reason anyone lands here, so answer with
+# the list they were reaching for.
+.DEFAULT:
+	@echo "There is no target named '$@'. The ones that exist:"; echo
+	@$(MAKE) --no-print-directory help
 
 exercise: ## Run one trials exercise's gate, e.g. `make exercise N=01`
 	./bin/exercise.sh $(N)

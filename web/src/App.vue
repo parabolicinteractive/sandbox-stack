@@ -33,7 +33,7 @@ const activeTab = ref<TabId>('table')
                         class="bg-brand size-2.5 rounded-full"
                         aria-hidden="true"
                     ></span>
-                    LB Starter
+                    Widget Orders
                     <span class="font-normal text-neutral-400"
                         >Widget Orders</span
                     >

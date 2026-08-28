@@ -5,7 +5,7 @@
 > <http://localhost:8081>). Skip it if you are working through these in one
 > sitting and come back.
 
-**Tools on trial:** Debugbar (watch the query count live) and Pest's expectsDatabaseQueryCount: plus offset-vs-cursor pagination as an API design decision.
+**Tools on trial:** Pest's `expectsDatabaseQueryCount`, plus offset-vs-cursor pagination as an API design decision.
 
 ## The lesson
 
@@ -18,13 +18,15 @@ this one is about the failure mode that survives being right: the code
 that is correct, reviewed, merged… and slow. You cannot see it in the
 response. You have to **count queries**.
 
-Two counters exist here:
+The counter that matters is **`expectsDatabaseQueryCount()`** in
+`tests/SlowOrdersTest.php`: the query count pinned in CI forever, which is what
+stops the regression from coming back.
 
-- **Debugbar's query panel** (dev containers only): open the endpoint in
-  the browser with the SPA running and watch the query list scroll.
-- **`expectsDatabaseQueryCount()`** in `tests/SlowOrdersTest.php`: the
-  same count, pinned in CI forever. That is the one that stops the
-  regression from coming back.
+Laravel Debugbar is installed, and it is worth knowing that it cannot help you
+here. Debugbar injects its panel into HTML responses. This endpoint returns
+JSON to a Vue SPA, so there is no page for it to attach to and no query panel
+to watch. That is not a bug in Debugbar; it is a tool for a kind of app this
+one is not.
 
 ## Run it
 
@@ -81,12 +83,23 @@ Query *count* is only half the story: this endpoint also paginates with
 pnpm run seed:big     # BigOrderSeeder: ~500k order lines
 ```
 
-then compare in Debugbar's query panel (or with `curl -w '%{time_total}'`):
+then time a shallow page against a deep one. The seed makes 50,000 orders at
+ten per page, so 5,000 pages exist and the deep page has to be inside that:
 
+```sh
+for p in 1 4500; do
+  curl -s -o /dev/null -w "page=$p  %{time_total}s\n" \
+    -H 'Accept: application/json' \
+    "http://localhost:8081/api/trials/slow-orders?page=$p"
+done
 ```
-GET /api/trials/slow-orders?page=1
-GET /api/trials/slow-orders?page=40000
-```
+
+Measured on this stack: page 1 around 0.14s, page 4500 around 0.17s. Roughly a
+quarter slower, which is real but not a horror story at this size. Ask for a
+page past the end (`page=40000`) and it returns instantly with zero rows,
+because there is nothing to count through. That is worth doing once, precisely
+so the number does not fool you: a fast response there means the query found
+nothing, not that OFFSET got cheap.
 
 Postgres executes a deep OFFSET by producing and **throwing away** every
 earlier row: page 1 in milliseconds, deep pages in the hundreds of
