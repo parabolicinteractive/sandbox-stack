@@ -11,6 +11,11 @@ The universal command, bindable in any editor:
 pnpm run fix     # Pint (writes), ESLint --fix, Prettier --write
 ```
 
+All three run inside the containers that own them, so the stack has to be up.
+That is deliberate: the formatter that rewrites your file is then the same
+version and configuration as the one the pre-commit hook and `make check` judge
+it with, rather than whatever your machine happens to have installed.
+
 ## VS Code / Cursor — zero setup
 
 `.vscode/settings.json` and `.editorconfig` are committed. Install the

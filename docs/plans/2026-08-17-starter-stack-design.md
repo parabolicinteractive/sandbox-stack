@@ -407,8 +407,10 @@ Found during implementation, recorded so the doc stays the source of truth:
   image; composer installs use `--ignore-platform-req=ext-pcntl`).
 
 - **Built 2026-08-18, all gates verified green.** Further deviations found while
-  building: Opengrep has no Docker image — provisioned from signed release binaries via a
-  pinned Makefile target; Betterleaks scans *history*, so the deliberate compose/.env dev
+  building: Opengrep publishes signed release binaries rather than a Docker image, and the
+  musllinux build is the one that runs on Alpine — both scanners are baked into the `tools`
+  image at build time, so no gate depends on a host install or on GitHub being reachable;
+  Betterleaks scans *history*, so the deliberate compose/.env dev
   password needs a `.betterleaks.toml` allowlist (scoped to that exact line shape), and its
   entropy thresholds mean low-entropy test keys pass — verify gates with realistic secrets;
   compose must NOT inject app config as env vars (they override phpunit's test env and point
@@ -497,10 +499,13 @@ than converted from this repo.
    dependencies structurally impossible — the filesystem-level twin of what
    composer-dependency-analyser catches on the PHP side.
 9. **Hostname routing through Traefik — landed 2026-08-26.** `compose.proxy.yaml` is an
-   opt-in overlay carrying the Traefik labels and the shared `reverse-proxy` network;
-   `make up-proxy` boots it. It is a separate file because compose aborts an `up` when a
-   network marked external is absent, which would make every clone depend on the Chronicle
-   proxy stack. The base bundle still publishes 8081 and references no shared network.
+   overlay carrying the Traefik labels and the shared `reverse-proxy` network. `make up`
+   layers it on when that network exists and skips it when it does not, so one command
+   serves both audiences and neither has a second thing to remember. It stays a separate
+   file because compose aborts an `up` when a network marked external is absent, which
+   would make every clone depend on the Chronicle proxy stack. The network is declared
+   external precisely so this project can only ever join one the proxy created, never make
+   one. The base bundle still publishes 8081 and references no shared network.
    The overlay also publishes `horizon.`, `mailpit.` and `gates.` subdomains, following the
    `<service>.<project>.test` convention the reverse proxy documents. Horizon and the gate
    viewer are paths on the app rather than services, so those hosts route to the same

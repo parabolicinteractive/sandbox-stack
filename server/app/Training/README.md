@@ -1,6 +1,6 @@
 # Training exercises
 
-Four numbered exercises, one lesson each, in the order the team should run
+Six numbered exercises, one lesson each, in the order the team should run
 them. Every exercise directory has its own `README.md` with the lesson, the
 command, the exact failure you should see, and the fix.
 
@@ -10,12 +10,18 @@ command, the exact failure you should see, and the fix.
 | 02 | `02LogicBug/` | No tool catches a wrong `>` — only a test does. The case for TDD |
 | 03 | `03NonDry/` (+ `web/src/training/03-non-dry/`) | Copy-paste debt on both stacks; refactor safely under green tests |
 | 04 | `04NPlusOne/` | Correct is not fast: the N+1 query explosion, and offset vs cursor |
+| 05 | `05Security/` (+ `web/src/training/05-security/`) | An injectable shell call and an `eval()`: every other gate passes them |
+| 06 | `06StateLeak/` | State that outlives the request under Octane worker mode |
 
 Run an exercise's own gate with:
 
 ```sh
 pnpm run exercise -- N=01        # or: bin/exercise.sh 01
 ```
+
+The stack has to be up. Every exercise is graded by the containers that serve
+and check the app — the same PHP, the same TypeScript, the same scanner — so a
+green verdict here means the same thing a green `make check` does.
 
 ## House rules for this tree
 

@@ -20,11 +20,16 @@ its dashboard page and Mailpit on its empty inbox.
 docker compose ps
 ```
 
-**Say:** seven services, one command, one collapsible group in Docker Desktop. Point at
+**Say:** eight services, one command, one collapsible group in Docker Desktop. Point at
 `horizon` and `app` being separate containers — "the queue worker is a different process on
 purpose; you're about to see why."
 
-**Audience sees:** 7 services, all `running`.
+Run `docker compose ps -a` if anyone asks about the ninth: `init` shows `Exited (0)`. It is
+the boot sequence — config, dependencies, migrations, seed data — and it is a container
+that runs to completion rather than a script on your laptop, which is why `docker compose
+up` on its own reaches the same state this did.
+
+**Audience sees:** 8 services `running`, and `init` exited cleanly.
 
 ## 2. Async made visible — 5 min
 
@@ -50,7 +55,7 @@ Optional aside — validation is the first gate a request meets. Send `sku` inst
 curl -s -X POST http://localhost:8081/api/orders \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
-  -d '{"customer_email": "demo@example.com", "lines": [{"sku": "WID-0001", "quantity": 3}]}' | python3 -m json.tool
+  -d '{"customer_email": "demo@example.com", "lines": [{"sku": "WID-0001", "quantity": 3}]}'
 ```
 
 A clean 422 names the exact field and its array position (`lines.0.widget_id`) — no
@@ -98,7 +103,7 @@ Clean up on screen so nobody copies the key:
 git reset HEAD oops.txt && rm oops.txt
 ```
 
-## 4. Exercises 01 → 04 — 8 min (about 2 each)
+## 4. Exercises 01 → 06 — 8 min (skim 05 and 06 if the clock is tight)
 
 ```sh
 pnpm run exercise -- N=01
@@ -135,6 +140,25 @@ the `OFFSET` penalty here measures ~25% (roughly 20ms → 25ms by page 3000); th
 5ms-to-800ms horror stories are real but need millions of rows. The mechanism is what
 matters — Postgres scans and discards every prior row, so the cost *grows with depth*
 while cursor pagination stays flat at the price of page numbers. Tradeoff, not a fix.
+
+```sh
+pnpm run exercise -- N=05
+```
+
+**Talking point:** an injectable `shell_exec` and an `eval()`. Pint formats them, Larastan
+types them, the tests pass — every other gate in this repo waves both through. Only the
+security scanner objects. Beat 3 already showed the other half of this exercise, so if the
+room saw the credential get blocked, this is the thirty-second version.
+
+```sh
+pnpm run exercise -- N=06
+```
+
+**Talking point:** the one that only exists because of how we serve the app. A static
+outlives the request that set it, so request one is correct and request two answers with
+request one's caller. Under php-fpm this was genuinely harmless — the process died and took
+the static with it. Worker mode keeps it alive. "This is the bug class you inherit the day
+you make things fast, and no linter in the table above can see it."
 
 ## 5. Finale — 2 min
 

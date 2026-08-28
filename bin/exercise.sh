@@ -61,11 +61,11 @@ Usage: pnpm run exercise -- N=<number>    (or: bin/exercise.sh <number>)
   03  non-DRY           jscpd lists the planted clones (PHP and Vue); the
                         tests are GREEN and must STAY green while you
                         extract the duplication. Done when jscpd is quiet.
-  05  security        Opengrep finds an injectable shell call and an eval();
-                        Betterleaks refuses a planted credential. RED until
-                        both dangerous calls are gone.
   04  N+1 queries       The endpoint is correct and slow. RED until one
                         ->with('lines.widget') makes the query count flat.
+  05  security          Opengrep finds an injectable shell call and an eval();
+                        Betterleaks refuses a planted credential. RED until
+                        both dangerous calls are gone.
   06  state leak        Passes on the first request, fails on the second.
                         Worker mode keeps the process alive, so a static
                         outlives the request that set it. RED until the
