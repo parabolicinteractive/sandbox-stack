@@ -9,7 +9,6 @@
   "scripts": {
     "prepare": "lefthook install",
     "up": "make up",
-    "up:proxy": "make up-proxy",
     "down": "make down",
     "check": "make check",
     "check:php": "make check-php",

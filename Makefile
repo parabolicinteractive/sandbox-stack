@@ -17,17 +17,31 @@ TOOLS = docker compose exec -T tools
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
+# The one name this project and the Chronicle proxy agree on. Label-based
+# routing has no way around it: a container cannot be routed without declaring
+# the network it joins. It is the whole contract in both directions — the proxy
+# names no project, and this names nothing of the proxy but the network and its
+# two label namespaces. Must match the network compose.proxy.yaml declares.
+PROXY_NETWORK = reverse-proxy
+
+# The hostname overlay is layered on only when that network already exists.
+# reverse-proxy/ creates it and nothing else does, so this joins one that is
+# already up and never makes one — which is also why compose.proxy.yaml marks
+# it `external: true`, a hard failure when absent rather than a silent create.
+#
+# One `up` therefore serves both audiences. Run the Chronicle proxy and the
+# .test hostnames appear; run without it and the published ports are the whole
+# story. The ports work either way, because the overlay only ever adds.
+COMPOSE_FILES = $(shell docker network inspect $(PROXY_NETWORK) >/dev/null 2>&1 \
+	&& echo "-f compose.yaml -f compose.proxy.yaml")
+
 # Configuration, dependencies, migrations and seed data are the `init`
 # service's job, not this target's — see compose.yaml. That keeps `docker
 # compose up` and `make up` on the same boot path instead of leaving the
 # former subtly broken.
-up: ## Start the whole bundle
+up: ## Start the whole bundle (adds .test hostnames when the Chronicle proxy is running)
 	@$(FIRST_BOOT_NOTICE)
-	docker compose up -d --build --wait
-
-up-proxy: ## Start the bundle and route sandbox-stack.test through the Chronicle reverse proxy
-	@$(FIRST_BOOT_NOTICE)
-	docker compose -f compose.yaml -f compose.proxy.yaml up -d --build --wait
+	docker compose $(COMPOSE_FILES) up -d --build --wait
 
 # First boot installs dependencies and seeds half a million rows inside the
 # init container, which is detached, so the terminal sits still for a few
@@ -35,7 +49,7 @@ up-proxy: ## Start the bundle and route sandbox-stack.test through the Chronicle
 FIRST_BOOT_NOTICE = echo "Booting. First run installs dependencies and seeds ~500k rows — several minutes, and quiet. Watch it with: docker compose logs -f init"
 
 down: ## Stop containers (data survives)
-	docker compose down
+	docker compose $(COMPOSE_FILES) down
 
 reset: ## DESTROY the database volume and start fresh — asks first
 	@printf "This deletes pgdata (all local data). Type yes to continue: " && read a && [ "$$a" = yes ]
@@ -101,7 +115,7 @@ check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs — runs all, agg
 check-e2e: ## Pest browser tests (Playwright)
 	$(APP) ./vendor/bin/pest --group=browser
 
-.PHONY: help up up-proxy down reset seed-big check check-php check-ui check-shared check-e2e
+.PHONY: help up down reset seed-big check check-php check-ui check-shared check-e2e
 
 RUN ?= check
 page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.g. `make page RUN="exercise N=02"`)

@@ -48,12 +48,10 @@ you enter it.
 
 ### Optional: a hostname instead of a port
 
-Machines running the Chronicle reverse proxy can reach the same bundle at
-`http://sandbox-stack.test`, HMR included:
-
-```sh
-pnpm run up:proxy
-```
+Machines running the Chronicle reverse proxy also reach the same bundle at
+`http://sandbox-stack.test`, HMR included. There is nothing extra to run:
+`pnpm run up` looks for the shared `reverse-proxy` network and layers the
+hostname routing on when it finds one.
 
 | URL | What |
 |---|---|
@@ -67,8 +65,14 @@ pnpm run up:proxy
 That layers `compose.proxy.yaml` onto the base file, joining the shared
 `reverse-proxy` network and adding Traefik routing labels. The proxy stack must be
 running first, since it is what creates that network and answers DNS for `.test`.
-One dnsmasq rule answers every name under `.test` at any depth, so the subdomains
-need no DNS entry of their own.
+This project only ever joins that network and never creates it, which is why the
+overlay declares it `external: true`. One dnsmasq rule answers every name under
+`.test` at any depth, so the subdomains need no DNS entry of their own.
+
+Both routes are live at once. The overlay only adds, so the published ports
+keep working for anyone who ignores the proxy entirely, on the same running
+containers. Hot reload follows whichever address the browser used, rather than
+being pinned to one of them.
 
 Horizon and the gate viewer are paths on the Laravel app rather than servers of
 their own, so their subdomains route to the same container and redirect the root
@@ -76,8 +80,8 @@ to the right path. The prefix is deliberately not rewritten away: Horizon builds
 its own asset and API URLs from `Horizon::path()`, and stripping `/horizon` here
 would make the dashboard request `/horizon/horizon/api` and 404.
 
-Ports 8081, 8025, 8082 and 55432 keep working either way, so nothing above depends
-on this.
+Nothing above depends on the proxy: without it, `pnpm run up` boots the same
+bundle on the ports listed earlier and simply adds no hostnames.
 The database is not routed by Traefik, because Postgres carries no hostname a proxy
 can read. It registers with the proxy stack's pgbouncer instead, through one label on
 the `db` service.
@@ -176,8 +180,7 @@ Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-se
 
 ```sh
 pnpm install                # host-side tools: lefthook (git hook) + jscpd
-pnpm run up / down          # bundle lifecycle
-pnpm run up:proxy           # same bundle, plus sandbox-stack.test through Traefik
+pnpm run up / down          # bundle lifecycle (adds .test hostnames if the proxy is up)
 pnpm run check              # the full sweep
 pnpm run page               # the sweep, mirrored to localhost:8081/gates
 pnpm run exercise -- N=02   # any training exercise

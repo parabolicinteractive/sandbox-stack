@@ -109,13 +109,18 @@ services:
 
   web:
     environment:
-      # The HMR websocket URL is built for the BROWSER, which now reaches Vite
-      # through Traefik on port 80 rather than 5173 directly. web/vite.config.ts
-      # documents what each of these does.
-      VITE_ALLOWED_HOSTS: sandbox-stack.test
-      VITE_HMR_HOST: sandbox-stack.test
-      VITE_HMR_PROTOCOL: ws
-      VITE_HMR_CLIENT_PORT: "80"
+      # Vite rejects unrecognised Host headers, so the proxied hostname has to
+      # be listed or the page is simply blank. localhost is listed alongside it
+      # because naming any host replaces Vite's default allowance rather than
+      # extending it.
+      #
+      # VITE_HMR_* stays unset on purpose. Pinning the websocket to
+      # sandbox-stack.test:80 would serve that hostname and silently break hot
+      # reload for anyone on localhost:8081 — and both are reachable at the
+      # same time. Left unset, Vite builds the websocket URL from the browser's
+      # own location, so each audience gets a URL that resolves for them. Port
+      # 5173 is published, and .test resolves to 127.0.0.1, so both reach Vite.
+      VITE_ALLOWED_HOSTS: sandbox-stack.test,localhost,127.0.0.1
 
 networks:
   reverse-proxy:
