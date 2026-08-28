@@ -336,13 +336,20 @@ instead. The cost is that cursor pagination cannot show page numbers or a total 
 
 ## Agent integration
 
-- `pestphp/pest-plugin-agent` — `pest --agent='<php snippet>'` runs a snippet inside the
-  booted test environment with factories, `RefreshDatabase`, and Laravel fakes live.
-- `fallow-mcp` in `.mcp.json`, plus `fallow guard <file>` so an agent can ask which boundary
-  rules apply before editing.
-- **Laravel Boost** to install house guidelines and skills into the repo.
-- **Chrome DevTools MCP** in `.mcp.json` — Core Web Vitals and performance profiling.
-  Complements Playwright (functional) rather than replacing it.
+None. This stack ships no agent tooling, and that is a decision rather than an omission.
+
+The subject here is quality gates and the exercises that argue for them. Agent tooling is
+a separate question with its own disagreements, and bundling it into the training stack
+puts an unrelated argument in front of the one being made. A team that has not agreed on
+agents yet should not have to litigate that to evaluate Pint.
+
+Removed accordingly: `pestphp/pest-plugin-agent`, `laravel/pao` and its `agent-detector`
+dependency (both arrived with the Laravel skeleton rather than by choice), and the
+`.mcp.json` carrying `fallow-mcp` and Chrome DevTools MCP. Laravel Boost was never
+installed.
+
+`fallow guard <file>` still exists as a Fallow subcommand for anyone who wants it; nothing
+in the repo calls it. The question belongs to the real local brand stack.
 
 ## Maintenance audit — 2026-08-18
 

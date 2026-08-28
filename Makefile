@@ -10,28 +10,7 @@ SHELL := /bin/bash
 # The exceptions are deliberate and documented in the README: jscpd and
 # lefthook run on the host, because both arrive with the `pnpm install` a
 # developer already runs, and git executes hooks host-side by definition.
-
-# laravel/pao reshapes PHPStan and Pest output into structured JSON when it
-# detects an agent, which is a genuine convenience for anyone driving this
-# through one. It reads environment variables that exist on the HOST, and every
-# gate runs in a container, so the signal reaches nothing unless it is
-# forwarded. That is why the package looked inert.
-#
-# One derived value crosses the boundary and never the raw variables:
-# agent-detector treats AI_AGENT as its vendor-neutral hook and checks it
-# first, and some of the vendor variables it would otherwise read are
-# credentials (COPILOT_GITHUB_TOKEN) that have no business inside a container.
-# The list mirrors AgentDetector::AGENT_ENV_VARS; a newer agent that is missing
-# from it simply gets the human output, which is the safe way to be wrong.
-AGENT_VARS = CLAUDECODE CLAUDE_CODE CURSOR_AGENT GEMINI_CLI CODEX_SANDBOX \
-             CODEX_CI CODEX_THREAD_ID AUGMENT_AGENT OPENCODE OPENCODE_CLIENT \
-             AMP_CURRENT_THREAD_ID REPL_ID COPILOT_MODEL COPILOT_ALLOW_ALL \
-             COPILOT_GITHUB_TOKEN COPILOT_CLI ANTIGRAVITY_AGENT \
-             PI_CODING_AGENT KIRO_AGENT_PATH
-AI_AGENT ?= $(if $(strip $(foreach v,$(AGENT_VARS),$($(v)))),agent,)
-AGENT_ENV = $(if $(AI_AGENT),-e AI_AGENT=$(AI_AGENT),)
-
-APP   = docker compose exec $(AGENT_ENV) app
+APP   = docker compose exec app
 WEB   = docker compose exec -T web
 TOOLS = docker compose exec -T tools
 
