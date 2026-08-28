@@ -81,6 +81,11 @@ export interface Order {
  * away 6000 rows first. Cheap on page 1, hundreds of ms deep in a big table.
  * The API-side controller comment has the numbers; `CursorPaginated` below is
  * the alternative.
+ *
+ * `<T>` is a type parameter: the envelope is declared once here with a hole
+ * where the payload goes, so `Paginated<Order>` and `Paginated<Widget>` are
+ * both checked without a second interface. src/examples/api-response walks
+ * through that with a JavaScript twin beside it.
  */
 export interface Paginated<T> {
     data: T[]
