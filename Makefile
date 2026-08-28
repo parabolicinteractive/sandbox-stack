@@ -2,25 +2,37 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-APP  = docker compose exec app
-SPA  = cd web &&
+# Every gate runs inside a container. APP carries the PHP tooling (composer
+# installed it), WEB carries the JS tooling (pnpm installed it, into the
+# container's own node_modules volume), and TOOLS carries the two scanners that
+# ship as standalone binaries rather than as a composer or pnpm package.
+#
+# The exceptions are deliberate and documented in the README: jscpd and
+# lefthook run on the host, because both arrive with the `pnpm install` a
+# developer already runs, and git executes hooks host-side by definition.
+APP   = docker compose exec app
+WEB   = docker compose exec -T web
+TOOLS = docker compose exec -T tools
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
+# Configuration, dependencies, migrations and seed data are the `init`
+# service's job, not this target's — see compose.yaml. That keeps `docker
+# compose up` and `make up` on the same boot path instead of leaving the
+# former subtly broken.
 up: ## Start the whole bundle
-	docker compose up -d --build
-	$(MAKE) provision
+	@$(FIRST_BOOT_NOTICE)
+	docker compose up -d --build --wait
 
 up-proxy: ## Start the bundle and route sandbox-stack.test through the Chronicle reverse proxy
-	docker compose -f compose.yaml -f compose.proxy.yaml up -d --build
-	$(MAKE) provision
+	@$(FIRST_BOOT_NOTICE)
+	docker compose -f compose.yaml -f compose.proxy.yaml up -d --build --wait
 
-# Post-boot steps, shared by both entry points above. No ## so `make help`
-# lists intentions rather than internals.
-provision:
-	$(APP) composer install
-	$(APP) php artisan migrate --force
+# First boot installs dependencies and seeds half a million rows inside the
+# init container, which is detached, so the terminal sits still for a few
+# minutes with nothing to show. Say so rather than letting it read as a hang.
+FIRST_BOOT_NOTICE = echo "Booting. First run installs dependencies and seeds ~500k rows — several minutes, and quiet. Watch it with: docker compose logs -f init"
 
 down: ## Stop containers (data survives)
 	docker compose down
@@ -30,8 +42,8 @@ reset: ## DESTROY the database volume and start fresh — asks first
 	docker compose down -v
 	$(MAKE) up
 
-seed-big: ## Seed ~500k order lines for the pagination exercise
-	$(APP) php artisan db:seed --class=BigOrderSeeder --force
+seed-big: ## Rebuild the ~500k-row exercise-04 dataset from scratch (truncates orders first)
+	docker compose exec -e BIG_SEED_FRESH=1 app php artisan db:seed --class=BigOrderSeeder --force
 
 # ---------- quality gates ----------
 
@@ -51,7 +63,7 @@ check: ## Everything below, full tree — runs ALL gates and aggregates (red-fir
 	$(MAKE) check-ui || fail=1; \
 	$(MAKE) check-shared || fail=1; \
 	if [ $$fail -eq 0 ]; then echo; echo "✓ ALL GATES GREEN — this is the definition of done."; \
-	else echo; echo "✗ Gates are red. That is the starting state of this workshop: run 'pnpm run exercise -- N=01' and start turning them."; fi; \
+	else echo; echo "✗ Gates are red. Read the whole report above: every gate ran, so this is the full damage, not the first wall."; fi; \
 	exit $$fail
 
 check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest — runs all, aggregates
@@ -65,30 +77,31 @@ check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest — runs all,
 
 check-ui: ## Prettier, ESLint, vue-tsc, Fallow, Vitest — runs all, aggregates
 	@fail=0; \
-	(cd web && pnpm exec prettier --check src) || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
-	(cd web && pnpm exec eslint src) || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
-	(cd web && pnpm exec vue-tsc -b tsconfig.app.json) || fail=1; \
-	(cd web && pnpm exec fallow dead-code) || fail=1; \
-	(cd web && pnpm exec vitest run) || fail=1; \
+	$(WEB) pnpm exec prettier --check src || { echo "Style drift — 'pnpm run fix' applies all of these automatically."; fail=1; }; \
+	$(WEB) pnpm exec eslint src || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
+	$(WEB) pnpm exec vue-tsc -b tsconfig.app.json || fail=1; \
+	$(WEB) pnpm exec fallow dead-code || fail=1; \
+	$(WEB) pnpm exec vitest run || fail=1; \
 	exit $$fail
 
-check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs
-	@out=$$(pnpm exec jscpd server/app web/src 2>&1); rc=$$?; \
+check-shared: ## jscpd, Opengrep, Betterleaks, dependency CVEs — runs all, aggregates
+	@fail=0; \
+	out=$$(pnpm exec jscpd server/app web/src 2>&1); rc=$$?; \
 	if [ $$rc -eq 0 ]; then \
 	  printf '%s\n' "$$out" | grep 'Total:' | sed $$'s/\x1b\[31m/\x1b\[32m/g'; \
 	  echo "✓ jscpd PASS — duplication under the 2% threshold (the small baseline is documented in the README)"; \
-	else printf '%s\n' "$$out"; fi; exit $$rc
-	$(MAKE) bin/opengrep
-	./bin/opengrep scan --config auto --error \
-	  --exclude=Training --exclude=training server/app web/src
-	betterleaks git --no-banner
-	$(APP) composer audit
-	$(WEB) pnpm audit --audit-level=high
+	else printf '%s\n' "$$out"; fail=1; fi; \
+	$(TOOLS) opengrep scan --config auto --error \
+	  --exclude=Training --exclude=training server/app web/src || fail=1; \
+	$(TOOLS) betterleaks git --no-banner || fail=1; \
+	$(APP) composer audit || fail=1; \
+	$(WEB) pnpm audit --audit-level=high || fail=1; \
+	exit $$fail
 
 check-e2e: ## Pest browser tests (Playwright)
 	$(APP) ./vendor/bin/pest --group=browser
 
-.PHONY: help up up-proxy provision down reset seed-big check check-php check-ui check-shared check-e2e
+.PHONY: help up up-proxy down reset seed-big check check-php check-ui check-shared check-e2e
 
 RUN ?= check
 page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.g. `make page RUN="exercise N=02"`)
@@ -101,17 +114,3 @@ page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.
 exercise: ## Run one training exercise's gate, e.g. `make exercise N=01`
 	./bin/exercise.sh $(N)
 .PHONY: exercise
-
-# Opengrep ships signed static binaries, not a Docker image. Pinned version;
-# bump deliberately. Binary lands in bin/ (gitignored).
-OPENGREP_VERSION = v1.27.1
-UNAME_S := $(shell uname -s)
-UNAME_M := $(shell uname -m)
-ifeq ($(UNAME_S),Darwin)
-  OPENGREP_ASSET = opengrep_osx_$(if $(filter arm64,$(UNAME_M)),arm64,x86)
-else
-  OPENGREP_ASSET = opengrep_manylinux_$(if $(filter aarch64 arm64,$(UNAME_M)),aarch64,x86)
-endif
-bin/opengrep:
-	curl -fsSL -o $@ https://github.com/opengrep/opengrep/releases/download/$(OPENGREP_VERSION)/$(OPENGREP_ASSET)
-	chmod +x $@

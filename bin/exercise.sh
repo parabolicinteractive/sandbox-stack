@@ -10,9 +10,12 @@
 #   pnpm run exercise -- N=01        # or directly: bin/exercise.sh 01
 #
 # Every path below is absolute (derived from this script's location), so it
-# works from any working directory. PHP runs inside docker on purpose — the
-# host PHP is not the project's PHP, and the container is the same for every
-# machine on the team.
+# works from any working directory. Every tool runs inside the running stack,
+# never on the host: an exercise has to be graded by the same PHP, the same
+# TypeScript and the same scanner that serve and check the app, or a green
+# verdict here means nothing about a green verdict in `make check`.
+#
+# The stack must therefore be up. `make up` first.
 
 set -u
 
@@ -23,11 +26,25 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SERVER="$ROOT/server"
 WEB="$ROOT/web"
 
-# One definition of "run PHP for this repo". composer:2 ships a modern PHP
-# CLI; the server tree (vendor included) is bind-mounted read-write.
+COMPOSE=(docker compose -f "$ROOT/compose.yaml")
+
+# One definition of "run PHP for this repo": the app container, which is the
+# PHP that actually serves the app, with vendor already installed.
 php_in_docker() {
-  docker run --rm -v "$SERVER:/var/www/server" -w /var/www/server composer:2 php "$@"
+  "${COMPOSE[@]}" exec -T app php "$@"
 }
+
+# The SPA's toolchain, in the container that owns its node_modules.
+web_exec() {
+  "${COMPOSE[@]}" exec -T web "$@"
+}
+
+if ! "${COMPOSE[@]}" ps --status running --services 2>/dev/null | grep -q '^app$'; then
+  echo "The stack is not running. Start it first:" >&2
+  echo >&2
+  echo "    make up" >&2
+  exit 69
+fi
 
 banner() {
   printf '\n\033[1m== %s ==\033[0m\n' "$1"
@@ -85,7 +102,7 @@ case "${1:-}" in
     fi
 
     banner "Exercise 01b: vue-tsc on web/src/training/01-static-analysis"
-    ts_out=$(cd "$WEB" && pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
+    ts_out=$(web_exec pnpm exec vue-tsc -p src/training/01-static-analysis --noEmit 2>&1); ts_rc=$?
     printf '%s\n' "$ts_out"
     ts_designed=$(printf '%s' "$ts_out" | grep -c 'TS7006\|TS2345')
     if [ "$ts_rc" -eq 0 ]; then
@@ -141,7 +158,7 @@ case "${1:-}" in
 
     if [ "$php_left" -gt 0 ] || [ "$vue_left" -gt 0 ]; then
       banner "Exercise 03a: the clone report (jscpd over the pasted state)"
-      (cd "$WEB" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
+      (cd "$ROOT" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
           "$php_file" "$WEB"/src/training/03-non-dry/*.vue 2>&1) | green
     else
       banner "Exercise 03a: clone report skipped"
@@ -196,7 +213,9 @@ case "${1:-}" in
     left=$(( $(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true) + $(grep -c -- '// --- DELETE FROM HERE' "$ts_file" || true) ))
 
     banner "Exercise 05a: Opengrep on the two planted files (expect 2 findings)"
-    sec_out=$("$ROOT/bin/opengrep" scan --config auto "$php_file" "$ts_file" 2>&1); sec_rc=$?
+    sec_out=$("${COMPOSE[@]}" exec -T tools opengrep scan --config auto \
+      server/app/Training/05Security/ReportExporter.php \
+      web/src/training/05-security/pluginRunner.ts 2>&1); sec_rc=$?
     printf '%s\n' "$sec_out" | grep -E "❯❯❱|❯❱|Code Finding|findings|^ +[0-9]+┆" | head -20
     findings=$(printf '%s' "$sec_out" | grep -oE "[0-9]+ findings" | grep -oE "^[0-9]+" || echo 0)
 

@@ -4,11 +4,33 @@ A containerized Laravel 13 + Vue 3 starter whose real product is the quality gat
 commit is linted, scanned, and tested before it lands, and the exercises teach you why.
 The widget-orders domain is a deliberately generic sample — delete it when real work begins.
 
+## What you need on your machine
+
+Four things, and this is the whole list:
+
+| Tool | Why |
+|---|---|
+| Docker | Runs the bundle |
+| Git | Clones this, and runs the pre-commit hook |
+| Make | The command runner every target below goes through |
+| Node + pnpm | Installs the two host-side tools: lefthook (git executes hooks host-side, so it cannot live in a container) and jscpd |
+
+Everything else runs in a container and is nobody's install problem: PHP,
+Composer, Pint, Larastan, Pest, PhpMetrics, Prettier, ESLint, `vue-tsc`,
+Fallow, Vitest, Betterleaks and Opengrep. No scanner, formatter, type checker
+or interpreter is ever read from your host.
+
 ## Quickstart
 
 ```sh
+pnpm install     # lefthook + jscpd, and installs the git hook
 pnpm run up
 ```
+
+First boot installs dependencies and seeds ~500,000 rows inside the `init`
+container. It takes a few minutes and prints nothing while it works;
+`docker compose logs -f init` shows the detail. Later boots are quick, because
+every step of it is idempotent.
 
 | URL | What |
 |---|---|
@@ -16,11 +38,13 @@ pnpm run up
 | http://localhost:8081/horizon | Horizon — watch queued jobs get picked up |
 | http://localhost:8025 | Mailpit — every email the app sends lands here |
 | http://localhost:8082 | pgweb — browse the database in a browser, no client to install |
-| `localhost:5432` | Postgres, for an external database client. See below |
+| `localhost:55432` | Postgres, for an external database client. See below |
 | http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
-`make help` lists everything else. The bundle is self-contained: it needs nothing
-installed beyond Docker, and it publishes its own port.
+`make help` lists everything else. `docker compose up` works too, and reaches
+the same configured, migrated, seeded state: the boot sequence lives in
+`compose.yaml` rather than in the Makefile, so there is one boot path however
+you enter it.
 
 ### Optional: a hostname instead of a port
 
@@ -52,7 +76,7 @@ to the right path. The prefix is deliberately not rewritten away: Horizon builds
 its own asset and API URLs from `Horizon::path()`, and stripping `/horizon` here
 would make the dashboard request `/horizon/horizon/api` and 404.
 
-Ports 8081, 8025, 8082 and 5432 keep working either way, so nothing above depends
+Ports 8081, 8025, 8082 and 55432 keep working either way, so nothing above depends
 on this.
 The database is not routed by Traefik, because Postgres carries no hostname a proxy
 can read. It registers with the proxy stack's pgbouncer instead, through one label on
@@ -63,18 +87,20 @@ the `db` service.
 TablePlus, DBeaver, DataGrip and psql all work. Two routes, both valid at the
 same time.
 
-**Without the reverse proxy.** The bundle publishes Postgres on the default
-port:
+**Without the reverse proxy.** The bundle publishes Postgres directly:
 
 | Field | Value |
 |---|---|
 | Host | `localhost` |
-| Port | `5432` |
+| Port | `55432` |
 | User | `sandbox_stack` |
 | Password | `secret` |
 | Database | `sandbox_stack` |
 
-Stop any Postgres running on the host first. Both cannot hold 5432.
+The published port is deliberately not 5432. A Postgres already installed on
+your machine holds that one, and nothing here asks you to stop it. Set
+`DB_PUBLIC_PORT` in a `.env` beside `compose.yaml` to move it, including back
+to 5432 on a machine where nothing else wants it.
 
 **With the reverse proxy.** The proxy stack routes by database name, so one
 saved connection reaches every Chronicle project that is running:
@@ -149,13 +175,17 @@ Two speeds: **pre-commit** (the bolded four, staged files only, parallel, sub-se
 `make help` lists everything; every target also has a pnpm alias:
 
 ```sh
+pnpm install                # host-side tools: lefthook (git hook) + jscpd
 pnpm run up / down          # bundle lifecycle
 pnpm run up:proxy           # same bundle, plus sandbox-stack.test through Traefik
 pnpm run check              # the full sweep
 pnpm run page               # the sweep, mirrored to localhost:8081/gates
 pnpm run exercise -- N=02   # any training exercise
-pnpm run seed:big           # 500k rows for exercise 04
+pnpm run seed:big           # rebuild exercise 04's 500k rows from scratch
 ```
+
+Booting already seeds those 500k rows, so `seed:big` is for putting the dataset
+back the way it started after an exercise has churned it.
 
 ## The rules
 
@@ -192,6 +222,7 @@ its own README.
 ```
 server/     Laravel API — Domain / Application / Http layering, enforced by a Pest arch test
 web/     Vue 3 + TypeScript SPA — Vite, Tailwind v4, TanStack Table + Query
-docker/  Images and Caddyfile for the 6-service compose bundle
+docker/  Images and Caddyfile for the compose bundle (app, init, web, db,
+         valkey, horizon, pgweb, mailpit, tools)
 bin/     Helper scripts (exercise runner, etc.)
 ```

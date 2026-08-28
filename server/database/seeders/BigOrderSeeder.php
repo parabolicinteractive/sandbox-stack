@@ -10,9 +10,19 @@ use Illuminate\Support\Facades\DB;
  * lines. Enough rows that `OFFSET 490000` visibly hurts and an N+1 on
  * order lines becomes a wall of queries in Debugbar.
  *
- * Run it deliberately (it is NOT wired into DatabaseSeeder):
+ * `make up` runs this as part of provisioning, so a fresh clone has the
+ * exercise-04 dataset without a second command. That makes re-run behaviour
+ * load-bearing: the orders insert appends from max(id), so an unguarded rerun
+ * would add another 50,000 orders on every boot. Two behaviours, split by
+ * intent:
  *
- *     php artisan db:seed --class=BigOrderSeeder
+ *     php artisan db:seed --class=BigOrderSeeder     # skips if already seeded
+ *     BIG_SEED_FRESH=1 php artisan db:seed …         # truncates first
+ *                                                    # (config/seeding.php)
+ *
+ * Provisioning takes the first. `make seed-big` takes the second, because
+ * there a developer asked for the dataset by name and a clean slate is what
+ * they mean. Booting the stack is never allowed to destroy data.
  *
  * Everything here is raw DB::table()->insert() in 1,000-row chunks. At
  * this volume Eloquent is the wrong tool: half a million Model::create()
@@ -42,6 +52,21 @@ class BigOrderSeeder extends Seeder
                 'BigOrderSeeder skipped: the sqlite driver is for tests. '
                 .'Run it against Postgres (the db container) to do Exercise 04.',
             );
+
+            return;
+        }
+
+        if (config('seeding.big_fresh') === true) {
+            // Only the two demo tables, and only when asked. Widgets survive:
+            // seedWidgets() upserts on sku, so it is already re-runnable, and
+            // order_lines points at it.
+            $this->command->info('BIG_SEED_FRESH is set: truncating orders and order_lines first.');
+            DB::statement('TRUNCATE order_lines, orders RESTART IDENTITY CASCADE');
+        } elseif (DB::table('orders')->count() >= self::ORDER_COUNT) {
+            $this->command->info(sprintf(
+                'BigOrderSeeder skipped: %s orders already present. Run `make seed-big` to rebuild the dataset from scratch.',
+                number_format(DB::table('orders')->count()),
+            ));
 
             return;
         }

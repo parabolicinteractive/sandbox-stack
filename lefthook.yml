@@ -1,6 +1,12 @@
 # Pre-commit: under 5 seconds or the team deletes it. Staged files only,
 # everything in parallel. `git commit --no-verify` is the sanctioned escape
 # hatch — if you use it, say so in the PR.
+#
+# Every command runs inside a container, so all four tools judge staged code
+# with exactly the same versions `make check` uses. The consequence: the stack
+# has to be up to commit. lefthook itself stays on the host because git runs
+# hooks host-side, and it arrives with `pnpm install` rather than as a separate
+# install.
 pre-commit:
   parallel: true
   commands:
@@ -11,12 +17,12 @@ pre-commit:
     prettier:
       root: "web/"
       glob: "*.{ts,vue,css,json}"
-      run: pnpm exec prettier --check {staged_files}
+      run: docker compose exec -T web pnpm exec prettier --check {staged_files}
     eslint:
       root: "web/"
       glob: "src/**/*.{ts,vue}"
-      run: pnpm exec eslint {staged_files}
+      run: docker compose exec -T web pnpm exec eslint {staged_files}
     secrets:
       # Async validation stays OFF here (network calls kill the 5s budget).
       # `make check` runs the full history scan.
-      run: betterleaks git --staged --no-banner
+      run: docker compose exec -T tools betterleaks git --staged --no-banner

@@ -5,20 +5,23 @@
 # Deliberately advisory: it reports, it never fails. Thresholds are a team
 # decision — pick them once you have a few weeks of baseline, then wire the
 # numbers you care about into `make check` (design doc, open item 7).
+#
+# Every command runs in a container. Nothing here reads a tool from the host.
 
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+COMPOSE=(docker compose -f "$ROOT/compose.yaml")
 
 printf '\n\033[1m═══ FRONTEND — fallow health ═══\033[0m\n'
-(cd "$ROOT/web" && pnpm exec fallow health 2>/dev/null) \
+"${COMPOSE[@]}" exec -T web pnpm exec fallow health 2>/dev/null \
   | grep -E "Health score|Metrics:|Function size|complexity findings|Large functions" -A1 \
   | head -14
 
 printf '\n\033[1m═══ BACKEND — PhpMetrics ═══\033[0m\n'
-docker compose -f "$ROOT/compose.yaml" exec -T app \
+"${COMPOSE[@]}" exec -T app \
   ./vendor/bin/phpmetrics --report-summary-json=/tmp/phpmetrics.json app >/dev/null 2>&1
-docker compose -f "$ROOT/compose.yaml" exec -T app cat /tmp/phpmetrics.json 2>/dev/null \
-  | python3 "$ROOT/bin/_phpmetrics_summary.py"
+"${COMPOSE[@]}" exec -T app cat /tmp/phpmetrics.json 2>/dev/null \
+  | "${COMPOSE[@]}" exec -T tools php bin/_phpmetrics_summary.php
 
 printf '\n\033[1m═══ How to use these ═══\033[0m\n'
 cat <<'TXT'

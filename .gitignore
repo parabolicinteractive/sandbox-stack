@@ -1,6 +1,6 @@
 .DS_Store
 *.log
 .idea/
-bin/opengrep
 .gates/
+node_modules/
 .pnpm-store/

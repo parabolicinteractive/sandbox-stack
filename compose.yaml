@@ -40,6 +40,8 @@ services:
       --caddyfile=/etc/frankenphp/octane.Caddyfile
       --watch
     depends_on:
+      init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       valkey:
@@ -47,11 +49,65 @@ services:
       web:
         condition: service_started
 
+  # Everything the app needs in place before it can boot, run to completion
+  # first. This lives in the compose file rather than in the Makefile on
+  # purpose: `docker compose up` on its own then produces a working stack, so a
+  # developer who never types `make` still lands on a configured, migrated,
+  # seeded database instead of a container that crash-loops on a missing
+  # vendor directory.
+  #
+  # Every step is idempotent, because this reruns on every boot: an existing
+  # .env is never overwritten, an existing APP_KEY is never rotated (that would
+  # silently invalidate every session in the local database), and both seeders
+  # return early when their data is already there.
+  init:
+    build:
+      context: ./docker/php
+    volumes:
+      - ./server:/var/www/server
+    working_dir: /var/www/server
+    restart: "no"
+    # The FrankenPHP base image ships a healthcheck that curls Caddy's admin
+    # endpoint on :2019. This container runs one-shot boot steps, not a web server, so
+    # that probe can only ever fail. Inheriting it leaves the container
+    # permanently red in Docker Desktop and makes `up --wait` refuse to finish.
+    healthcheck:
+      disable: true
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ ! -f .env ]; then
+          cp .env.example .env
+          echo "Created server/.env from server/.env.example."
+        fi
+        composer install
+        if grep -q '^APP_KEY=$$' .env; then
+          php artisan key:generate
+        fi
+        php artisan migrate --force
+        php artisan db:seed --force
+        php artisan db:seed --class=BigOrderSeeder --force
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Vite dev server. HMR for the Vue 3 + TS SPA.
   web:
     image: node:22-alpine
     volumes:
       - ./web:/srv/web
+      # Prettier honors .editorconfig by default, and the team's lives at the
+      # repo root — which is above this container's mount, so it resolves to
+      # nothing and Prettier silently falls back to its own 2-space default.
+      #
+      # Mounted at /srv rather than /srv/web deliberately. /srv/web IS the bind
+      # mount of ./web, so a mount target inside it makes Docker create the
+      # target file in the host working tree. /srv is container-only, and
+      # .editorconfig resolution walks up from the file being formatted, so
+      # Prettier finds it there and stops (the file declares root = true).
+      - ./.editorconfig:/srv/.editorconfig:ro
       # The container keeps its OWN node_modules: the host's holds macOS
       # platform binaries (esbuild et al) that a Linux container cannot run.
       # npm used to paper over this by clobbering in place; pnpm refuses.
@@ -79,16 +135,18 @@ services:
   db:
     image: postgres:17-alpine
     # Published so a database client on the host can reach it on every Docker
-    # runtime, not only the ones that route container IPs. Reach it at:
+    # runtime, not only the ones that route container IPs.
     #
-    #   postgres.sandbox-stack.test:5432   with the Chronicle reverse proxy's
-    #                                      DNS, which answers every *.test name
-    #   localhost:5432                     without it
+    # The published port is deliberately NOT 5432. A developer with Postgres
+    # installed on the host already holds that port, and a first boot that
+    # fails to bind is the worst possible introduction to this bundle. 55432
+    # collides with nothing, and the proxy overlay does not change it: that
+    # overlay adds a label and a network, it does not replace this list.
     #
-    # This claims the default Postgres port, so a Postgres running on the host
-    # has to be stopped first. The two cannot both hold 5432.
+    # Set DB_PUBLIC_PORT in a .env beside this file to move it, including back
+    # to 5432 on a machine where nothing else wants it.
     ports:
-      - "5432:5432"
+      - "${DB_PUBLIC_PORT:-55432}:5432"
     environment:
       POSTGRES_DB: sandbox_stack
       POSTGRES_USER: sandbox_stack
@@ -132,8 +190,16 @@ services:
     volumes:
       - ./server:/var/www/server
     working_dir: /var/www/server
+    # The FrankenPHP base image ships a healthcheck that curls Caddy's admin
+    # endpoint on :2019. This container runs the queue worker, not a web server, so
+    # that probe can only ever fail. Inheriting it leaves the container
+    # permanently red in Docker Desktop and makes `up --wait` refuse to finish.
+    healthcheck:
+      disable: true
     command: php artisan horizon
     depends_on:
+      init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       valkey:
@@ -156,6 +222,32 @@ services:
     image: axllent/mailpit
     ports:
       - "8025:8025"
+
+  # The two gate tools that ship as standalone binaries rather than as a
+  # composer or pnpm package: betterleaks and opengrep. They live here so that
+  # nobody has to install a scanner on their laptop to make a commit.
+  #
+  # Resident rather than one-shot on purpose. The pre-commit hook runs
+  # betterleaks, and the whole hook budget is five seconds: `docker compose
+  # exec` into a running container costs milliseconds, `docker compose run`
+  # pays container creation on every single commit.
+  tools:
+    build:
+      context: ./docker/tools
+    # The repo root rather than ./server, because both scanners read wider than
+    # the app: betterleaks needs .git to scan history and the staged index, and
+    # opengrep scans server/ and web/ in one pass.
+    volumes:
+      - .:/var/www/repo
+    working_dir: /var/www/repo
+    command: sleep infinity
+    # The FrankenPHP base image ships a healthcheck that curls Caddy's admin
+    # endpoint on :2019. This container runs two scanners on demand, not a web server, so
+    # that probe can only ever fail. Inheriting it leaves the container
+    # permanently red in Docker Desktop and makes `up --wait` refuse to finish.
+    healthcheck:
+      disable: true
+
 
 volumes:
   pgdata:
