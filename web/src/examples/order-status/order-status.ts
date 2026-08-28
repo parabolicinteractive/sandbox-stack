@@ -20,11 +20,14 @@ export function nextAction(status: OrderStatus): string {
         case 'cancelled':
             return 'Restock the widgets'
         default: {
-            // The exhaustiveness proof. Every member handled above narrows `status`
-            // to `never` here, so this assignment compiles. Add 'refunded' to the
-            // union without a case and you get:
-            //   error TS2322: Type 'string' is not assignable to type 'never'.
-            // The compiler walks you to every switch that needs updating.
+            // OPTIONAL — skip this block on a first read. The example above
+            // stands on its own and nothing else here depends on this.
+            //
+            // Every case is handled above, so by the time execution could
+            // reach here there is nothing left `status` could be. Add
+            // 'refunded' to the union without adding a case and this line
+            // stops compiling, which is the compiler walking you to every
+            // switch statement that now needs updating.
             const unhandled: never = status
             return unhandled
         }

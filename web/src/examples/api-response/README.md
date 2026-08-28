@@ -1,4 +1,4 @@
-# server-response — typed Paginated&lt;T&gt; vs. undefined-property landmines
+# api-response — typed Paginated&lt;T&gt; vs. undefined-property landmines
 
 Same `pagesRemaining()` twice. The JS file reads `meta.lastPage` where the API
 sends `meta.last_page`. That read is `undefined`, the subtraction is `NaN`, and

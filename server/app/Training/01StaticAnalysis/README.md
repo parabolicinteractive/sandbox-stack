@@ -15,6 +15,18 @@ The TypeScript half carries a second lesson: an **explicit `any` produces no
 error at all** — it silently switches the compiler off for everything it
 touches. The tool only protects the code you let it see.
 
+## The TypeScript half, if you want its argument first
+
+This exercise asks for two edits in a `.ts` file, and both are the same kind of
+edit: naming what a value is. If you would rather see the tool argue for itself
+before being asked to use it, `web/src/examples/` puts it on trial the way the
+rest of this stack does — three pairs of the same function written once each
+way, where the JavaScript version ships a real bug the TypeScript version
+cannot express. Ten minutes, and it makes the case with evidence rather than
+assertion.
+
+Not a prerequisite. The two edits below stand on their own.
+
 ## Run it
 
 ```sh

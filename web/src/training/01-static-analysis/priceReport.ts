@@ -60,10 +60,11 @@ export const exampleLabel = formatCents('19.99')
  * a boundary type (or a parser like zod) where `any` enters the program —
  * see the README's "step 3".
  */
-// @FIXME (no compiler error to chase — this one is discipline): give the
-// boundary a type instead of `any`. Minimal version:
+// @FIXME (nothing to chase — no compiler error exists for this one): give
+// the boundary a type instead of `any`:
 //   const payload: PriceRow[] = JSON.parse(...)
-// Honest version: validate with a parser (zod) before trusting the shape.
+// That is the whole edit. Checking the shape at runtime is a further step a
+// real project would take, and it is out of scope here.
 const payload: PriceRow[] = JSON.parse(
     '[{"sku":"WID-001","unitPriceCents":1999,"quantity":2}]',
 )

@@ -149,7 +149,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | **ESLint** (+ Vue, Tailwind plugins) | Flags suspicious JS/TS/Vue patterns before they run | An `any` leaking through a component prop; `px-2 px-4` contradicting itself | every commit; **Ex 01** |
 | **Betterleaks** | Scans staged changes and history for committed credentials | A real AWS key pair in `oops.txt` — commit refused in 0.1s | **Ex 05b** + demo beat 3 |
 | Larastan (level 8) | Reads your PHP without running it; type-checks Eloquent-heavy code | Calling `->unitPriceCents` on a Widget that can be `null` | **Ex 01** |
-| `vue-tsc` | The same job for the frontend: type-checks TS across `.vue` SFCs | Passing a formatted string where integer cents are required | **Ex 01** |
+| `vue-tsc` | The same job for the frontend: type-checks TS across `.vue` SFCs | Passing a formatted string where integer cents are required | **Ex 01**; its own case in `web/src/examples/` |
 | dead-code-detector | Finds PHP nobody calls — and it knows Laravel, so route-referenced controllers don't false-flag | A method whose only caller was deleted last sprint | `make check` |
 | composer-dependency-analyser | Ensures composer.json tells the truth | Using `pest-plugin-arch` without declaring it (found in THIS repo's build) | `make check` |
 | Phauthentic circular-module rule | Fails the build on `Orders → Inventory → Orders` module cycles | The dependency knot that makes modules unextractable | `make check` |

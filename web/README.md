@@ -1,5 +1,35 @@
-# Vue 3 + TypeScript + Vite
+# web — the Vue 3 SPA
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Vue 3 with `<script setup>`, Vite, Tailwind v4, TanStack Table and Query.
+Runs in the `web` container; `make up` at the repo root starts it along with
+everything else. The root [README](../README.md) is the way in.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Layout
+
+```
+src/api/         The HTTP client and the types the API promises
+src/components/  The table and feed
+src/examples/    TypeScript's argument for itself, in three file pairs
+src/training/    Exercise material. Throwaway
+```
+
+## About the TypeScript
+
+Types here are concentrated at the API boundary, in `src/api/client.ts`, and
+thin to nothing everywhere else. Components are ordinary Vue: most carry no
+annotations at all, and the two test suites carry none.
+
+`src/examples/` makes the case for the tool the way the rest of this stack
+makes its cases: three pairs of the same function, written once each way, where
+the JavaScript version ships a real bug the TypeScript version cannot express.
+Ten minutes, and it is the argument rather than a tutorial.
+
+## Commands
+
+Everything runs in the container. From the repo root:
+
+```sh
+make check-ui                                  # Prettier, ESLint, vue-tsc, Fallow, Vitest
+make fix                                       # apply every auto-fix
+docker compose exec web pnpm exec vitest       # watch mode while you work
+```

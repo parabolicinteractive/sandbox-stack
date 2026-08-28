@@ -1,6 +1,6 @@
 /**
  * TS flavor: a generic Paginated<T> makes meta access checked.
- * Same logic as server-response.js — read them side by side.
+ * Same logic as api-response.js — read them side by side.
  *
  * The real Paginated<T> lives in src/api/client.ts; a trimmed copy is
  * declared here so the pair stays self-contained and line-for-line.
