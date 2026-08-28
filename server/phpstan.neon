@@ -1,6 +1,6 @@
 # Larastan + shipmonk dead-code-detector auto-register via phpstan/extension-installer.
 # paths includes routes/ and database/ deliberately: the Laravel-aware dead-code
-# providers find controller/factory/seeder usages there — analyse app/ alone and
+# providers find controller/factory/seeder usages there: analyse app/ alone and
 # every route-referenced method false-flags as dead.
 parameters:
     level: 8
@@ -16,7 +16,7 @@ parameters:
 services:
     # Fails the build on Module A -> Module B -> Module A cycles between domain
     # modules. See design doc "Maintenance audit": 2-star package, accepted
-    # because the downside is bounded — delete this block to return to the gap.
+    # because the downside is bounded: delete this block to return to the gap.
     -
         class: Phauthentic\PHPStanRules\Architecture\CircularModuleDependencyRule
         arguments:

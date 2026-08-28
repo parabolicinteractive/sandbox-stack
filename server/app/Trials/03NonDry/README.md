@@ -1,11 +1,11 @@
-# Exercise 03 — Duplication, and the tests that make removing it safe
+# Exercise 03: Duplication, and the tests that make removing it safe
 
-**Tools on trial:** jscpd (detection AND its limits — the drifted copy evades it) and Pest as the refactoring safety net.
+**Tools on trial:** jscpd (detection AND its limits: the drifted copy evades it) and Pest as the refactoring safety net.
 
 ## The lesson
 
 1. **Copy-paste is a loan.** The available-to-promise math lives three times
-   inside ONE class here (`Availability.php` — `forCheckout`, `forReport`,
+   inside ONE class here (`Availability.php`: `forCheckout`, `forReport`,
    `forApi`), because pasting was always five minutes while extracting felt
    risky. The third copy has drifted in shape. The frontend version of the
    same smell: the twelve-class Tailwind button (and its busy spinner)
@@ -20,10 +20,10 @@
 pnpm run exercise -- N=03        # or: bin/exercise.sh 03
 ```
 
-jscpd reports the clones on both stacks (with a green summary table —
+jscpd reports the clones on both stacks (with a green summary table,
 a report is not a verdict), then the Pest net runs.
 
-## Fix it — every edit is marked `@FIXME`, and nothing gets created
+## Fix it: every edit is marked `@FIXME`, and nothing gets created
 
 **PHP** (`Availability.php`): the shared private method already exists at
 the bottom of the class. In each of the three public methods: uncomment
@@ -37,10 +37,10 @@ Done = jscpd finds nothing on either stack and the tests never blinked.
 
 ## Fine print worth saying out loud
 
-- The drifted `forApi` copy does NOT appear in jscpd's report — reshaped
+- The drifted `forApi` copy does NOT appear in jscpd's report: reshaped
   clones evade token windows this small. Only the agreement tests prove it
   always computed the same answer. Detectors have limits; nets don't.
-- The exercise runner fails loudly if jscpd analyzed zero files — a
+- The exercise runner fails loudly if jscpd analyzed zero files: a
   missing report is a setup failure, not clean code.
 
 ---

@@ -1,6 +1,6 @@
 /**
  * TS flavor: a union of literal statuses + a provably exhaustive switch.
- * Same logic as order-status.js — read them side by side.
+ * Same logic as order-status.js: read them side by side.
  */
 
 // This is a *discriminated set of literals*, not `string`. Only these four
@@ -20,7 +20,7 @@ export function nextAction(status: OrderStatus): string {
         case 'cancelled':
             return 'Restock the widgets'
         default: {
-            // OPTIONAL — skip this block on a first read. The example above
+            // OPTIONAL: skip this block on a first read. The example above
             // stands on its own and nothing else here depends on this.
             //
             // Every case is handled above, so by the time execution could

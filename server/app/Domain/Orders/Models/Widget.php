@@ -25,7 +25,7 @@ class Widget extends Model
     // Mass-assignment protection is inverted here: instead of listing every
     // column in $fillable (and forgetting one each migration), we guard the
     // primary key and let the rest through. Safe because nothing in this app
-    // ever passes raw request input straight into a model — input crosses a
+    // ever passes raw request input straight into a model: input crosses a
     // FormRequest and a DTO first. That pipeline is the real guard.
     protected $guarded = ['id'];
 

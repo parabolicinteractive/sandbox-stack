@@ -1,6 +1,6 @@
 # Gate tooling that is not a PHP or Node package: the two scanners that ship
 # as standalone binaries. Everything else a gate needs already lives in a
-# container — PHP tools in `app` via composer, JS tools in `web` via pnpm.
+# container: PHP tools in `app` via composer, JS tools in `web` via pnpm.
 #
 # Built FROM the app's own base image so the PHP here is byte-identical to the
 # PHP that serves the app. A scanner is allowed to disagree with the app; a

@@ -9,11 +9,11 @@ use App\Domain\Orders\Models\OrderLine;
 use Illuminate\Http\JsonResponse;
 
 /**
- * EXERCISE 04 — correct is not fast.
+ * EXERCISE 04: correct is not fast.
  *
  * This endpoint returns exactly the right JSON. Every test of its OUTPUT
  * passes. It is also hiding a query-per-row explosion that no amount of
- * staring at the response will reveal — you have to count queries, with
+ * staring at the response will reveal: you have to count queries, with
  * Debugbar's query panel in the browser or expectsDatabaseQueryCount()
  * in a test (tests/SlowOrdersTest.php does the counting here).
  *
@@ -30,11 +30,11 @@ final class SlowOrdersController
         // Ten orders per page, newest first, plain OFFSET pagination.
         // paginate() reads ?page= from the request for us. Two queries so
         // far: SELECT COUNT(*) for the page links, then the page itself
-        // with LIMIT 10 OFFSET (page-1)*10 — and that OFFSET is its own
+        // with LIMIT 10 OFFSET (page-1)*10, and that OFFSET is its own
         // lesson: Postgres produces then THROWS AWAY every earlier row,
         // so ?page=1 is milliseconds while ?page=50000 against the
         // BigOrderSeeder data is not. Run `pnpm run seed:big` and try both.
-        // @FIXME: eager-load the whole path in the one query below —
+        // @FIXME: eager-load the whole path in the one query below,
         //   Order::query()->with('lines.widget')...
         // 40+ queries collapse to 3. Then un-todo the second test in
         // tests/ and rerun `pnpm run exercise -- N=04`: both tests green.
@@ -47,7 +47,7 @@ final class SlowOrdersController
 
             // THE N+1, PART ONE: $order->lines on a model whose lines were
             // never loaded triggers a lazy SELECT ... WHERE order_id = ?
-            // — one extra query PER ORDER on the page.
+            // one extra query PER ORDER on the page.
             'lines' => $order->lines->map(fn (OrderLine $line): array => [
 
                 // PART TWO, the multiplier: $line->widget lazy-loads AGAIN,

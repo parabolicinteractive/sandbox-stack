@@ -7,7 +7,7 @@ use App\Domain\Orders\Models\Widget;
 
 // These tests pin down the shape of the sample domain: three tables, three
 // factories, and the relationships the rest of the suite leans on. They were
-// written BEFORE the migrations existed — the failing run told us exactly
+// written BEFORE the migrations existed: the failing run told us exactly
 // what to build next. That is the whole TDD loop in miniature.
 
 it('creates widgets with the factory', function (): void {

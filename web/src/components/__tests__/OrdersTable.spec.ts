@@ -3,7 +3,7 @@
  *
  * The seam is deliberate: we stub `fetch` (the component's only side effect)
  * and assert on the DOM (its only output). Nothing here reaches into TanStack
- * internals, component state, or private methods — so the table can be
+ * internals, component state, or private methods, so the table can be
  * refactored freely and this test only breaks when *behavior* breaks.
  */
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
@@ -109,7 +109,7 @@ describe('OrdersTable', () => {
             expect(wrapper.text()).toContain('ORD-0001')
         })
 
-        // Find the button by its visible label — the same way a user does.
+        // Find the button by its visible label: the same way a user does.
         const next = wrapper.findAll('button').find((b) => b.text() === 'Next')
         expect(next).toBeDefined()
         await next?.trigger('click')

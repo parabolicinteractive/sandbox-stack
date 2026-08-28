@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /**
- * The OFFSET flavor of pagination — pairs with `OrdersFeed.vue` (cursor).
+ * The OFFSET flavor of pagination: pairs with `OrdersFeed.vue` (cursor).
  *
  * This component owns page/sort/filter state, TanStack Query owns fetching and
- * caching, and TanStack Table coordinates the table state — it does NOT slice
+ * caching, and TanStack Table coordinates the table state: it does NOT slice
  * or sort anything here. `manualPagination`/`manualSorting` tell it the server
  * already did that work; the table just needs to know where we are.
  *
  * Offset pagination buys the footer you see below: real page numbers, a total,
- * jump-to-anywhere. The API pays for it — `OFFSET n` scans and discards n rows,
+ * jump-to-anywhere. The API pays for it: `OFFSET n` scans and discards n rows,
  * so page 500 of a big table costs hundreds of ms where page 1 cost 5. The
  * API-side controller comment carries the measurements; the cursor flavor next
  * door is the escape hatch when a screen doesn't need page numbers.
@@ -63,7 +63,7 @@ const ordersQuery = useQuery(() => ({
             status: status.value,
             sort: sortParam.value,
         }),
-    // Keep showing the previous page while the next loads — no blank flash.
+    // Keep showing the previous page while the next loads: no blank flash.
     placeholderData: keepPreviousData,
 }))
 
@@ -72,7 +72,7 @@ const ordersQuery = useQuery(() => ({
 const orders = computed(() => ordersQuery.data.value?.data ?? [])
 const rowCount = computed(() => ordersQuery.data.value?.meta.total ?? 0)
 
-// v9 registers features explicitly — unused ones stay out of the bundle.
+// v9 registers features explicitly: unused ones stay out of the bundle.
 // No row-model factories here: the server paginates and sorts for us.
 const features = tableFeatures({ rowPaginationFeature, rowSortingFeature })
 
@@ -92,7 +92,7 @@ const columns = columnHelper.columns([
     }),
     columnHelper.accessor('created_at', {
         header: 'Created',
-        // The only sortable column — and the API whitelists the same set, so the
+        // The only sortable column, and the API whitelists the same set, so the
         // UI can never request a sort the server refuses.
         enableSorting: true,
         cell: (info) => new Date(info.getValue()).toLocaleDateString(),
@@ -102,7 +102,7 @@ const columns = columnHelper.columns([
 const table = useTable({
     features,
     columns,
-    // Pass the computed itself, never `orders.value` — `.value` is a snapshot
+    // Pass the computed itself, never `orders.value`: `.value` is a snapshot
     // and the table would be frozen on the first page forever.
     data: orders,
     // Without the server total, the table can't know where the last page is.
@@ -140,7 +140,7 @@ const pageCount = computed(() =>
 )
 
 // Windowed page list: 1 … 6 7 [8] 9 10 … 412. Only offset pagination can
-// render this footer at all — meta.total and last_page make it possible.
+// render this footer at all: meta.total and last_page make it possible.
 const pageNumbers = computed<Array<number | '…'>>(() => {
     const current = pagination.value.pageIndex + 1
     const last = pageCount.value
@@ -156,7 +156,7 @@ const pageNumbers = computed<Array<number | '…'>>(() => {
     return items
 })
 
-// One badge style per status — a lookup table instead of nested ternaries.
+// One badge style per status: a lookup table instead of nested ternaries.
 // All classes are static strings, so Tailwind's scanner sees every one.
 const statusClasses: Record<OrderStatus, string> = {
     draft: 'bg-neutral-200 text-neutral-600',
@@ -167,7 +167,7 @@ const statusClasses: Record<OrderStatus, string> = {
 
 <template>
     <section>
-        <!-- Toolbar: the status filter is server-side — it becomes filter[status]
+        <!-- Toolbar: the status filter is server-side: it becomes filter[status]
          in the URL, not an in-memory row filter. -->
         <div class="mb-3 flex items-center justify-between gap-3">
             <label class="flex items-center gap-2 text-sm text-neutral-600">

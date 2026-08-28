@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Trials\StaticAnalysis01;
 
 /**
- * EXERCISE 01 — the tool finds it before you run anything.
+ * EXERCISE 01: the tool finds it before you run anything.
  *
  * This class contains two real bugs. Nothing crashes when you read it, and
  * nothing crashes until an unknown SKU shows up in production at 2am. Run
@@ -32,7 +32,7 @@ final class StockReport
 
     /**
      * The `?Widget` return type is honest: an unknown SKU yields null.
-     * Honest types are what give the analyser something to check — the
+     * Honest types are what give the analyser something to check: the
      * bugs below are only findable because this signature tells the truth.
      */
     public function find(string $sku): ?Widget
@@ -41,17 +41,17 @@ final class StockReport
     }
 
     /**
-     * BUG 1 — nullable dereference.
+     * BUG 1: nullable dereference.
      *
      * find() can return null, and nothing here checks for it. Pass a SKU
      * that is not in the catalog and this line throws
-     * "Attempt to read property on null" — at runtime, in front of a user.
+     * "Attempt to read property on null": at runtime, in front of a user.
      */
     public function lineTotal(string $sku, int $quantity): string
     {
         $widget = $this->find($sku);
 
-        // @FIXME: handle the null before dereferencing — mirror reportLine():
+        // @FIXME: handle the null before dereferencing: mirror reportLine():
         //   if ($widget === null) {
         //       return "unknown sku: {$sku}";
         //   }
@@ -60,11 +60,11 @@ final class StockReport
     }
 
     /**
-     * BUG 2 — wrong argument type.
+     * BUG 2: wrong argument type.
      *
      * formatCents() wants the price in integer cents; this hands it a
      * pre-formatted string. PHP would happily coerce or TypeError at
-     * runtime depending on strict_types — the analyser rejects it now.
+     * runtime depending on strict_types: the analyser rejects it now.
      */
     public function reportLine(string $sku): string
     {
@@ -74,10 +74,10 @@ final class StockReport
             return "unknown sku: {$sku}";
         }
 
-        // @FIXME: hand formatCents() the integer it asks for — change to
+        // @FIXME: hand formatCents() the integer it asks for: change to
         //   $this->formatCents($widget->unitPriceCents)
         // (formatCents already does the /100 and the formatting itself).
-        return $widget->name.' — '.$this->formatCents(number_format($widget->unitPriceCents / 100, 2));
+        return $widget->name.': '.$this->formatCents(number_format($widget->unitPriceCents / 100, 2));
     }
 
     private function formatCents(int $cents): string

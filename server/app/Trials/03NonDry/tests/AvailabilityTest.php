@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Trials\NonDry03\Tests;
 
-// NOT a FIX site. These tests are the safety net for the refactor — they
+// NOT a FIX site. These tests are the safety net for the refactor: they
 // were green as shipped and must STAY green, unchanged, while you extract
 // the duplication. If your refactor turns one red, the refactor changed
 // behaviour: revert the refactor, never the test.
@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * is just rewriting; these tests are what turn it into refactoring.
  *
  * (Class-style rather than Pest it() functions, and explicit requires,
- * because numbered directories are not valid PHP namespaces — a quirk
+ * because numbered directories are not valid PHP namespaces: a quirk
  * confined to the throwaway Trials tree. See Exercise 02's test file.)
  */
 require_once __DIR__.'/../Availability.php';
@@ -30,7 +30,7 @@ final class AvailabilityTest extends TestCase
 {
     /**
      * One table of business cases, asserted against ALL THREE pasted
-     * methods. It stays exactly this after the refactor — behaviour is
+     * methods. It stays exactly this after the refactor: behaviour is
      * pinned; only the class's insides change.
      *
      * @return array<string, array{int, int, int, int, int, int}>
@@ -74,7 +74,7 @@ final class AvailabilityTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // The per-class wrappers are NOT duplication — they are each class's
+    // The per-class wrappers are NOT duplication: they are each class's
     // actual job, and they survive the refactor. Pin them too.
     // ------------------------------------------------------------------
 }

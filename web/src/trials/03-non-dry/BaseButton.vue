@@ -1,5 +1,5 @@
 <!--
-  The extraction target — ALREADY EXISTS so the exercise stays simple.
+  The extraction target. ALREADY EXISTS so the exercise stays simple.
   One component owns the twelve-class string AND the busy spinner; the
   three pasted buttons each become a one-element usage of this.
 -->

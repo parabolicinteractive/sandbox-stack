@@ -1,5 +1,5 @@
 /**
- * JS flavor: stringly-typed status. Same logic as order-status.ts —
+ * JS flavor: stringly-typed status. Same logic as order-status.ts,
  * read them side by side. This file contains a shipped bug. Find it.
  */
 
@@ -12,7 +12,7 @@ export function nextAction(status) {
         case 'shipped':
             return 'Send the tracking email'
         // The bug: the API says 'cancelled' (two l's). This case never matches.
-        // No tool complains — 'canceled' is a perfectly valid string.
+        // No tool complains: 'canceled' is a perfectly valid string.
         case 'canceled':
             return 'Restock the widgets'
         default:

@@ -1,4 +1,4 @@
-# sandbox-stack — Chronicle Laravel/Vue sandbox-stack.
+# sandbox-stack: Chronicle Laravel/Vue sandbox-stack.
 #
 # The top-level `name:` is what makes Docker Desktop render every service
 # below as one collapsible group. Keep it.
@@ -99,7 +99,7 @@ services:
     volumes:
       - ./web:/srv/web
       # Prettier honors .editorconfig by default, and the team's lives at the
-      # repo root — which is above this container's mount, so it resolves to
+      # repo root, which is above this container's mount, so it resolves to
       # nothing and Prettier silently falls back to its own 2-space default.
       #
       # Mounted at /srv rather than /srv/web deliberately. /srv/web IS the bind
@@ -116,7 +116,7 @@ services:
     environment:
       # pnpm/corepack must never wait on an interactive prompt in here.
       CI: "true"
-      # Keep pnpm's content store inside the node_modules volume — its
+      # Keep pnpm's content store inside the node_modules volume: its
       # default landed in the bind mount and leaked thousands of store
       # files into the host working tree.
       npm_config_store_dir: /srv/web/node_modules/.pnpm-store
@@ -150,9 +150,9 @@ services:
     environment:
       POSTGRES_DB: sandbox_stack
       POSTGRES_USER: sandbox_stack
-      POSTGRES_PASSWORD: secret # betterleaks:allow — local-dev only, never leaves this file
+      POSTGRES_PASSWORD: secret # betterleaks:allow: local-dev only, never leaves this file
     # Named volume: survives reboot, restart, and `docker compose down`.
-    # Only `docker compose down -v` destroys it — use `make reset` instead
+    # Only `docker compose down -v` destroys it: use `make reset` instead
     # of typing that by hand.
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -162,7 +162,7 @@ services:
       timeout: 2s
       retries: 15
 
-  # Valkey — the BSD-3-Clause fork of Redis, created in 2024 under Linux
+  # Valkey: the BSD-3-Clause fork of Redis, created in 2024 under Linux
   # Foundation multi-vendor governance, and now the distro default
   # (Fedora 42, Ubuntu 26.04 LTS, Debian 13).
   #
@@ -176,12 +176,12 @@ services:
   # Wire-compatible with Redis: same RESP protocol and commands, ships
   # redis-cli/redis-server symlinks, and reports redis_version alongside
   # valkey_version so clients cannot tell. Laravel, phpredis and Horizon
-  # need no changes — the REDIS_* env names below are Laravel's config
+  # need no changes: the REDIS_* env names below are Laravel's config
   # keys, not a claim about which server is running.
   valkey:
     image: valkey/valkey:9-alpine
 
-  # Queue worker — deliberately its own container, not supervisor'd into
+  # Queue worker: deliberately its own container, not supervisor'd into
   # `app`. The demo depends on watching a request return fast and THEN
   # seeing Horizon pick the job up. Hide this and async becomes a rumor.
   horizon:

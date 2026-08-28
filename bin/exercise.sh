@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bin/exercise.sh — run ONE trial's own quality gate.
+# bin/exercise.sh: run ONE trial's own quality gate.
 #
 # The main gates (`pnpm run check`) exclude app/Trials and web/src/trials on
 # purpose: the exercises contain planted defects that would otherwise block
@@ -110,9 +110,9 @@ case "${1:-}" in
   01)
     # Outcome-aware on purpose: each half is classified from its actual
     # output, not from a prewritten story. Three verdicts per half:
-    #   GREEN            — you fixed it
-    #   RED, as designed — the planted errors, counted
-    #   RED, WRONG REASON— failing without the designed markers: a config
+    #   GREEN           : you fixed it
+    #   RED, as designed: the planted errors, counted
+    #   RED, WRONG REASON: failing without the designed markers, a config
     #                      or environment problem, not the lesson. This has
     #                      happened (a tsconfig exclude once ate the whole
     #                      exercise) and a plain exit code cannot tell.
@@ -122,11 +122,11 @@ case "${1:-}" in
     printf '%s\n' "$php_out"
     php_designed=$(printf '%s' "$php_out" | grep -c 'property\.nonObject\|argument\.type')
     if [ "$php_rc" -eq 0 ]; then
-      php_verdict="GREEN — both PHP bugs fixed."
+      php_verdict="GREEN: both PHP bugs fixed."
     elif [ "$php_designed" -gt 0 ]; then
       php_verdict="RED, as designed ($php_designed of 2 planted errors remain in server/app/Trials/01StaticAnalysis/StockReport.php)."
     else
-      php_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
+      php_verdict="RED for the WRONG reason: no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
 
     banner "Exercise 01b: vue-tsc on web/src/trials/01-static-analysis"
@@ -134,11 +134,11 @@ case "${1:-}" in
     printf '%s\n' "$ts_out"
     ts_designed=$(printf '%s' "$ts_out" | grep -c 'TS7006\|TS2345')
     if [ "$ts_rc" -eq 0 ]; then
-      ts_verdict="GREEN — both TS bugs fixed."
+      ts_verdict="GREEN: both TS bugs fixed."
     elif [ "$ts_designed" -gt 0 ]; then
       ts_verdict="RED, as designed ($ts_designed of 2 planted errors remain in web/src/trials/01-static-analysis/priceReport.ts)."
     else
-      ts_verdict="RED for the WRONG reason — no planted markers in the output. Read above; this is a setup problem, not the exercise."
+      ts_verdict="RED for the WRONG reason: no planted markers in the output. Read above; this is a setup problem, not the exercise."
     fi
 
     banner "Exercise 01: verdict"
@@ -146,7 +146,7 @@ case "${1:-}" in
     echo "  TS  (vue-tsc):  $ts_verdict"
     if [ "$php_rc" -eq 0 ] && [ "$ts_rc" -eq 0 ]; then
       echo
-      echo "Exercise 01 complete. Nothing was executed at any point — the tools"
+      echo "Exercise 01 complete. Nothing was executed at any point: the tools"
       echo "read the code. That is the whole lesson."
       exit 0
     fi
@@ -159,7 +159,7 @@ case "${1:-}" in
   02)
     banner "Exercise 02: Pest on app/Trials/02LogicBug (expect the boundary test RED)"
     if php_in_docker vendor/bin/pest app/Trials/02LogicBug/tests; then
-      banner "GREEN — the boundary case passes. Exercise 02 complete."
+      banner "GREEN: the boundary case passes. Exercise 02 complete."
     else
       banner "RED, as shipped"
       echo "Pint and Larastan both pass this class; only the stock == threshold"
@@ -171,7 +171,7 @@ case "${1:-}" in
   03)
     # Outcome-aware like exercise 01: the VERDICT comes from the file
     # state (markers gone, delegations live, tests green), never from
-    # jscpd — a clone scanner flags the near-identical @FIXME comments
+    # jscpd: a clone scanner flags the near-identical @FIXME comments
     # and chains one-liners, so it cannot judge "done". It is the SHOW:
     # it prints the clone report while the pasted state still exists.
     green() { sed $'s/\x1b\[31m/\x1b\[32m/g'; }
@@ -180,7 +180,7 @@ case "${1:-}" in
     php_left=$(grep -c -- '// --- DELETE FROM HERE' "$php_file" || true)
     vue_left=0
     for b in SubmitOrderButton CancelOrderButton ReorderWidgetButton; do
-      # lone opening tag only — the @FIXME comment mentions '<button> element'
+      # lone opening tag only: the @FIXME comment mentions '<button> element'
       grep -qE '^\s*<button\s*$' "$WEB/src/trials/03-non-dry/$b.vue" && vue_left=$((vue_left+1))
     done
 
@@ -190,13 +190,13 @@ case "${1:-}" in
           "$php_file" "$WEB"/src/trials/03-non-dry/*.vue 2>&1) | green
     else
       banner "Exercise 03a: clone report skipped"
-      echo "Nothing left to compare — every pasted block is gone. (Check out the"
+      echo "Nothing left to compare: every pasted block is gone. (Check out the"
       echo "shipped state again to re-see the report: git checkout -- <the files>.)"
     fi
 
-    banner "Exercise 03b: Pest on app/Trials/03NonDry (the net — must be GREEN)"
+    banner "Exercise 03b: Pest on app/Trials/03NonDry (the net: must be GREEN)"
     if ! php_in_docker vendor/bin/pest app/Trials/03NonDry/tests; then
-      banner "The safety net is RED — stop refactoring"
+      banner "The safety net is RED: stop refactoring"
       echo "These tests were green when shipped. Whatever you just changed"
       echo "altered behaviour, not just structure. Revert or fix before going on."
       exit 1
@@ -204,8 +204,8 @@ case "${1:-}" in
 
     banner "Exercise 03: verdict"
     if [ "$php_left" -eq 0 ] && [ "$vue_left" -eq 0 ]; then
-      echo "  PHP: all three methods delegate — pasted math gone."
-      echo "  Vue: all three buttons use BaseButton — pasted markup gone."
+      echo "  PHP: all three methods delegate: pasted math gone."
+      echo "  Vue: all three buttons use BaseButton: pasted markup gone."
       echo
       echo "Exercise 03 complete. The tests never blinked: that was refactoring,"
       echo "not rewriting, and the net is what made it boring. That is the lesson."
@@ -221,14 +221,14 @@ case "${1:-}" in
   04)
     banner "Exercise 04: Pest on app/Trials/04NPlusOne (expect 1 RED + 1 todo)"
     if php_in_docker vendor/bin/pest app/Trials/04NPlusOne/tests; then
-      banner "GREEN — flat query count. Exercise 04 complete."
+      banner "GREEN: flat query count. Exercise 04 complete."
       echo "Now see it at production scale: pnpm run seed:big, then compare"
       echo "/api/trials/slow-orders?page=1 with a deep page in Debugbar."
     else
       banner "RED, as shipped"
       echo "The JSON is correct; the query count is the defect. The failure above"
       echo "IS the N+1 arithmetic: 2 + N lines-queries + N*M widget-queries."
-      echo "Fix is one ->with() — README.md walks it, then un-todo the second test."
+      echo "Fix is one ->with(). README.md walks it, then un-todo the second test."
       exit 1
     fi
     ;;
@@ -249,7 +249,7 @@ case "${1:-}" in
 
     banner "Exercise 05b: the secret that never reaches history"
     cat <<'TXT'
-  Run these three lines yourself — the hook refuses the commit, so nothing
+  Run these three lines yourself: the hook refuses the commit, so nothing
   is written to history (Betterleaks scans staged content, not just files):
 
     printf 'aws_access_key_id = AKIAJ4KXQ7M2NPBT6WRD\naws_secret_access_key = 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\n' > oops.txt
@@ -262,10 +262,10 @@ TXT
 
     banner "Exercise 05: verdict"
     if [ "$left" -eq 0 ] && [ "$findings" -eq 0 ]; then
-      echo "  Opengrep: 0 findings — the shell call and the eval are both gone."
+      echo "  Opengrep: 0 findings: the shell call and the eval are both gone."
       echo
       echo "Exercise 05 complete. Neither bug was a type error, a style problem,"
-      echo "or a failing test — every other gate in this repo passes them happily."
+      echo "or a failing test: every other gate in this repo passes them happily."
       echo "That is the argument for keeping a security scanner."
       exit 0
     fi
@@ -278,7 +278,7 @@ TXT
   06)
     banner "Exercise 06: Pest on app/Trials/06StateLeak (expect the SECOND request RED)"
     if php_in_docker vendor/bin/pest app/Trials/06StateLeak/tests; then
-      banner "GREEN — each caller gets their own identity. Exercise 06 complete."
+      banner "GREEN: each caller gets their own identity. Exercise 06 complete."
       echo "Nothing about request two ever mentioned Alice. The only reason it"
       echo "could answer 'alice@example.com' was a value left behind by request"
       echo "one, on a process that no longer dies between them."

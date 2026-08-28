@@ -1,6 +1,6 @@
-# Exercise 03 — frontend half
+# Exercise 03: frontend half
 
-Three button components sharing one pasted twelve-class Tailwind string —
+Three button components sharing one pasted twelve-class Tailwind string,
 the most recognizable non-DRY smell in modern UI work. jscpd flags them:
 
 ```sh
@@ -8,5 +8,5 @@ pnpm run exercise -- N=03        # runs jscpd over both stacks + the PHP safety 
 ```
 
 The fix is component extraction (`BaseButton.vue` + slot), **not**
-`@apply` — the full walkthrough, including why, is in
+`@apply`: the full walkthrough, including why, is in
 [`server/app/Trials/03NonDry/README.md`](../../../../server/app/Trials/03NonDry/README.md).

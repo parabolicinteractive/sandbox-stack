@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 | The require_once below exists because Trials directories are numbered
 | (04NPlusOne) and PHP forbids namespace segments that start with a digit,
 | so composer's PSR-4 autoloader cannot see these classes. Production code
-| never does this — it is the price of keeping the exercise ordering
+| never does this: it is the price of keeping the exercise ordering
 | visible in the directory listing, paid only inside the throwaway tree.
 |
 */

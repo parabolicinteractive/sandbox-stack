@@ -20,17 +20,17 @@
 </head>
 <body>
 <header>
-  <h1>sandbox-stack — gate run</h1>
+  <h1>sandbox-stack: gate run</h1>
   <span id="state" class="idle">waiting for a run</span>
   <span id="hint" style="color:#8b949e">start one with: <b>pnpm run page -- RUN=check</b></span>
 </header>
 <pre id="log"></pre>
 <script type="module">
-  // ansi_up v6 is an ES module — a plain <script src> dies on its `export`
+  // ansi_up v6 is an ES module: a plain <script src> dies on its `export`
   // statement with a SyntaxError and takes the whole page down with it.
   import { AnsiUp } from './ansi_up.min.js';
   // Polls the tee'd log the Makefile writes and renders the ANSI colors.
-  // The run's last line is "== EXIT n ==" — that is the verdict signal.
+  // The run's last line is "== EXIT n ==": that is the verdict signal.
   const au = new AnsiUp();
   const log = document.getElementById('log');
   const state = document.getElementById('state');
@@ -54,7 +54,7 @@
         state.textContent = 'running…';
         state.className = 'running';
       }
-    } catch { /* no log yet — keep idling */ }
+    } catch { /* no log yet: keep idling */ }
     setTimeout(tick, 1000);
   }
   tick();

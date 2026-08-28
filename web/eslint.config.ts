@@ -13,14 +13,14 @@ export default defineConfigWithVueTs(
     prettierConfig,
     {
         // House style: files import exactly what they use. This rule's --fix
-        // DELETES imports that lost their last usage — on save in editors
+        // DELETES imports that lost their last usage: on save in editors
         // wired for eslint fixAll, or via `pnpm run fix` from any editor.
         plugins: {
             'simple-import-sort': simpleImportSort,
             'unused-imports': unusedImports,
         },
         rules: {
-            // One deterministic import order, enforced by --fix — identical in
+            // One deterministic import order, enforced by --fix: identical in
             // every editor's eslint integration and in `pnpm run fix`, unlike
             // editor-native organize-imports which each IDE sorts differently.
             'simple-import-sort/imports': 'error',
@@ -29,7 +29,7 @@ export default defineConfigWithVueTs(
         },
     },
     {
-        // src/trials is deliberately imperfect teaching code — exercise 01's
+        // src/trials is deliberately imperfect teaching code: exercise 01's
         // own command lints it; the main gate must not trip over it.
         ignores: ['dist/**', 'node_modules/**', 'src/trials/**'],
     },

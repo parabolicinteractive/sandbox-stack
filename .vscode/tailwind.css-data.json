@@ -31,7 +31,7 @@
     },
     {
       "name": "@apply",
-      "description": "Inlines utility classes into CSS. BANNED in this repo — extract a Vue component instead (see README, The rules)."
+      "description": "Inlines utility classes into CSS. BANNED in this repo: extract a Vue component instead (see README, The rules)."
     }
   ]
 }

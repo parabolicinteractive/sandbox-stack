@@ -1,18 +1,18 @@
-# Exercise 01 — Static analysis: the tool finds it before you run anything
+# Exercise 01: Static analysis: the tool finds it before you run anything
 
-**Tools on trial:** Larastan (PHP static analysis) and vue-tsc (TS strict mode) — plus, by contrast, everything that CANNOT catch these bugs.
+**Tools on trial:** Larastan (PHP static analysis) and vue-tsc (TS strict mode): plus, by contrast, everything that CANNOT catch these bugs.
 
 ## The lesson
 
 Both halves of this exercise contain bugs that **compile fine, read fine in
-review, and crash (or corrupt) at runtime** — a null dereference and two
+review, and crash (or corrupt) at runtime**: a null dereference and two
 wrong-type arguments. Nobody has to execute a single line for the tools to
 find them: Larastan reads the PHP, `vue-tsc` reads the TypeScript, and both
 point at the exact lines. This is the cheapest bug-finding you will ever do,
 and it is why `pnpm run check` runs before anything merges.
 
 The TypeScript half carries a second lesson: an **explicit `any` produces no
-error at all** — it silently switches the compiler off for everything it
+error at all**: it silently switches the compiler off for everything it
 touches. The tool only protects the code you let it see.
 
 ## The TypeScript half, if you want its argument first
@@ -20,7 +20,7 @@ touches. The tool only protects the code you let it see.
 This exercise asks for two edits in a `.ts` file, and both are the same kind of
 edit: naming what a value is. If you would rather see the tool argue for itself
 before being asked to use it, `web/src/examples/` puts it on trial the way the
-rest of this stack does — three pairs of the same function written once each
+rest of this stack does: three pairs of the same function written once each
 way, where the JavaScript version ships a real bug the TypeScript version
 cannot express. Ten minutes, and it makes the case with evidence rather than
 assertion.
@@ -76,10 +76,10 @@ Four findings, zero code executed.
    Pass the raw integer and let `formatCents()` do its one job:
 
    ```php
-   return $widget->name.' — '.$this->formatCents($widget->unitPriceCents);
+   return $widget->name.': '.$this->formatCents($widget->unitPriceCents);
    ```
 
-3. **`priceReport.ts` line ~27 (implicit any).** Give `rows` its type —
+3. **`priceReport.ts` line ~27 (implicit any).** Give `rows` its type,
    the interface is already sitting at the top of the file:
 
    ```ts
@@ -88,11 +88,11 @@ Four findings, zero code executed.
 
 4. **`priceReport.ts` line ~42 (wrong type).** `formatCents` wants integer
    cents: `formatCents(1999)`, not `formatCents('19.99')`. (Untyped
-   JavaScript would have *coerced* and rendered `$0.20` — read the comment
+   JavaScript would have *coerced* and rendered `$0.20`: read the comment
    at that line.)
 
 5. **Optional, the `any` leak.** The last two lines produce no error and
-   never will — that is the point. To actually close the hole, type the
+   never will: that is the point. To actually close the hole, type the
    boundary where `any` enters: validate `payload` (e.g. with a type guard
    or zod) instead of assigning it straight into `PriceRow[]`.
 
@@ -102,14 +102,14 @@ Four findings, zero code executed.
 [OK] No errors        ← Larastan
 (vue-tsc: no output, exit 0)
 == Exercise 01: what you just saw ==
-GREEN. Both analysers are satisfied — exercise 01 complete.
+GREEN. Both analysers are satisfied: exercise 01 complete.
 ```
 
 ## A note on "level 5"
 
 `phpstan.trials.neon` is level 5 like the main gate, **plus two knobs**
 (`checkNullables`, `checkUnionTypes`) that PHPStan normally bundles at
-levels 7–8 — they are what make the null dereference visible. Levels are
+levels 7–8: they are what make the null dereference visible. Levels are
 bundles of individual checks, not a ceiling: teams ratchet them up as the
 codebase gets cleaner. Null being the most common production crash, this
 exercise previews that particular check early.

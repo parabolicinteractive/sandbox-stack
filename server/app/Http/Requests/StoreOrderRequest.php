@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * widgets that exist, positive quantities) and the PlaceOrder action
  * answers "can the business honor it?" (sufficient stock). Stock is not
  * checked here because between validation and the transaction another
- * request could take the last unit — only the action's row lock is
+ * request could take the last unit: only the action's row lock is
  * authoritative.
  */
 class StoreOrderRequest extends FormRequest

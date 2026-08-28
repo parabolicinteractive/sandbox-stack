@@ -1,6 +1,6 @@
 # Pre-commit: under 5 seconds or the team deletes it. Staged files only,
 # everything in parallel. `git commit --no-verify` is the sanctioned escape
-# hatch — if you use it, say so in the PR.
+# hatch: if you use it, say so in the PR.
 #
 # Every command runs inside a container, so all four tools judge staged code
 # with exactly the same versions `make check` uses. The consequence: the stack

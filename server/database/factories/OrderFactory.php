@@ -22,13 +22,13 @@ class OrderFactory extends Factory
         ];
     }
 
-    /** @api test-only entrypoint — see WidgetFactory::outOfStock() */
+    /** @api test-only entrypoint: see WidgetFactory::outOfStock() */
     public function draft(): static
     {
         return $this->state(fn (): array => ['status' => OrderStatus::Draft]);
     }
 
-    /** @api test-only entrypoint — see WidgetFactory::outOfStock() */
+    /** @api test-only entrypoint: see WidgetFactory::outOfStock() */
     public function fulfilled(): static
     {
         return $this->state(fn (): array => ['status' => OrderStatus::Fulfilled]);

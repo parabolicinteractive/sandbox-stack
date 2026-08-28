@@ -1,18 +1,18 @@
 <script setup lang="ts">
 /**
- * The CURSOR flavor of pagination — pairs with `OrdersTable.vue` (offset).
+ * The CURSOR flavor of pagination: pairs with `OrdersTable.vue` (offset).
  *
  * The tradeoff, spelled out:
  *
  * - **What you give up:** no total count, no page numbers, no jump-to-page.
- *   `CursorPaginated` has no `meta.total` — the type system won't even let
+ *   `CursorPaginated` has no `meta.total`: the type system won't even let
  *   this component promise a "412 orders" label. Only "more" or "done".
  * - **What you get:** constant-time pages at any depth. The cursor becomes
  *   `WHERE (created_at, id) < (?, ?)` against an index, so page 5,000 costs
  *   the same as page 1. Offset's `OFFSET n` scans-and-discards n rows first.
  *
  * That makes cursors the right call for feeds, infinite scroll, exports, and
- * anything a floor scanner walks sequentially — and the wrong call for a
+ * anything a floor scanner walks sequentially, and the wrong call for a
  * back-office screen where "jump to page 40" is a real workflow.
  *
  * TanStack Query's `useInfiniteQuery` is built for exactly this shape: it
@@ -28,14 +28,14 @@ const feedQuery = useInfiniteQuery(() => ({
     // Query passes the pageParam it got from getNextPageParam back to us.
     queryFn: ({ pageParam }) =>
         fetchOrdersCursor({ cursor: pageParam, perPage: 20 }),
-    // First request carries no cursor — the API returns the newest slice.
+    // First request carries no cursor: the API returns the newest slice.
     initialPageParam: null as string | null,
     // Returning null tells Query "no more pages"; hasNextPage flips to false.
     getNextPageParam: (lastPage) => lastPage.meta.next_cursor,
 }))
 
 // Flatten [{data: [...]}, {data: [...]}] into one list. A computed over the
-// cache — never a local array we push into, which would double up on refetch.
+// cache: never a local array we push into, which would double up on refetch.
 const orders = computed(
     () => feedQuery.data.value?.pages.flatMap((page) => page.data) ?? [],
 )
@@ -89,7 +89,7 @@ function formatDate(order: Order): string {
             </li>
         </ul>
 
-        <!-- No page numbers down here — a cursor API cannot provide them. That is
+        <!-- No page numbers down here: a cursor API cannot provide them. That is
          the UX commitment this flavor makes in exchange for constant-time. -->
         <div class="mt-3 flex justify-center">
             <button

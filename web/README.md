@@ -1,4 +1,4 @@
-# web — the Vue 3 SPA
+# web: the Vue 3 SPA
 
 Vue 3 with `<script setup>`, Vite, Tailwind v4, TanStack Table and Query.
 Runs in the `web` container; `make up` at the repo root starts it along with

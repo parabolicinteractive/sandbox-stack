@@ -13,9 +13,9 @@
         // throwaway, so keep its cache out of the real build's cache file.
         "tsBuildInfoFile": "./.tsbuildinfo"
     },
-    // Overrides the parent's src-wide include — just this exercise.
+    // Overrides the parent's src-wide include: just this exercise.
     "include": ["./**/*.ts", "./**/*.vue"],
-    // The parent excludes src/trials so the MAIN gate skips teaching code —
+    // The parent excludes src/trials so the MAIN gate skips teaching code,
     // but extends-inherited paths resolve relative to the parent, so without
     // this override the exercise would exclude its own directory and die with
     // TS18003 "no inputs" instead of the two designed type errors.

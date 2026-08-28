@@ -17,7 +17,7 @@
   "[php]": {
     // Pint owns PHP formatting and needs PHP 8.3+, so it runs in the
     // container: pre-commit checks it, `pnpm run fix` applies it. No
-    // on-save PHP formatter — a second formatter would fight Pint.
+    // on-save PHP formatter: a second formatter would fight Pint.
     "editor.formatOnSave": false
   },
   "eslint.workingDirectories": [{ "mode": "auto" }],

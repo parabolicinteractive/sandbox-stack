@@ -15,15 +15,15 @@ import { defineConfig } from 'vitest/config'
 //
 // Why each one matters:
 //
-// * allowedHosts — Vite rejects requests whose Host header it does not
+// * allowedHosts. Vite rejects requests whose Host header it does not
 //   recognise ("Blocked request. This host is not allowed."), a deliberate
 //   security default since 5.4.12. A proxy forwards the real hostname, so a
 //   new domain must be listed or the app is simply blank. Left unset here,
 //   which keeps Vite's default (localhost already permitted).
 //
-// * hmr.host / clientPort / protocol — the HMR websocket URL is built for the
+// * hmr.host / clientPort / protocol: the HMR websocket URL is built for the
 //   BROWSER, not the server. Behind a proxy the browser has to reach the
-//   proxy's hostname and port (80/443), not Vite's 5173 — otherwise the page
+//   proxy's hostname and port (80/443), not Vite's 5173: otherwise the page
 //   loads fine and then silently never hot-reloads. That symptom reads like a
 //   proxy bug and is not one.
 const allowedHosts = process.env.VITE_ALLOWED_HOSTS?.split(',')

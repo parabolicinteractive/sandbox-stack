@@ -8,7 +8,7 @@ use App\Domain\Orders\Events\OrderPlaced;
 /**
  * Glue between a domain fact and its side effect. Deliberately boring:
  * a listener's only job is to translate "this happened" into "queue that".
- * Business logic creeping in here is the smell to watch for — it belongs
+ * Business logic creeping in here is the smell to watch for: it belongs
  * in the action (if it is a decision) or the job (if it is work).
  *
  * Registered explicitly in AppServiceProvider::boot() rather than via

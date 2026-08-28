@@ -7,7 +7,7 @@ namespace App\Domain\Orders\DataTransferObjects;
  *
  * Why a DTO instead of passing the request array through? Two reasons:
  * the action's contract becomes typed and self-documenting (Larastan can
- * check every caller), and the Domain layer never learns that HTTP exists —
+ * check every caller), and the Domain layer never learns that HTTP exists,
  * a console command or a queued import can build this same object.
  *
  * `readonly` makes it a value: once constructed it cannot drift, so the

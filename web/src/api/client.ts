@@ -5,7 +5,7 @@
  *
  * 1. **One place to mock.** Tests stub `fetch` (or this module) once and every
  *    component is covered. No component ever calls `fetch` directly.
- * 2. **One place for error semantics.** `fetch` does NOT reject on 4xx/5xx —
+ * 2. **One place for error semantics.** `fetch` does NOT reject on 4xx/5xx,
  *    only on network failure. Forgetting that is the classic fetch bug, so the
  *    check lives here exactly once.
  * 3. **One place for the wire contract.** The types below mirror what Laravel
@@ -16,7 +16,7 @@
 /**
  * Order lifecycle states, mirroring the PHP enum on the API side.
  *
- * A union of literals — not `string` — so a typo like `'canceled'` is a
+ * A union of literals: not `string`, so a typo like `'canceled'` is a
  * compile error here, instead of a filter that silently matches nothing in
  * production. See `src/examples/order-status/` for the paired demo.
  */
@@ -59,7 +59,7 @@ export interface OrderLine {
  * An order as `GET /api/orders` serializes it.
  *
  * Timestamps are ISO-8601 strings (`2026-08-18T14:03:22.000000Z`), which sort
- * lexicographically — handy — but are still strings until you `new Date()`
+ * lexicographically: handy, but are still strings until you `new Date()`
  * them. `lines` is optional because index endpoints usually omit relations.
  */
 export interface Order {
@@ -73,7 +73,7 @@ export interface Order {
 }
 
 /**
- * **Offset pagination** — the shape Laravel's `paginate()` produces through a
+ * **Offset pagination**: the shape Laravel's `paginate()` produces through a
  * ResourceCollection.
  *
  * You get `total` and `last_page`, so the UI can show "page 7 of 412" and jump
@@ -114,7 +114,7 @@ export interface Paginated<T> {
  * suite would stay green: the backend tests assert Laravel against Laravel, and
  * the frontend tests feed the table a fixture written by hand in the test file.
  * Both green, table empty in a browser. This is the seam, pinned from both
- * sides — the same trick `ORDER_STATUSES` plays for the status list.
+ * sides: the same trick `ORDER_STATUSES` plays for the status list.
  *
  * Laravel sends more than this (`meta.links`, `meta.path`). Extra keys are
  * harmless; these are the ones whose absence breaks the table.
@@ -126,11 +126,11 @@ export const PAGINATION_META_KEYS: readonly (keyof Paginated<unknown>['meta'])[]
     ['current_page', 'from', 'last_page', 'per_page', 'to', 'total']
 
 /**
- * **Cursor pagination** — the shape Laravel's `cursorPaginate()` produces.
+ * **Cursor pagination**: the shape Laravel's `cursorPaginate()` produces.
  *
  * Note what is *missing* compared to `Paginated`: no `total`, no `last_page`,
  * no `current_page`. A cursor is an opaque "continue after this row" token
- * that becomes `WHERE (col, id) > (?, ?)` against an index — constant time at
+ * that becomes `WHERE (col, id) > (?, ?)` against an index: constant time at
  * any depth. The tradeoff is a UX commitment: no page numbers, no jump-to-page,
  * no "412 results". Only prev/next. Pick per screen, not per project.
  */
@@ -173,7 +173,7 @@ type QueryParams = Record<string, string | number | null | undefined>
  * GET a JSON payload from the API.
  *
  * The generic `T` is a **promise you make to the compiler**, not something it
- * verifies against the wire — runtime validation (e.g. zod) is a later
+ * verifies against the wire: runtime validation (e.g. zod) is a later
  * exercise. The value is that the promise is written down once, here, instead
  * of re-guessed in every component.
  */
@@ -208,7 +208,7 @@ export async function apiGet<T>(
 
 /** Inputs for the offset-paginated order list. */
 export interface OrdersQuery {
-    /** 1-based, Laravel's convention. (TanStack Table's pageIndex is 0-based — convert at the call site.) */
+    /** 1-based, Laravel's convention. (TanStack Table's pageIndex is 0-based: convert at the call site.) */
     page?: number
     perPage?: number
     /** Empty string means "no filter" and is omitted from the URL. */
@@ -218,7 +218,7 @@ export interface OrdersQuery {
 }
 
 /**
- * `GET /api/orders` — offset flavor. Backs `OrdersTable.vue`.
+ * `GET /api/orders`: offset flavor. Backs `OrdersTable.vue`.
  *
  * `filter[status]` is the spatie/laravel-query-builder convention: filters are
  * namespaced under `filter[...]` so they can never collide with `page`/`sort`.
@@ -241,7 +241,7 @@ export interface OrdersCursorQuery {
     perPage?: number
 }
 
-/** `GET /api/orders/cursor` — cursor flavor. Backs `OrdersFeed.vue`. */
+/** `GET /api/orders/cursor`: cursor flavor. Backs `OrdersFeed.vue`. */
 export function fetchOrdersCursor(
     query: OrdersCursorQuery = {},
 ): Promise<CursorPaginated<Order>> {

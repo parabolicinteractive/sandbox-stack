@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Minimal shell: brand header + a tab switch between the two pagination
- * flavors. Deliberately no router — one screen doesn't earn one, and adding
+ * flavors. Deliberately no router: one screen doesn't earn one, and adding
  * vue-router is a better exercise than deleting it.
  */
 import { ref } from 'vue'

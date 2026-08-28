@@ -31,7 +31,7 @@ class WidgetFactory extends Factory
      * meaning of "out of stock" ever changes, it changes in one place.
      *
      * @api Factory states are entrypoints for tests, which the dead-code
-     *      detector deliberately does not scan — this tag is how it is
+     *      detector deliberately does not scan: this tag is how it is
      *      told "used from outside the analysed paths".
      */
     public function outOfStock(): static

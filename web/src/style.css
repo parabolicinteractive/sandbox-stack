@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Design tokens live here in Tailwind v4 — no tailwind.config.js.
+/* Design tokens live here in Tailwind v4: no tailwind.config.js.
    Add scale values under @theme; never inline arbitrary values like
    w-[13px] in components (Fallow's drift check will flag them). */
 @theme {

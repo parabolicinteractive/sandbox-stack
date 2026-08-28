@@ -1,12 +1,12 @@
 {
-  // Teaching trees are deliberately unreachable from any entry point —
+  // Teaching trees are deliberately unreachable from any entry point,
   // exercises and TS-vs-JS example pairs are read by humans, not imported
   // by the app. Without this, every fallow run lists them as dead files
   // and someone reasonably asks whether they're supposed to fix that.
   "ignorePatterns": ["src/trials/**", "src/examples/**"],
 
   // tailwindcss is consumed at BUILD time (@import in style.css via the
-  // Vite plugin) — devDependency is correct for a Vite app; fallow reads
+  // Vite plugin): devDependency is correct for a Vite app; fallow reads
   // the CSS import as production usage.
   "ignoreDependencies": ["tailwindcss"],
 

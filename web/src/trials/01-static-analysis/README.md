@@ -1,4 +1,4 @@
-# Exercise 01 — TypeScript half
+# Exercise 01: TypeScript half
 
 Two compiler-caught bugs (an implicit `any`, a wrong-type call) and one
 deliberately _uncatchable_ explicit-`any` leak live in `priceReport.ts`.

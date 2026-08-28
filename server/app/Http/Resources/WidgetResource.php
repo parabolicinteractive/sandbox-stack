@@ -9,7 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * API Resources are the API's contract layer: the ONLY place that decides
  * which model attributes leave the building. Returning models directly
- * couples the JSON shape to the schema — every migration becomes a
+ * couples the JSON shape to the schema: every migration becomes a
  * breaking API change nobody reviewed.
  *
  * @mixin Widget

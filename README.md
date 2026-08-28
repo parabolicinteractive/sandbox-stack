@@ -2,7 +2,7 @@
 
 A containerized Laravel 13 + Vue 3 starter whose real product is the quality gates: every
 commit is linted, scanned, and tested before it lands, and the exercises teach you why.
-The widget-orders domain is a deliberately generic sample — delete it when real work begins.
+The widget-orders domain is a deliberately generic sample: delete it when real work begins.
 
 ## What you need on your machine
 
@@ -35,11 +35,11 @@ every step of it is idempotent.
 | URL | What |
 |---|---|
 | http://localhost:8081 | The app (FrankenPHP routes `/api/*` to Laravel, everything else to the Vue SPA) |
-| http://localhost:8081/horizon | Horizon — watch queued jobs get picked up |
-| http://localhost:8025 | Mailpit — every email the app sends lands here |
-| http://localhost:8082 | pgweb — browse the database in a browser, no client to install |
+| http://localhost:8081/horizon | Horizon: watch queued jobs get picked up |
+| http://localhost:8025 | Mailpit: every email the app sends lands here |
+| http://localhost:8082 | pgweb: browse the database in a browser, no client to install |
 | `localhost:55432` | Postgres, for an external database client. See below |
-| http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run — e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
+| http://localhost:8081/gates | Live view of any `pnpm run page -- RUN=<target>` run: e.g. `pnpm run page -- RUN=check` mirrors the whole gate sweep to the browser, colors and verdict included |
 
 `make help` lists everything else. `docker compose up` works too, and reaches
 the same configured, migrated, seeded state: the boot sequence lives in
@@ -137,32 +137,32 @@ For browsing without installing anything, pgweb is at
 
 ## The tools, one screen
 
-Each tool is ON TRIAL — the team decides what stays after the session. The Audition
+Each tool is ON TRIAL: the team decides what stays after the session. The Audition
 column is where the demo puts that tool on the stand.
 
 Every tool below runs in `pnpm run check`; the bolded four also run on every commit.
 
 | Tool | What it does for you | A thing it actually catches | Audition |
 |---|---|---|---|
-| **Laravel Pint** | Formats PHP to the Laravel style — style debates end | A hand-edited seeder with the wrong import order | every commit; `pnpm run fix` |
+| **Laravel Pint** | Formats PHP to the Laravel style: style debates end | A hand-edited seeder with the wrong import order | every commit; `pnpm run fix` |
 | **Prettier** (+ Tailwind plugin) | Formats TS/Vue/CSS and sorts Tailwind classes into one canonical order | Two devs' diffs fighting over class order | every commit; on save |
 | **ESLint** (+ Vue, Tailwind plugins) | Flags suspicious JS/TS/Vue patterns before they run | An `any` leaking through a component prop; `px-2 px-4` contradicting itself | every commit; **Ex 01** |
-| **Betterleaks** | Scans staged changes and history for committed credentials | A real AWS key pair in `oops.txt` — commit refused in 0.1s | **Ex 05b** + demo beat 3 |
+| **Betterleaks** | Scans staged changes and history for committed credentials | A real AWS key pair in `oops.txt`: commit refused in 0.1s | **Ex 05b** + demo beat 3 |
 | Larastan (level 8) | Reads your PHP without running it; type-checks Eloquent-heavy code | Calling `->unitPriceCents` on a Widget that can be `null` | **Ex 01** |
 | `vue-tsc` | The same job for the frontend: type-checks TS across `.vue` SFCs | Passing a formatted string where integer cents are required | **Ex 01**; its own case in `web/src/examples/` |
-| dead-code-detector | Finds PHP nobody calls — and it knows Laravel, so route-referenced controllers don't false-flag | A method whose only caller was deleted last sprint | `make check` |
+| dead-code-detector | Finds PHP nobody calls, and it knows Laravel, so route-referenced controllers don't false-flag | A method whose only caller was deleted last sprint | `make check` |
 | composer-dependency-analyser | Ensures composer.json tells the truth | Using `pest-plugin-arch` without declaring it (found in THIS repo's build) | `make check` |
 | Phauthentic circular-module rule | Fails the build on `Orders → Inventory → Orders` module cycles | The dependency knot that makes modules unextractable | `make check` |
 | Pest arch tests | Your layering as executable tests: `Http → Application → Domain`, never backwards | A Domain class quietly importing a controller | `make check` (7 arch tests) |
-| Pest 5 | The PHP test framework everything above serves | The `>` vs `>=` boundary bug no analyzer can see (exercise 02) | **Ex 02** — its star witness |
+| Pest 5 | The PHP test framework everything above serves | The `>` vs `>=` boundary bug no analyzer can see (exercise 02) | **Ex 02**: its star witness |
 | Vitest | Frontend unit/component tests | OrdersTable not refetching when you click Next | `make check` |
-| PhpMetrics * | Backend maintainability report — complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `make score` — complexity, coupling, violations |
+| PhpMetrics * | Backend maintainability report: complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `make score`: complexity, coupling, violations |
 | FrankenPHP + Octane | Serves the app in worker mode: Laravel boots once and stays resident, instead of rebuilding per request | The static holding one caller's identity that serves it to the next | **Ex 06**; `docs/frankenphp.md` |
 | Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore | `make score` (health 90 A) + `make check` |
-| jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) | **Ex 03** — including its LIMITS (drift evades it) |
-| Opengrep | Security scanning across both stacks — 1074 community rules | An injectable `shell_exec`, an `eval()`. NOT deep taint: tested, see Ex 05's limits | **Ex 05** — and its honest limits |
+| jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) | **Ex 03**: including its LIMITS (drift evades it) |
+| Opengrep | Security scanning across both stacks: 1074 community rules | An injectable `shell_exec`, an `eval()`. NOT deep taint: tested, see Ex 05's limits | **Ex 05**, and its honest limits |
 | `composer audit` / `pnpm audit` | Checks dependencies against published CVEs | The transitive package that got a CVE last Tuesday | `make check` |
-| Pest browser (Playwright) | Drives a real browser through the app — `pnpm run check:e2e` | The bug that only exists where Laravel meets Vue | not yet wired — first team task? |
+| Pest browser (Playwright) | Drives a real browser through the app: `pnpm run check:e2e` | The bug that only exists where Laravel meets Vue | not yet wired: first team task? |
 
 \* PhpMetrics reports complexity, coupling and maintainability. Nothing else here
 measures those, and it is advisory: `make score` never fails a build. PHP Insights was
@@ -179,7 +179,7 @@ longer does. The tradeoff is real and worth naming out loud, because it means a 
 sweep during an outage has not actually checked anything. Pin that down in CI, where
 the network is a controlled input, rather than on a laptop.
 
-**About jscpd's report:** it will always list a few small clones — Laravel's Resource and
+**About jscpd's report:** it will always list a few small clones. Laravel's Resource and
 ServiceProvider skeletons are idioms every such class opens with, and a token scanner
 cannot tell idiom from paste. That is fine and deliberate: the report is information; the
 verdict is the duplication *percentage* (`threshold: 2` in `.jscpd.json`). The gate barks
@@ -208,11 +208,11 @@ back the way it started after an exercise has churned it.
 ## The rules
 
 - **Pre-commit stays under five seconds.** That budget is the reason the hook survives.
-  If it ever gets slow, that's a bug — file it, don't delete the hook.
+  If it ever gets slow, that's a bug: file it, don't delete the hook.
 - **`git commit --no-verify` is sanctioned.** Sometimes you need to commit a known-red
   state. The deal: say so in your PR. A hook you can't bypass is a hook that gets deleted;
   a bypass you hide is a lie to your reviewers.
-- **Import everything a file uses, explicitly — even same-namespace classes.** Editors
+- **Import everything a file uses, explicitly: even same-namespace classes.** Editors
   across the team (PhpStorm, Sublime LSP, VS Code extensions) all resolve and flag by
   imports; `server/pint.json` turns off `no_unused_imports` so Pint never strips them. The
   trade: pruning imports you stop using is on you and your editor's organize-imports.
@@ -233,18 +233,18 @@ README, and hands off to the next when you finish it.
 
 | # | One line |
 |---|---|
-| 01 | A nullable deref (PHP) and a leaking `any` (TS) — the tools find both before anything runs |
-| 02 | `>` where the business rule says `>=` — no gate catches it; only a test does. The case for TDD |
-| 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components — jscpd flags it, tests make the refactor safe |
-| 04 | An N+1 and deep `OFFSET` pagination against 500k rows — correct is not fast; cursor vs offset |
-| 05 | An injectable shell call and an `eval()` — every other gate passes them; only the security scanner objects |
+| 01 | A nullable deref (PHP) and a leaking `any` (TS): the tools find both before anything runs |
+| 02 | `>` where the business rule says `>=`: no gate catches it; only a test does. The case for TDD |
+| 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components: jscpd flags it, tests make the refactor safe |
+| 04 | An N+1 and deep `OFFSET` pagination against 500k rows: correct is not fast; cursor vs offset |
+| 05 | An injectable shell call and an `eval()`: every other gate passes them; only the security scanner objects |
 | 06 | A static that outlives the request under Octane: request one is correct, request two answers with request one's caller |
 
 ## Layout
 
 ```
-server/     Laravel API — Domain / Application / Http layering, enforced by a Pest arch test
-web/     Vue 3 + TypeScript SPA — Vite, Tailwind v4, TanStack Table + Query
+server/     Laravel API. Domain / Application / Http layering, enforced by a Pest arch test
+web/     Vue 3 + TypeScript SPA. Vite, Tailwind v4, TanStack Table + Query
 docker/  Images and Caddyfile for the compose bundle (app, init, web, db,
          valkey, horizon, pgweb, mailpit, tools)
 bin/     Helper scripts (exercise runner, etc.)

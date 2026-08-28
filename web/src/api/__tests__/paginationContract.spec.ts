@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { PAGINATION_LINK_KEYS, PAGINATION_META_KEYS } from '../client'
 
-// Twin of server/tests/Feature/PaginationContractTest.php — see the note in
+// Twin of server/tests/Feature/PaginationContractTest.php: see the note in
 // client.ts. Both suites pin the same literal lists, so whichever stack drifts
 // fails its own gate instead of shipping a table that renders nothing.
 describe('pagination envelope contract', () => {

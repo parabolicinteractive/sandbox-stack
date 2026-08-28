@@ -1,4 +1,4 @@
-# sandbox-stack — Chronicle reverse proxy overlay. Layered on automatically by
+# sandbox-stack: Chronicle reverse proxy overlay. Layered on automatically by
 # `make up` when the shared reverse-proxy network exists, and skipped when it
 # does not. Nothing opts in by hand.
 #
@@ -118,7 +118,7 @@ services:
       #
       # VITE_HMR_* stays unset on purpose. Pinning the websocket to
       # sandbox-stack.test:80 would serve that hostname and silently break hot
-      # reload for anyone on localhost:8081 — and both are reachable at the
+      # reload for anyone on localhost:8081, and both are reachable at the
       # same time. Left unset, Vite builds the websocket URL from the browser's
       # own location, so each audience gets a URL that resolves for them. Port
       # 5173 is published, and .test resolves to 127.0.0.1, so both reach Vite.

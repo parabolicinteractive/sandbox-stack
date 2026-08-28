@@ -6,7 +6,7 @@ use App\Domain\Orders\Models\Widget;
 use Illuminate\Support\Facades\Queue;
 
 // The HTTP seam, tested from the outside: real routes, real middleware,
-// real JSON. These tests know nothing about QueryBuilder or the action —
+// real JSON. These tests know nothing about QueryBuilder or the action,
 // they pin the CONTRACT the SPA (and any future floor-scanner client)
 // depends on.
 

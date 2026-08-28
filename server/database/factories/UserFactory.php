@@ -36,7 +36,7 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      *
-     * @api test-only entrypoint — see WidgetFactory::outOfStock()
+     * @api test-only entrypoint: see WidgetFactory::outOfStock()
      */
     public function unverified(): static
     {

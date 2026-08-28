@@ -29,14 +29,14 @@ class OrderConfirmation extends Mailable
 
     public function content(): Content
     {
-        // htmlString keeps this sample entirely inside app/ — no Blade view
+        // htmlString keeps this sample entirely inside app/: no Blade view
         // to hunt for. A real project should switch to a markdown view
         // (Content(markdown: 'mail.orders.confirmation')) the moment the
         // email grows styling or a second paragraph. Watch it arrive in
         // Mailpit (http://localhost:8025) when Horizon runs the job.
         $lines = $this->order->lines()->with('widget')->get()
             ->map(fn ($line): string => sprintf(
-                '<li>%dx %s — $%s</li>',
+                '<li>%dx %s: $%s</li>',
                 $line->quantity,
                 e($line->widget->name ?? 'Unknown widget'),
                 number_format($line->unit_price_cents / 100, 2),

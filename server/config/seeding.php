@@ -15,7 +15,7 @@ return [
     | boot sequence in compose.yaml deliberately does not.
     |
     | It lives here rather than being read from the environment at the point of
-    | use because config files are the only place env() is allowed — see the
+    | use because config files are the only place env() is allowed: see the
     | 'no debug output or raw env reads in shipped code' arch test.
     |
     */

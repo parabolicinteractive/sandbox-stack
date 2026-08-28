@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Idempotent on purpose — a starter's seeder gets run repeatedly.
+     * Idempotent on purpose: a starter's seeder gets run repeatedly.
      */
     public function run(): void
     {

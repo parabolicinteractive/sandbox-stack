@@ -12,7 +12,7 @@ return (new Configuration)
     // it and config/octane.php configures it. Application code never imports it.
     ->ignoreErrorsOnPackage('laravel/octane', [ErrorType::UNUSED_DEPENDENCY])
     // The trials live under app/ so each is self-contained, but
-    // they are teaching material with their own tests — dev territory, so
+    // they are teaching material with their own tests: dev territory, so
     // their PHPUnit/Pest usage is not "dev dependency in production code".
     ->addPathToScan(__DIR__.'/app/Trials', isDev: true)
     // Exercise dirs are numbered (02LogicBug) but PHP identifiers cannot start

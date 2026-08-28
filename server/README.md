@@ -1,4 +1,4 @@
-# server — the Laravel API
+# server: the Laravel API
 
 Runs in the `app` container, served by FrankenPHP in Octane worker mode.
 Nothing here is started by hand: `make up` at the repo root boots this along
@@ -13,7 +13,7 @@ test rather than by convention.
 | Directory | Holds | May depend on |
 |---|---|---|
 | `app/Domain/` | Eloquent models, business rules | nothing above it |
-| `app/Application/` | Jobs, listeners, mail — the work a request sets in motion | Domain |
+| `app/Application/` | Jobs, listeners, mail: the work a request sets in motion | Domain |
 | `app/Http/` | Controllers, form requests, API resources | Application, Domain |
 
 `tests/Feature/ArchTest.php` states those rules as executable assertions and

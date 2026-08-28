@@ -7,8 +7,8 @@ use RuntimeException;
 
 /**
  * Thrown by PlaceOrder when one or more requested widgets cannot cover the
- * requested quantity. Carries structured data about every shortage — not
- * just the first — so the HTTP layer can render a 422 the customer can
+ * requested quantity. Carries structured data about every shortage: not
+ * just the first, so the HTTP layer can render a 422 the customer can
  * actually act on ("Rare Gizmo: requested 3, available 2"), and a retry
  * fixes all the problems at once instead of discovering them one by one.
  */

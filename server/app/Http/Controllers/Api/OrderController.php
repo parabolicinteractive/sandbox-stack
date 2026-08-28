@@ -20,15 +20,15 @@ use Spatie\QueryBuilder\QueryBuilder;
 class OrderController extends Controller
 {
     /**
-     * GET /api/orders — OFFSET pagination.
+     * GET /api/orders. OFFSET pagination.
      *
      * paginate() runs `LIMIT 15 OFFSET (page-1)*15` plus a COUNT(*). The
-     * COUNT is what buys the page numbers and total in the response meta —
+     * COUNT is what buys the page numbers and total in the response meta,
      * and the OFFSET is what rots at depth: Postgres cannot seek to row
      * 7,485; it scans and discards the 7,484 rows before it. Real-world
      * numbers on multi-million-row tables run ~5ms at page 1 to ~800ms by
      * page 500. Page numbers are worth that price on admin screens where
-     * humans rarely pass page 10 — they are the wrong tool under infinite
+     * humans rarely pass page 10: they are the wrong tool under infinite
      * scroll or an export loop. See /orders/cursor for the alternative.
      */
     public function index(): AnonymousResourceCollection
@@ -50,10 +50,10 @@ class OrderController extends Controller
     }
 
     /**
-     * GET /api/orders/cursor — CURSOR pagination.
+     * GET /api/orders/cursor. CURSOR pagination.
      *
      * cursorPaginate() encodes the last row's sort values into an opaque
-     * cursor and pages with `WHERE id > ?` — an index seek, so page 500
+     * cursor and pages with `WHERE id > ?`: an index seek, so page 500
      * costs what page 1 costs, at any table size, forever. No COUNT(*)
      * runs at all. The price is baked into the response shape: meta has
      * next_cursor/prev_cursor but no total and no last_page, so a UI
@@ -82,7 +82,7 @@ class OrderController extends Controller
      *
      * The whole write path in one line each: validated shape (FormRequest)
      * -> typed DTO -> domain decision (action) -> contract (resource).
-     * InsufficientStock is deliberately NOT caught here — bootstrap/app.php
+     * InsufficientStock is deliberately NOT caught here: bootstrap/app.php
      * maps it to a 422 for every current and future endpoint at once.
      */
     public function store(StoreOrderRequest $request, PlaceOrder $placeOrder): JsonResponse

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * A customer order. Created exclusively by the PlaceOrder action — nothing
+ * A customer order. Created exclusively by the PlaceOrder action: nothing
  * else in the codebase should be newing these up outside of tests.
  *
  * @property int $id

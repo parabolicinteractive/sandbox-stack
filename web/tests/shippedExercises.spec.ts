@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * THE EXERCISES MUST SHIP BROKEN — frontend half.
+ * THE EXERCISES MUST SHIP BROKEN: frontend half.
  *
  * Twin of server/tests/Feature/ShippedExercisesTest.php; see the long note
  * there for why this exists (routine `git add -A` twice swept in-progress

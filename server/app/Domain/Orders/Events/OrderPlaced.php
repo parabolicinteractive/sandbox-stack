@@ -7,7 +7,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * The fact that an order was placed. Past tense on purpose — house rule:
+ * The fact that an order was placed. Past tense on purpose: house rule:
  * actions decide, events announce facts, jobs do side effects. By the time
  * this fires the decision is made and committed; listeners react, they do
  * not vote.

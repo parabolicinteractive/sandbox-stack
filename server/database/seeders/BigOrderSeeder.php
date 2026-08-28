@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
  * Everything here is raw DB::table()->insert() in 1,000-row chunks. At
  * this volume Eloquent is the wrong tool: half a million Model::create()
  * calls means half a million INSERT statements plus model hydration and
- * event dispatch per row — minutes of overhead to generate data no event
+ * event dispatch per row: minutes of overhead to generate data no event
  * listener should react to anyway. Bulk inserts do it in seconds, and the
  * silence of model events here is a feature: seeding is not "placing
  * orders", so no confirmation emails belong on the queue.
@@ -44,7 +44,7 @@ class BigOrderSeeder extends Seeder
     public function run(): void
     {
         // sqlite (the test driver) would technically survive this, but the
-        // exercise is about Postgres query plans — OFFSET costs and index
+        // exercise is about Postgres query plans. OFFSET costs and index
         // seeks. Seeding half a million rows into :memory: teaches nothing
         // and stalls the suite, so decline politely instead.
         if (DB::connection()->getDriverName() === 'sqlite') {
@@ -112,7 +112,7 @@ class BigOrderSeeder extends Seeder
         $now = now();
 
         // Order rows carry explicit ids so the order_lines rows can be built
-        // without reading orders back out — and without assuming the pgsql
+        // without reading orders back out, and without assuming the pgsql
         // sequence agrees with max(id). The sequence is realigned at the end.
         $firstOrderId = ((int) DB::table('orders')->max('id')) + 1;
 
@@ -123,7 +123,7 @@ class BigOrderSeeder extends Seeder
             ->map(fn ($price): int => (int) $price)
             ->all();
 
-        // Widget ids come from the actual rows (no contiguity assumption —
+        // Widget ids come from the actual rows (no contiguity assumption,
         // the catalog may have been edited between seed runs).
         $widgetIds = array_keys($prices);
         $widgetCount = count($widgetIds);
@@ -150,7 +150,7 @@ class BigOrderSeeder extends Seeder
                 'updated_at' => $createdAt,
             ];
 
-            // 5..15 lines, deterministic per order — reruns produce the
+            // 5..15 lines, deterministic per order: reruns produce the
             // same shape, so measured query timings are comparable.
             $linesForOrder = 5 + ($i % 11);
 

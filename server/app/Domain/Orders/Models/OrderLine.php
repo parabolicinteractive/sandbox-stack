@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One widget-at-a-price row on an order. `unit_price_cents` is a snapshot
- * taken at placement — see the order_lines migration for the reasoning.
+ * taken at placement: see the order_lines migration for the reasoning.
  *
  * @property int $id
  * @property int $order_id

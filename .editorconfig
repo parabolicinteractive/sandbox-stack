@@ -1,5 +1,5 @@
 # Baseline every editor on the team honors: PhpStorm natively, VS Code and
-# Sublime via their EditorConfig plugins. Anything richer is per-editor —
+# Sublime via their EditorConfig plugins. Anything richer is per-editor,
 # see docs/editors.md.
 root = true
 

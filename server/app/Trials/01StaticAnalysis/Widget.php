@@ -10,7 +10,7 @@ namespace App\Trials\StaticAnalysis01;
  * so deleting app/Trials wholesale (the plan, once the team has run the
  * exercises) leaves no dangling references anywhere.
  *
- * Nothing to FIX in this file — both of exercise 01's PHP bugs live in
+ * Nothing to FIX in this file: both of exercise 01's PHP bugs live in
  * StockReport.php, marked with FIX comments.
  */
 final class Widget

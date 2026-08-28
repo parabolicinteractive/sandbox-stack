@@ -1,6 +1,6 @@
 /**
  * TS flavor: a generic Paginated<T> makes meta access checked.
- * Same logic as api-response.js — read them side by side.
+ * Same logic as api-response.js: read them side by side.
  *
  * The real Paginated<T> lives in src/api/client.ts; a trimmed copy is
  * declared here so the pair stays self-contained and line-for-line.
@@ -13,7 +13,7 @@
 //     interface Paginated<T>     `T` is a hole you fill with a type
 //
 // So this declares the envelope once, with a hole where the payload goes.
-// `T[]` means "an array of whatever T turned out to be" — the `[]` suffix is
+// `T[]` means "an array of whatever T turned out to be": the `[]` suffix is
 // just how TypeScript spells "array of".
 //
 // `T` is only a convention, short for Type. `Paginated<Item>` reads the same
@@ -39,7 +39,7 @@ export interface Widget {
 // once and reusing it for every endpoint is the whole return on the brackets.
 export function pagesRemaining(response: Paginated<Widget>): number {
     // Laravel serializes snake_case. Reach for the camelCase spelling and the
-    // compiler stops you — with the fix in the message:
+    // compiler stops you: with the fix in the message:
     //   error TS2551: Property 'lastPage' does not exist on type
     //   '{ current_page: number; last_page: number; ... }'.
     //   Did you mean 'last_page'?

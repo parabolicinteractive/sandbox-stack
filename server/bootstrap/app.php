@@ -26,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Domain exception -> HTTP status, mapped in ONE place. The domain
         // throws InsufficientStock without knowing HTTP exists; controllers
         // stay thin because they never catch it. 422 because the request
-        // was well-formed but unprocessable against current stock — the
+        // was well-formed but unprocessable against current stock: the
         // same class of failure as validation, so clients handle one shape.
         $exceptions->render(fn (InsufficientStock $e, Request $request) => response()->json([
             'message' => $e->getMessage(),

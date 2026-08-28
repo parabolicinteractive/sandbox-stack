@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 // tests/Unit defaults to plain PHPUnit (see tests/Pest.php). This file opts
-// back in to the framework because the unit under test — the PlaceOrder
-// action — persists Eloquent models. The trade is explicit and local: we
+// back in to the framework because the unit under test: the PlaceOrder
+// action: persists Eloquent models. The trade is explicit and local: we
 // test the action directly, with no HTTP layer in the way, but we do pay
 // for an application boot.
 uses(TestCase::class, RefreshDatabase::class);
@@ -58,7 +58,7 @@ it('announces the fact with an OrderPlaced event', function (): void {
     ));
 
     // Past tense matters: the event reports something that already happened.
-    // Listeners cannot veto it — the decision was the action's alone.
+    // Listeners cannot veto it: the decision was the action's alone.
     Event::assertDispatched(
         OrderPlaced::class,
         fn (OrderPlaced $event): bool => $event->order->is($order),

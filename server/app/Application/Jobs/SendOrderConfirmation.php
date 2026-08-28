@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * The side effect. ShouldQueue pushes this onto Redis, where the separate
- * `horizon` container picks it up — the request that placed the order has
+ * `horizon` container picks it up: the request that placed the order has
  * already returned by the time this runs. That gap is the whole point of
  * the demo: watch the POST return in ~40ms, then watch Horizon light up.
  *
- * Jobs do work; they make no decisions. If this fails, the order stands —
+ * Jobs do work; they make no decisions. If this fails, the order stands,
  * Horizon retries the email, and no retry can un-place an order.
  */
 class SendOrderConfirmation implements ShouldQueue

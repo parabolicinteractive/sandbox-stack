@@ -1,10 +1,10 @@
 /**
  * TS flavor: numbers stay numbers, typos don't compile.
- * Same logic as reorder-threshold.js — read them side by side.
+ * Same logic as reorder-threshold.js: read them side by side.
  */
 
 export interface ReorderForm {
-    onHand: string // form inputs are ALWAYS strings — the type says so
+    onHand: string // form inputs are ALWAYS strings: the type says so
     reorderAt: string
     buffer: string
 }

@@ -17,7 +17,7 @@ it('queues a confirmation job when an order is placed', function (): void {
 
     $order = Order::factory()->create();
 
-    // Fire the real event through the real listener registration — this is
+    // Fire the real event through the real listener registration: this is
     // what proves the AppServiceProvider wiring, not just the listener class.
     OrderPlaced::dispatch($order);
 
@@ -32,7 +32,7 @@ it('sends the confirmation mailable to the customer', function (): void {
 
     $order = Order::factory()->create(['customer_email' => 'buyer@example.com']);
 
-    // Run the job body directly — queue transport is Laravel's concern,
+    // Run the job body directly: queue transport is Laravel's concern,
     // not ours. Its side effect is the thing under test here.
     (new SendOrderConfirmation($order))->handle();
 
