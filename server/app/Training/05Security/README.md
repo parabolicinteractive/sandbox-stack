@@ -48,3 +48,9 @@ interfile analysis was still alpha at the version pinned here.
 So the honest pitch for keeping it: it is a cheap, fast net for the *classic*
 dangerous calls, and it costs one line in `make check`. It is not a substitute for
 review, and it will not catch a clever injection. Vote accordingly.
+
+---
+
+**Next:** `pnpm run exercise -- N=06`, a bug that only exists because the app is fast.
+
+`pnpm run learn` shows all six and which are green.

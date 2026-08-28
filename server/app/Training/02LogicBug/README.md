@@ -71,3 +71,9 @@ a warehouse incident. Writing the boundary test first costs about ninety
 seconds — that trade is the entire argument for test-driven development,
 and it is why the real suites in `server/tests/` state business rules as
 tests before the code that satisfies them exists.
+
+---
+
+**Next:** `pnpm run exercise -- N=03`, the same logic pasted three ways, on both stacks.
+
+`pnpm run learn` shows all six and which are green.

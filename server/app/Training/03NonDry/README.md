@@ -42,3 +42,9 @@ Done = jscpd finds nothing on either stack and the tests never blinked.
   always computed the same answer. Detectors have limits; nets don't.
 - The exercise runner fails loudly if jscpd analyzed zero files — a
   missing report is a setup failure, not clean code.
+
+---
+
+**Next:** `pnpm run exercise -- N=04`, code that is correct and still too slow.
+
+`pnpm run learn` shows all six and which are green.

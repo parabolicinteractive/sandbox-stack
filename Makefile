@@ -150,6 +150,10 @@ page: ## Mirror a make run to http://localhost:8081/gates (default RUN=check; e.
 	@$(PAGE_RUN)
 .PHONY: page
 
+learn: ## Where you are in the training, and the next command to run
+	@./bin/learn.sh
+.PHONY: learn
+
 exercise: ## Run one training exercise's gate, e.g. `make exercise N=01`
 	./bin/exercise.sh $(N)
 .PHONY: exercise

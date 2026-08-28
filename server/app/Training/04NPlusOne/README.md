@@ -94,3 +94,9 @@ The real API ships both, on purpose, with the tradeoff documented:
 `GET /api/orders` (offset) vs `GET /api/orders/cursor` — read the comment
 block in `routes/api.php`. Choosing between them is a UX commitment, not a
 performance knob.
+
+---
+
+**Next:** `pnpm run exercise -- N=05`, two calls every other gate waves through.
+
+`pnpm run learn` shows all six and which are green.

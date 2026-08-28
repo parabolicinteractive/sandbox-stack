@@ -62,3 +62,13 @@ The rules that prevent it are in `docs/frankenphp.md`. The short form:
 The test that catches this class of bug always has the same shape: two
 sequential requests as different callers, asserting nothing crossed between
 them.
+
+---
+
+That was the sixth and last.
+
+`pnpm run check` now runs every gate you just met, across the whole tree, and
+it is what runs before anything merges. `pnpm run learn` shows the set again.
+
+The tree these exercises live in is throwaway. `server/app/Training/README.md`
+lists what to delete when real work starts.

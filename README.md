@@ -223,8 +223,13 @@ back the way it started after an exercise has churned it.
 
 ## Exercises
 
-Run in order: `pnpm run exercise -- N=01` … `N=06`. Each lives in `server/app/Training/<NN>-*` with
-its own README.
+```sh
+pnpm run learn
+```
+
+That prints the six, marks the ones you have finished, and gives you the exact
+next command. Each exercise lives in `server/app/Training/<NN>-*` with its own
+README, and hands off to the next when you finish it.
 
 | # | One line |
 |---|---|

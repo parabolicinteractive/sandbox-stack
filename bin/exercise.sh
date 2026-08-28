@@ -46,6 +46,27 @@ if ! "${COMPOSE[@]}" ps --status running --services 2>/dev/null | grep -q '^app$
   exit 69
 fi
 
+# `make learn` reads this to show where you are. Written here rather than
+# recomputed there, so the checklist and the verdict can never disagree: an
+# exercise is done when its own gate says so, and nothing else gets a vote.
+PROGRESS="$ROOT/.gates/progress"
+EXERCISE=""
+
+record_verdict() {
+  status=$?
+  [ -n "$EXERCISE" ] || exit "$status"
+  mkdir -p "$ROOT/.gates"
+  touch "$PROGRESS"
+  remaining=$(grep -v "^$EXERCISE$" "$PROGRESS" 2>/dev/null || true)
+  {
+    printf '%s\n' "$remaining"
+    [ "$status" -eq 0 ] && printf '%s\n' "$EXERCISE"
+  } | grep -E '^[0-9]+$' | sort -u > "$PROGRESS.tmp" || true
+  mv "$PROGRESS.tmp" "$PROGRESS"
+  exit "$status"
+}
+trap record_verdict EXIT
+
 banner() {
   printf '\n\033[1m== %s ==\033[0m\n' "$1"
 }
@@ -76,6 +97,13 @@ Each exercise directory has a README.md with the full walkthrough:
 EOF
   exit 64
 }
+
+# Set before the dispatch below so the EXIT trap knows which exercise ran.
+# A separate `case` rather than a fallthrough arm: `;;&` is bash 4, and macOS
+# still ships bash 3.2.
+case "${1:-}" in
+  0[1-6]) EXERCISE="$1" ;;
+esac
 
 case "${1:-}" in
 

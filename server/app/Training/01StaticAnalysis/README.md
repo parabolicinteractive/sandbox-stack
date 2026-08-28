@@ -113,3 +113,9 @@ levels 7–8 — they are what make the null dereference visible. Levels are
 bundles of individual checks, not a ceiling: teams ratchet them up as the
 codebase gets cleaner. Null being the most common production crash, this
 exercise previews that particular check early.
+
+---
+
+**Next:** `pnpm run exercise -- N=02`, a bug no gate in this repo can see.
+
+`pnpm run learn` shows all six and which are green.
