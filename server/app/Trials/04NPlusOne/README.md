@@ -102,4 +102,4 @@ performance knob.
 
 **Next:** `pnpm run exercise -- N=05`, two calls every other gate waves through.
 
-`pnpm run learn` shows all six and which are green.
+`pnpm run trials` shows all six and which are green.

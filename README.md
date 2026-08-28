@@ -4,6 +4,37 @@ A containerized Laravel 13 + Vue 3 starter whose real product is the quality gat
 commit is linted, scanned, and tested before it lands, and the exercises teach you why.
 The widget-orders domain is a deliberately generic sample: delete it when real work begins.
 
+## Start here
+
+```sh
+pnpm install     # host tools, and installs the git hook
+pnpm run up      # boots the bundle. First run takes a few minutes
+pnpm run trials  # the six exercises, and where you are in them
+```
+
+`pnpm run trials` prints the six, marks the ones you have finished, and gives
+you the exact next command and the file to read. Each one puts a tool on the
+stand: a real gate, a real failure, and a small fix. Two surfaces, this
+terminal and your editor.
+
+| # | One line |
+|---|---|
+| 01 | A nullable deref (PHP) and a leaking `any` (TS): the tools find both before anything runs |
+| 02 | `>` where the business rule says `>=`: no gate catches it; only a test does. The case for TDD |
+| 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components: jscpd flags it, tests make the refactor safe |
+| 04 | An N+1 and deep `OFFSET` pagination against 500k rows: correct is not fast; cursor vs offset |
+| 05 | An injectable shell call and an `eval()`: every other gate passes them; only the security scanner objects |
+| 06 | A static that outlives the request under Octane: request one is correct, request two answers with request one's caller |
+
+Each lives in `server/app/Trials/<NN>-*` with its own README, and hands off to
+the next when you finish it.
+
+---
+
+**Everything below is reference.** What the bundle serves and on which ports,
+the full tool list and the case for each one, database client settings, and the
+house rules. None of it is needed to start.
+
 ## What you need on your machine
 
 Four things, and this is the whole list:
@@ -20,12 +51,7 @@ Composer, Pint, Larastan, Pest, PhpMetrics, Prettier, ESLint, `vue-tsc`,
 Fallow, Vitest, Betterleaks and Opengrep. No scanner, formatter, type checker
 or interpreter is ever read from your host.
 
-## Quickstart
-
-```sh
-pnpm install     # lefthook + jscpd, and installs the git hook
-pnpm run up
-```
+## What the bundle serves
 
 First boot installs dependencies and seeds ~500,000 rows inside the `init`
 container. It takes a few minutes and prints nothing while it works;
@@ -198,7 +224,8 @@ pnpm install                # host-side tools: lefthook (git hook) + jscpd
 pnpm run up / down          # bundle lifecycle (adds .test hostnames if the proxy is up)
 pnpm run check              # the full sweep
 pnpm run page               # the sweep, mirrored to localhost:8081/gates
-pnpm run exercise -- N=02   # any one of the six
+pnpm run trials             # the six, and which are done
+pnpm run exercise -- N=02   # any one of them directly
 pnpm run seed:big           # rebuild exercise 04's 500k rows from scratch
 ```
 
@@ -220,25 +247,6 @@ back the way it started after an exercise has churned it.
   escaping. Repetition means extract a Vue component, not a stylesheet rule.
 - **Never `docker compose down -v`.** It destroys the database volume. Use `pnpm run reset`,
   which asks first.
-
-## Exercises
-
-```sh
-pnpm run learn
-```
-
-That prints the six, marks the ones you have finished, and gives you the exact
-next command. Each exercise lives in `server/app/Trials/<NN>-*` with its own
-README, and hands off to the next when you finish it.
-
-| # | One line |
-|---|---|
-| 01 | A nullable deref (PHP) and a leaking `any` (TS): the tools find both before anything runs |
-| 02 | `>` where the business rule says `>=`: no gate catches it; only a test does. The case for TDD |
-| 03 | The same logic pasted three ways in PHP, the same button classes pasted into three components: jscpd flags it, tests make the refactor safe |
-| 04 | An N+1 and deep `OFFSET` pagination against 500k rows: correct is not fast; cursor vs offset |
-| 05 | An injectable shell call and an `eval()`: every other gate passes them; only the security scanner objects |
-| 06 | A static that outlives the request under Octane: request one is correct, request two answers with request one's caller |
 
 ## Layout
 

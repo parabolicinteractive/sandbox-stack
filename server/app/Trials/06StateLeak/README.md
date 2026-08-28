@@ -68,7 +68,7 @@ them.
 That was the sixth and last.
 
 `pnpm run check` now runs every gate you just met, across the whole tree, and
-it is what runs before anything merges. `pnpm run learn` shows the set again.
+it is what runs before anything merges. `pnpm run trials` shows the set again.
 
 The tree these exercises live in is throwaway. `server/app/Trials/README.md`
 lists what to delete when real work starts.

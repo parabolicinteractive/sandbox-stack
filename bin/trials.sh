@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# bin/learn.sh: where you are in the trials, and the exact next command.
+# bin/trials.sh: where you are in the trials, and the exact next command.
 #
 # Reads .gates/progress, which bin/exercise.sh writes when an exercise's own
 # gate turns green. Nothing is recomputed here: the runner owns the verdict, so

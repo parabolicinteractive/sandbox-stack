@@ -48,7 +48,7 @@ git checkout -- server/app/Trials web/src/trials
   line and needs no config of its own.
 - **It is throwaway.** Delete `app/Trials/`, `web/src/trials/`,
   `routes/trials.php`, `phpstan.trials.neon`, `bin/exercise.sh` and
-  `bin/learn.sh` wholesale before real work begins. Nothing outside
+  `bin/trials.sh` wholesale before real work begins. Nothing outside
   those paths references them: `routes/api.php` includes the trials
   routes conditionally and goes quiet when the file is gone.
 - **Numbered directories are not valid PHP namespaces** (a segment cannot

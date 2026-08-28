@@ -53,4 +53,4 @@ the point of having one.
 
 **Next:** `pnpm run exercise -- N=04`, code that is correct and still too slow.
 
-`pnpm run learn` shows all six and which are green.
+`pnpm run trials` shows all six and which are green.

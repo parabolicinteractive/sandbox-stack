@@ -118,4 +118,4 @@ exercise previews that particular check early.
 
 **Next:** `pnpm run exercise -- N=02`, a bug no gate in this repo can see.
 
-`pnpm run learn` shows all six and which are green.
+`pnpm run trials` shows all six and which are green.

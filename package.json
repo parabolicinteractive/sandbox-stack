@@ -9,7 +9,7 @@
   "scripts": {
     "prepare": "lefthook install",
     "up": "make up",
-    "learn": "make learn",
+    "trials": "make trials",
     "down": "make down",
     "check": "make check",
     "check:php": "make check-php",

@@ -53,4 +53,4 @@ review, and it will not catch a clever injection. Vote accordingly.
 
 **Next:** `pnpm run exercise -- N=06`, a bug that only exists because the app is fast.
 
-`pnpm run learn` shows all six and which are green.
+`pnpm run trials` shows all six and which are green.

@@ -46,7 +46,7 @@ if ! "${COMPOSE[@]}" ps --status running --services 2>/dev/null | grep -q '^app$
   exit 69
 fi
 
-# `make learn` reads this to show where you are. Written here rather than
+# `make trials` reads this to show where you are. Written here rather than
 # recomputed there, so the checklist and the verdict can never disagree: an
 # exercise is done when its own gate says so, and nothing else gets a vote.
 PROGRESS="$ROOT/.gates/progress"

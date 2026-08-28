@@ -76,4 +76,4 @@ tests before the code that satisfies them exists.
 
 **Next:** `pnpm run exercise -- N=03`, the same logic pasted three ways, on both stacks.
 
-`pnpm run learn` shows all six and which are green.
+`pnpm run trials` shows all six and which are green.
