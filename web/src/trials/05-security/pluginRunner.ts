@@ -20,7 +20,10 @@
  */
 export function runPlugin(source: string): string {
     // --- DELETE FROM HERE (arbitrary code execution) ---
-    // eslint-disable-next-line no-eval
+    // No eslint directive here on purpose. This config does not enable
+    // no-eval, and a disable comment for a rule nobody turned on is dead
+    // weight that ESLint itself reports. Opengrep is what objects to this
+    // line, which is the entire argument of exercise 05.
     return String(eval(source))
     // --- TO HERE ---
 }

@@ -123,20 +123,20 @@ case "${1:-}" in
   Open each .js and .ts side by side, in this order. Each adds one idea to the
   one before it. Ten minutes for all three.
 
-    1  web/src/examples/reorder-threshold/
+    1  web/src/trials/00-typescript/reorder-threshold/
        A typo makes the math NaN, and a purchase order goes out for
        "NaN widgets". What TS adds: labels on parameters.
 
-    2  web/src/examples/api-response/
+    2  web/src/trials/00-typescript/api-response/
        Reads meta.lastPage, gets undefined, and the Next button silently
        never appears. What TS adds: one shape, declared once, reused.
 
-    3  web/src/examples/order-status/
+    3  web/src/trials/00-typescript/order-status/
        A case reads 'canceled', the API says 'cancelled', and cancelled
        orders quietly do nothing. What TS adds: a fixed set of values.
 
   Every directory has a README naming the exact compiler error, and
-  web/src/examples/README.md states the counter-argument fairly. The verdict
+  web/src/trials/00-typescript/README.md states the counter-argument fairly. The verdict
   on the tool is yours; the exercises that follow assume only that you have
   seen it argue.
 TXT

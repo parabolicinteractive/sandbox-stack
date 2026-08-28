@@ -64,7 +64,7 @@ seed-big: ## Rebuild the ~500k-row exercise-04 dataset from scratch (truncates o
 fix: ## Apply every auto-fix: Pint (write), ESLint --fix, Prettier --write
 	$(APP) ./vendor/bin/pint
 	$(WEB) pnpm exec eslint --fix src || true
-	$(WEB) pnpm exec prettier --write src
+	$(WEB) pnpm exec prettier --write .
 .PHONY: fix
 
 score: ## Report the quality scores both stacks track (advisory: never fails)
@@ -91,7 +91,7 @@ check-php: ## Pint, Larastan(+ext), dep-analyser, PhpMetrics, Pest: runs all, ag
 
 check-ui: ## Prettier, ESLint, vue-tsc, Fallow, Vitest: runs all, aggregates
 	@fail=0; \
-	$(WEB) pnpm exec prettier --check src || { echo "Style drift: 'pnpm run fix' applies all of these automatically."; fail=1; }; \
+	$(WEB) pnpm exec prettier --check . || { echo "Style drift: 'pnpm run fix' applies all of these automatically."; fail=1; }; \
 	$(WEB) pnpm exec eslint src || { echo "Fixable? 'pnpm run fix' runs eslint --fix for you."; fail=1; }; \
 	$(WEB) pnpm exec vue-tsc -b tsconfig.app.json || fail=1; \
 	$(WEB) pnpm exec fallow dead-code || fail=1; \

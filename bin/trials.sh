@@ -16,7 +16,7 @@ bold=$'\033[1m'; dim=$'\033[2m'; green=$'\033[32m'; off=$'\033[0m'
 # because it is the frontend's own material, so the path is stored whole
 # rather than assembled from a directory name.
 EXERCISES="\
-00|web/src/examples/README.md|TypeScript, on trial. A read, not a fix
+00|web/src/trials/00-typescript/README.md|TypeScript, on trial. A read, not a fix
 01|server/app/Trials/01StaticAnalysis/README.md|The tool finds the bug before you run anything
 02|server/app/Trials/02LogicBug/README.md|No gate catches a wrong '>'. Only a test does
 03|server/app/Trials/03NonDry/README.md|Copy-paste on both stacks, refactored under green tests

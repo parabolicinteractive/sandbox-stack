@@ -18,7 +18,7 @@
  *
  * A union of literals: not `string`, so a typo like `'canceled'` is a
  * compile error here, instead of a filter that silently matches nothing in
- * production. See `src/examples/order-status/` for the paired demo.
+ * production. See `src/trials/00-typescript/order-status/` for the paired demo.
  */
 export type OrderStatus = 'draft' | 'placed' | 'fulfilled'
 
@@ -84,7 +84,7 @@ export interface Order {
  *
  * `<T>` is a type parameter: the envelope is declared once here with a hole
  * where the payload goes, so `Paginated<Order>` and `Paginated<Widget>` are
- * both checked without a second interface. src/examples/api-response walks
+ * both checked without a second interface. src/trials/00-typescript/api-response walks
  * through that with a JavaScript twin beside it.
  */
 export interface Paginated<T> {

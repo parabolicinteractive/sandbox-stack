@@ -29,8 +29,16 @@ export default defineConfigWithVueTs(
         },
     },
     {
-        // src/trials is deliberately imperfect teaching code: exercise 01's
-        // own command lints it; the main gate must not trip over it.
-        ignores: ['dist/**', 'node_modules/**', 'src/trials/**'],
+        // Only exercise 01 is skipped, not the whole trials tree. It plants an
+        // implicit any and a wrong argument type, and its own command lints
+        // it. Everything else under src/trials is ordinary code held to the
+        // same rules as the app, which matters most for 00-typescript: that
+        // is the evidence for TypeScript, so it should be the last thing
+        // allowed to rot unnoticed.
+        ignores: [
+            'dist/**',
+            'node_modules/**',
+            'src/trials/01-static-analysis/**',
+        ],
     },
 )

@@ -5,7 +5,6 @@
     ],
     "ignore": [
         "**/Trials/**",
-        "**/examples/**",
         "**/node_modules/**",
         "**/trials/**",
         "**/vendor/**"
