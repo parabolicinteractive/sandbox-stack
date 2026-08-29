@@ -9,7 +9,7 @@ The widget-orders domain is a deliberately generic sample: delete it when real w
 ```sh
 pnpm install     # host tools, and installs the git hook
 pnpm run up      # boots the bundle. First run takes a few minutes
-pnpm run trials  # a read plus six exercises, and where you are in them
+pnpm run trials  # a read plus five exercises, and where you are in them
 ```
 
 `pnpm run trials` prints them, marks the ones you have finished, and gives

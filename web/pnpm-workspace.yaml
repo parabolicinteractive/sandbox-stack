@@ -11,5 +11,5 @@
 # This lives here rather than in package.json because pnpm 11 stopped reading
 # the `pnpm` field there.
 allowBuilds:
-  esbuild: true
-  vue-demi: true
+    esbuild: true
+    vue-demi: true
