@@ -43,11 +43,11 @@ it('ships exercise 03 with three pasted copies', function (): void {
         ->toBe(3);
 });
 
-it('ships exercise 05 with the dangerous shell call planted', function (): void {
+it('ships exercise 04 with the dangerous shell call planted', function (): void {
     expect(trialsFile('app/Trials/04Security/ReportExporter.php'))->toContain('shell_exec(');
 });
 
-it('ships exercise 06 with the state leak planted', function (): void {
+it('ships exercise 05 with the state leak planted', function (): void {
     $php = trialsFile('app/Trials/05StateLeak/CustomerContext.php');
 
     // BUG 1: request-derived state on a static, which outlives the request.
