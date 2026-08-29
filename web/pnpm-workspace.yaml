@@ -1,5 +1,15 @@
-# Marks web/ as its own pnpm project boundary. Without this, pnpm walks up,
-# finds the repo root's lockfile, and installs the ROOT project from here.
-# Deliberately NOT a shared workspace with the root: the web container mounts
-# ./web alone, so this directory must stand on its own lockfile.
-packages: []
+# pnpm asks, once, whether each dependency may run its install scripts, and
+# writes the question here unanswered. Answered in the repo so nobody has to
+# answer it again, and so `pnpm install` does not exit 1 inside the web
+# container, which runs with CI=true and treats an unanswered question as a
+# failure.
+#
+# esbuild fetches its platform binary; vue-demi picks the Vue 2 or Vue 3
+# shim at install time. Both are the ordinary reason a package has a build
+# script.
+#
+# This lives here rather than in package.json because pnpm 11 stopped reading
+# the `pnpm` field there.
+allowBuilds:
+  esbuild: true
+  vue-demi: true

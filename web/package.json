@@ -49,10 +49,5 @@
         "vitest": "^4.1.11",
         "vue-tsc": "^3.3.8"
     },
-    "packageManager": "pnpm@10.26.2",
-    "pnpm": {
-        "onlyBuiltDependencies": [
-            "esbuild"
-        ]
-    }
+    "packageManager": "pnpm@11.24.0"
 }
