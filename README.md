@@ -185,7 +185,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | Pest 5 | The PHP test framework everything above serves | The `>` vs `>=` boundary bug no analyzer can see (exercise 02) | **Ex 02**: its star witness |
 | Vitest | Frontend unit/component tests | OrdersTable not refetching when you click Next | `make check` |
 | PhpMetrics * | Backend maintainability report: complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `make score`: complexity, coupling, violations |
-| FrankenPHP + Octane | Serves the app in worker mode: Laravel boots once and stays resident, instead of rebuilding per request | The static holding one caller's identity that serves it to the next | **Ex 06**; `docs/frankenphp.md` |
+| FrankenPHP + Octane | Serves the app in worker mode: Laravel boots once and stays resident, instead of rebuilding per request | The static holding one caller's identity that serves it to the next | **Ex 05** |
 | Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore | `make score` (health 90 A) + `make check` |
 | jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) | **Ex 03**: including its LIMITS (drift evades it) |
 | Opengrep | Security scanning across both stacks: 1074 community rules | An injectable `shell_exec`, an `eval()`. NOT deep taint: tested, see Ex 05's limits | **Ex 05**, and its honest limits |

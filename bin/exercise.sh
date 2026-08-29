@@ -222,7 +222,12 @@ TXT
 
     if [ "$php_left" -gt 0 ] || [ "$vue_left" -gt 0 ]; then
       banner "Exercise 03a: the clone report (jscpd over the pasted state)"
+      # --ignore overrides .jscpd.json, which excludes the trials trees so the
+      # planted clones never block a real commit. This exercise exists to SHOW
+      # those clones, so it has to look where the main gate deliberately does
+      # not. Without the override the report is empty and the lesson is silent.
       (cd "$ROOT" && pnpm exec jscpd --min-tokens 60 --threshold 0 --reporters consoleFull \
+          --ignore "**/node_modules/**" \
           "$php_file" "$WEB"/src/trials/03-non-dry/*.vue 2>&1) | green
     else
       banner "Exercise 03a: clone report skipped"

@@ -83,9 +83,8 @@ This is the smallest version of a defect that scales all the way up. Replace
 the same three lines serve one customer's data to another. It passes review,
 it passes the gates, and it passes any test that makes a single request.
 
-The rules that prevent it are in `docs/frankenphp.md`, and they are worth
-reading only if worker mode is the choice. Under php-fpm none of them apply.
-The short form:
+These rules prevent it, and they only apply if worker mode is the choice.
+Under php-fpm none of them matter:
 
 - Bind request-derived services with `scoped()`, not `singleton()`.
 - Resolve `Auth::user()` and the `Request` per request rather than capturing
