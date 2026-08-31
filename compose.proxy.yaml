@@ -1,10 +1,10 @@
-# sandbox-stack: Chronicle reverse proxy overlay. Layered on automatically by
-# `make up` when the shared reverse-proxy network exists, and skipped when it
-# does not. Nothing opts in by hand.
+# sandbox-stack: reverse proxy overlay. Layered on automatically by `make up`
+# when the shared reverse-proxy network exists, and skipped when it does not.
+# Nothing opts in by hand.
 #
 # Layers hostnames onto the base bundle. Everything here is additive:
-# compose.yaml alone boots a complete, reachable app on :8081 with no Chronicle
-# infrastructure present, and that remains the default.
+# compose.yaml alone boots a complete, reachable app on :8081 with no proxy
+# present, and that remains the default.
 #
 # This lives in a separate file because `external: true` against a network that
 # does not exist is a hard failure, not a warning. Compose aborts the whole
@@ -104,7 +104,7 @@ services:
   # proxy repository is edited to add a project.
   db:
     labels:
-      chronicle.postgres.expose: "true"
+      reverse-proxy.postgres.expose: "true"
     networks:
       - default
       - reverse-proxy

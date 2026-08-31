@@ -110,7 +110,7 @@ GREEN. Both analysers are satisfied: exercise 01 complete.
 
 `phpstan.trials.neon` is level 5 like the main gate, **plus two knobs**
 (`checkNullables`, `checkUnionTypes`) that PHPStan normally bundles at
-levels 7–8: they are what make the null dereference visible. Levels are
+levels 7-8: they are what make the null dereference visible. Levels are
 bundles of individual checks, not a ceiling: teams ratchet them up as the
 codebase gets cleaner. Null being the most common production crash, this
 exercise previews that particular check early.

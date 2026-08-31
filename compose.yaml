@@ -1,4 +1,4 @@
-# sandbox-stack: Chronicle Laravel/Vue sandbox-stack.
+# sandbox-stack: the Laravel and Vue development bundle.
 #
 # The top-level `name:` is what makes Docker Desktop render every service
 # below as one collapsible group. Keep it.

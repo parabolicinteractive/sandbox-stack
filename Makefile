@@ -17,7 +17,7 @@ TOOLS = docker compose exec -T tools
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-# The one name this project and the Chronicle proxy agree on. Label-based
+# The one name this project and the reverse proxy agree on. Label-based
 # routing has no way around it: a container cannot be routed without declaring
 # the network it joins. It is the whole contract in both directions: the proxy
 # names no project, and this names nothing of the proxy but the network and its
@@ -29,7 +29,7 @@ PROXY_NETWORK = reverse-proxy
 # already up and never makes one, which is also why compose.proxy.yaml marks
 # it `external: true`, a hard failure when absent rather than a silent create.
 #
-# One `up` therefore serves both audiences. Run the Chronicle proxy and the
+# One `up` therefore serves both audiences. Run the reverse proxy and the
 # .test hostnames appear; run without it and the published ports are the whole
 # story. The ports work either way, because the overlay only ever adds.
 COMPOSE_FILES = $(shell docker network inspect $(PROXY_NETWORK) >/dev/null 2>&1 \
@@ -39,7 +39,7 @@ COMPOSE_FILES = $(shell docker network inspect $(PROXY_NETWORK) >/dev/null 2>&1 
 # service's job, not this target's: see compose.yaml. That keeps `docker
 # compose up` and `make up` on the same boot path instead of leaving the
 # former subtly broken.
-up: ## Start the whole bundle (adds .test hostnames when the Chronicle proxy is running)
+up: ## Start the whole bundle (adds .test hostnames when the reverse proxy is running)
 	@mkdir -p .gates
 	@$(FIRST_BOOT_NOTICE)
 	docker compose $(COMPOSE_FILES) up -d --build --wait

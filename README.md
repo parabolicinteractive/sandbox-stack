@@ -76,7 +76,7 @@ you enter it.
 
 ### Optional: a hostname instead of a port
 
-Machines running the Chronicle reverse proxy also reach the same bundle at
+Machines running the reverse proxy also reach the same bundle at
 `http://sandbox-stack.test`, HMR included. There is nothing extra to run:
 `pnpm run up` looks for the shared `reverse-proxy` network and layers the
 hostname routing on when it finds one.
@@ -141,7 +141,7 @@ your machine holds that one, and nothing here asks you to stop it. Set
 to 5432 on a machine where nothing else wants it.
 
 **With the reverse proxy.** The proxy stack routes by database name, so one
-saved connection reaches every Chronicle project that is running:
+saved connection reaches every project that is running:
 
 | Field | Value |
 |---|---|
@@ -186,7 +186,7 @@ Every tool below runs in `pnpm run check`; the bolded four also run on every com
 | Vitest | Frontend unit/component tests | OrdersTable not refetching when you click Next | `make check` |
 | PhpMetrics * | Backend maintainability report: complexity, coupling, per-class scores (advisory) | The class your team fights every sprint, in a chart | `make score`: complexity, coupling, violations |
 | FrankenPHP + Octane | Serves the app in worker mode: Laravel boots once and stays resident, instead of rebuilding per request | The static holding one caller's identity that serves it to the next | **Ex 05** |
-| Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A–F score | An exported helper no component imports anymore | `make score` (health 90 A) + `make check` |
+| Fallow | Frontend health: dead code, cycles, complexity hotspots, boundary rules, A-F score | An exported helper no component imports anymore | `make score` (health 90 A) + `make check` |
 | jscpd | Finds copy-paste across BOTH stacks | The stock calculation pasted three ways (exercise 03) | **Ex 03**: including its LIMITS (drift evades it) |
 | Opengrep | Security scanning across both stacks: 1074 community rules | An injectable `shell_exec`, an `eval()`. NOT deep taint: tested, see Ex 05's limits | **Ex 05**, and its honest limits |
 | `composer audit` / `pnpm audit` | Checks dependencies against published CVEs | The transitive package that got a CVE last Tuesday | `make check` |
