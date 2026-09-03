@@ -5,6 +5,7 @@
         "esbenp.prettier-vscode",
         "bmewburn.vscode-intelephense-client",
         "bradlc.vscode-tailwindcss",
-        "editorconfig.editorconfig"
+        "editorconfig.editorconfig",
+        "open-southeners.laravel-pint"
     ]
 }

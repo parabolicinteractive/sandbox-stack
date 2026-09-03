@@ -1,28 +1,52 @@
 {
-  // Committed on purpose: VS Code and Cursor both read this, so two of the
-  // three team editors get on-save behavior with zero setup. PhpStorm and
-  // Sublime setup lives in docs/editors.md.
+  // VS Code and Cursor read this file. PhpStorm and Sublime setup lives in
+  // docs/editors.md.
   "editor.formatOnSave": true,
-  "editor.codeActionsOnSave": {
-    // ESLint's fixers on save: unused-imports deletes what lost its last
-    // usage, simple-import-sort keeps one canonical order.
-    "source.fixAll.eslint": "explicit",
-    // TS server adds any import it can resolve unambiguously on save.
-    "source.addMissingImports": "explicit"
+  // Code actions are per language. Declared at the top level they run for
+  // every file type, and a save waits on providers that have nothing to say.
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      // unused-imports deletes what lost its last usage, simple-import-sort
+      // keeps one canonical order.
+      "source.fixAll.eslint": "explicit",
+      // Adds any import the TS server resolves unambiguously.
+      "source.addMissingImports": "explicit"
+    }
   },
-  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "[vue]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit",
+      "source.addMissingImports": "explicit"
+    }
+  },
   "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
   "[json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  // bin/pint.sh runs the container's Pint, the same one the pre-commit hook
+  // and `make check` use. docs/editors.md points the other editors at it.
+  "laravel-pint.executablePath": "./bin/pint.sh",
+  // Intelephense formats PER braces, Pint formats Laravel. Both on, they undo
+  // each other on alternate saves.
+  "intelephense.format.enable": false,
   "[php]": {
-    // Pint owns PHP formatting and needs PHP 8.3+, so it runs in the
-    // container: pre-commit checks it, `pnpm run fix` applies it. No
-    // on-save PHP formatter: a second formatter would fight Pint.
-    "editor.formatOnSave": false
+    "editor.formatOnSave": true,
+    // Several PHP extensions register formatters. Given more than one and no
+    // name here, the editor formats nothing.
+    "editor.defaultFormatter": "open-southeners.laravel-pint",
+    // A developer's own user settings can declare these at the top level,
+    // where they reach PHP files. Each kind is named because the editor may
+    // merge these across scopes rather than replace them.
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "never",
+      "source.addMissingImports": "never",
+      "source.addMissingImports.ts": "never",
+      "source.removeUnusedImports.ts": "never"
+    }
   },
   "eslint.workingDirectories": [{ "mode": "auto" }],
   "intelephense.environment.phpVersion": "8.4.0",
-  // Teach the built-in CSS validator Tailwind v4's at-rules (@theme etc.)
-  // so style.css doesn't wear a false "unknown at rule" squiggle.
+  // Tailwind v4's at-rules (@theme etc.) are unknown to the built-in CSS
+  // validator without this.
   "css.customData": [".vscode/tailwind.css-data.json"]
 }
